@@ -1,0 +1,236 @@
+package com.kmp.cineverse.presentation.home
+
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.kmp.cineverse.core.designsystem.AccentPink
+import com.kmp.cineverse.core.designsystem.BackgroundDark
+import com.kmp.cineverse.presentation.components.CategoryChip
+import com.kmp.cineverse.presentation.components.CineVerseSearchBar
+import com.kmp.cineverse.presentation.components.ErrorState
+import com.kmp.cineverse.presentation.components.HeroCarousel
+import com.kmp.cineverse.presentation.components.LoadingState
+import com.kmp.cineverse.presentation.components.MovieHorizontalSection
+import com.kmp.cineverse.presentation.state.HomeUiState
+import kotlinx.coroutines.flow.distinctUntilChanged
+
+@Composable
+fun HomeScreen(
+    uiState: HomeUiState,
+    onMovieClick: (String) -> Unit,
+    onSearchClick: () -> Unit,
+    onCategorySelected: (String?) -> Unit,
+    onLoadMore: () -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope? = null,
+) {
+    var contentVisible by remember { mutableStateOf(false) }
+    var searchFocused by remember { mutableStateOf(false) }
+
+    LaunchedEffect(uiState) {
+        if (uiState is HomeUiState.Success) {
+            contentVisible = true
+        }
+    }
+
+    BoxWithBackground(modifier = modifier) {
+        when (uiState) {
+            HomeUiState.Loading -> LoadingState(message = "Discovering movies...")
+            is HomeUiState.Error -> ErrorState(message = uiState.message, onRetry = onRetry)
+            is HomeUiState.Success -> {
+                val listState = rememberLazyListState()
+                val shouldLoadMore by remember {
+                    derivedStateOf {
+                        val layoutInfo = listState.layoutInfo
+                        val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+                        lastVisible >= layoutInfo.totalItemsCount - 3
+                    }
+                }
+
+                LaunchedEffect(listState) {
+                    snapshotFlow { shouldLoadMore }
+                        .distinctUntilChanged()
+                        .collect { loadMore ->
+                            if (loadMore && !uiState.isLoadingMore) {
+                                onLoadMore()
+                            }
+                        }
+                }
+
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = 32.dp),
+                ) {
+                    item(key = "greeting") {
+                        GreetingHeader()
+                    }
+
+                    item(key = "search") {
+                        CineVerseSearchBar(
+                            placeholder = "Search movies, genres...",
+                            expanded = searchFocused,
+                            onClick = {
+                                searchFocused = true
+                                onSearchClick()
+                            },
+                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                        )
+                    }
+
+                    item(key = "categories") {
+                        CategoryRow(
+                            categories = uiState.categories,
+                            selected = uiState.selectedCategory,
+                            onCategorySelected = onCategorySelected,
+                        )
+                    }
+
+                    item(key = "hero") {
+                        HeroCarousel(
+                            movies = uiState.featured,
+                            onMovieClick = { onMovieClick(it.id) },
+                            sharedTransitionScope = sharedTransitionScope,
+                            animatedVisibilityScope = animatedVisibilityScope,
+                        )
+                    }
+
+                    item(key = "trending") {
+                        MovieHorizontalSection(
+                            title = "Trending Now",
+                            movies = uiState.trending,
+                            onMovieClick = onMovieClick,
+                            visible = contentVisible,
+                            sharedTransitionScope = sharedTransitionScope,
+                            animatedVisibilityScope = animatedVisibilityScope,
+                        )
+                    }
+
+                    item(key = "popular") {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        MovieHorizontalSection(
+                            title = "Popular",
+                            movies = uiState.popular,
+                            onMovieClick = onMovieClick,
+                            visible = contentVisible,
+                            sharedTransitionScope = sharedTransitionScope,
+                            animatedVisibilityScope = animatedVisibilityScope,
+                        )
+                    }
+
+                    item(key = "recent") {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        MovieHorizontalSection(
+                            title = "Recently Released",
+                            movies = uiState.recentlyReleased,
+                            onMovieClick = onMovieClick,
+                            visible = contentVisible,
+                            sharedTransitionScope = sharedTransitionScope,
+                            animatedVisibilityScope = animatedVisibilityScope,
+                        )
+                    }
+
+                    if (uiState.isLoadingMore) {
+                        item(key = "loadingMore") {
+                            LoadingState(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(80.dp),
+                                message = "Loading more...",
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BoxWithBackground(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(BackgroundDark),
+    ) {
+        content()
+    }
+}
+
+@Composable
+private fun GreetingHeader() {
+    Column(
+        modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+    ) {
+        Text(
+            text = "Welcome back",
+            style = MaterialTheme.typography.bodyMedium,
+            color = AccentPink,
+        )
+        Text(
+            text = "CineVerse",
+            style = MaterialTheme.typography.displayMedium,
+        )
+        Text(
+            text = "Discover your next favorite film",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun CategoryRow(
+    categories: List<String>,
+    selected: String?,
+    onCategorySelected: (String?) -> Unit,
+) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.padding(bottom = 8.dp),
+    ) {
+        item(key = "all") {
+            CategoryChip(
+                label = "All",
+                selected = selected == null,
+                onClick = { onCategorySelected(null) },
+            )
+        }
+        items(categories, key = { it }) { category ->
+            CategoryChip(
+                label = category,
+                selected = selected == category,
+                onClick = { onCategorySelected(category) },
+            )
+        }
+    }
+}

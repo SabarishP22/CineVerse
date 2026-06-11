@@ -1,0 +1,112 @@
+package com.kmp.cineverse.presentation.home
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.kmp.cineverse.core.common.AppResult
+import com.kmp.cineverse.domain.model.Movie
+import com.kmp.cineverse.domain.usecase.GetMoviesUseCase
+import com.kmp.cineverse.presentation.state.HomeUiState
+import com.kmp.cineverse.presentation.state.toUiModels
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+class HomeViewModel(
+    private val getMoviesUseCase: GetMoviesUseCase,
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
+    val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+
+    private val allMovies = mutableListOf<Movie>()
+    private var currentPage = 1
+    private var lastPage = 1
+    private var selectedCategory: String? = null
+
+    init {
+        loadMovies()
+    }
+
+    fun loadMovies() {
+        viewModelScope.launch {
+            _uiState.value = HomeUiState.Loading
+            currentPage = 1
+            allMovies.clear()
+            fetchPage(page = 1, replace = true)
+        }
+    }
+
+    fun loadNextPage() {
+        val state = _uiState.value
+        if (state !is HomeUiState.Success || state.isLoadingMore || currentPage >= lastPage) return
+        viewModelScope.launch {
+            _uiState.update {
+                if (it is HomeUiState.Success) it.copy(isLoadingMore = true) else it
+            }
+            fetchPage(page = currentPage + 1, replace = false)
+        }
+    }
+
+    fun selectCategory(category: String?) {
+        selectedCategory = if (selectedCategory == category) null else category
+        publishSuccess()
+    }
+
+    fun retry() = loadMovies()
+
+    private suspend fun fetchPage(page: Int, replace: Boolean) {
+        when (val result = getMoviesUseCase(page)) {
+            is AppResult.Success -> {
+                currentPage = result.data.currentPage
+                lastPage = result.data.lastPage
+                if (replace) {
+                    allMovies.clear()
+                }
+                allMovies.addAll(result.data.movies)
+                publishSuccess()
+            }
+
+            is AppResult.Error -> {
+                _uiState.value = HomeUiState.Error(result.message)
+            }
+
+            AppResult.Empty -> {
+                if (allMovies.isEmpty()) {
+                    _uiState.value = HomeUiState.Error("No movies available")
+                } else {
+                    publishSuccess()
+                }
+            }
+
+            AppResult.Loading -> Unit
+        }
+    }
+
+    private fun publishSuccess() {
+        val filtered = selectedCategory?.let { category ->
+            allMovies.filter { it.language.equals(category, ignoreCase = true) }
+        } ?: allMovies
+
+        val movies = filtered.ifEmpty { allMovies }
+        val categories = allMovies.map { it.language.uppercase() }.distinct().sorted()
+
+        _uiState.value = HomeUiState.Success(
+            featured = movies.sortedByDescending { it.popularity }.take(8).toUiModels(),
+            trending = movies.sortedByDescending { it.voteAverage }.take(10).toUiModels(),
+            popular = movies.sortedByDescending { it.popularity }.take(10).toUiModels(),
+            recentlyReleased = movies.sortedByDescending { parseReleaseYear(it.releaseDate) }.take(10).toUiModels(),
+            categories = categories,
+            selectedCategory = selectedCategory,
+            currentPage = currentPage,
+            lastPage = lastPage,
+            isLoadingMore = false,
+        )
+    }
+
+    private fun parseReleaseYear(releaseDate: String): Int {
+        val yearRegex = Regex("""(\d{4})""")
+        return yearRegex.find(releaseDate)?.value?.toIntOrNull() ?: 0
+    }
+}
