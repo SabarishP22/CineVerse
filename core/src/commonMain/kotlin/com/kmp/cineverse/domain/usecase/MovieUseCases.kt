@@ -35,6 +35,7 @@ class GetSimilarMoviesUseCase(
     suspend operator fun invoke(movie: Movie, limit: Int = 10): List<Movie> {
         val allMovies = repository.getAllCachedMovies()
         return allMovies
+            .distinctBy { it.id }
             .filter { it.id != movie.id }
             .sortedByDescending { candidate ->
                 var score = 0.0

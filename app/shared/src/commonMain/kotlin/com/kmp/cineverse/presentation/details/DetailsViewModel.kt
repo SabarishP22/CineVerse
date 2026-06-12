@@ -33,7 +33,7 @@ class DetailsViewModel(
                     val similar = getSimilarMoviesUseCase(result.data)
                     _uiState.value = DetailsUiState.Success(
                         movie = result.data,
-                        similarMovies = similar.toUiModels(),
+                        similarMovies = similar.distinctBy { it.id }.toUiModels(),
                     )
                 }
 

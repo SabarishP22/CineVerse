@@ -29,6 +29,7 @@ import com.kmp.cineverse.core.designsystem.TextSecondary
 import com.kmp.cineverse.presentation.components.CineVerseSearchField
 import com.kmp.cineverse.presentation.components.MovieGridCard
 import com.kmp.cineverse.presentation.state.SearchUiState
+import com.kmp.cineverse.presentation.state.distinctByIdPreservingOrder
 
 @Composable
 fun SearchScreen(
@@ -97,6 +98,10 @@ fun SearchScreen(
             }
 
             is SearchUiState.Results -> {
+                val uniqueMovies = remember(uiState.movies) {
+                    uiState.movies.distinctByIdPreservingOrder()
+                }
+
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(2),
                     contentPadding = PaddingValues(20.dp),
@@ -105,8 +110,8 @@ fun SearchScreen(
                     modifier = Modifier.fillMaxSize(),
                 ) {
                     items(
-                        items = uiState.movies,
-                        key = { it.id },
+                        items = uniqueMovies,
+                        key = { movie -> movie.id },
                     ) { movie ->
                         MovieGridCard(
                             movie = movie,

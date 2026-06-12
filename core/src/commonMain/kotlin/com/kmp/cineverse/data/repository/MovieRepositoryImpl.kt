@@ -16,7 +16,9 @@ class MovieRepositoryImpl(
     override suspend fun getMovies(page: Int): AppResult<PaginatedMovies> {
         return try {
             val response = apiService.getMovies(page)
-            val paginated = response.toDomain()
+            val paginated = response.toDomain().let { page ->
+                page.copy(movies = page.movies.distinctBy { it.id })
+            }
             paginated.movies.forEach { movieCache[it.id] = it }
             if (paginated.movies.isEmpty()) {
                 AppResult.Empty

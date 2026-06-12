@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import com.kmp.cineverse.presentation.state.distinctByIdPreservingOrder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -49,11 +50,12 @@ fun HeroCarousel(
     sharedTransitionScope: androidx.compose.animation.SharedTransitionScope? = null,
     animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope? = null,
 ) {
-    if (movies.isEmpty()) return
+    val uniqueMovies = remember(movies) { movies.distinctByIdPreservingOrder() }
+    if (uniqueMovies.isEmpty()) return
 
-    val pagerState = rememberPagerState(pageCount = { movies.size })
+    val pagerState = rememberPagerState(pageCount = { uniqueMovies.size })
     val currentMovie by remember {
-        derivedStateOf { movies[pagerState.currentPage] }
+        derivedStateOf { uniqueMovies[pagerState.currentPage] }
     }
 
     Box(
@@ -62,17 +64,18 @@ fun HeroCarousel(
             .height(380.dp),
     ) {
         AnimatedContent(
-            targetState = currentMovie.backdropUrl ?: currentMovie.posterUrl,
+            targetState = currentMovie.id,
             transitionSpec = {
                 fadeIn(spring(stiffness = Spring.StiffnessMediumLow)) togetherWith
                     fadeOut(spring(stiffness = Spring.StiffnessMediumLow))
             },
             label = "heroBackdropCrossfade",
             modifier = Modifier.fillMaxSize(),
-        ) { backdropUrl ->
+        ) { movieId ->
+            val movie = uniqueMovies.firstOrNull { it.id == movieId } ?: currentMovie
             MovieBackdrop(
-                url = backdropUrl,
-                contentDescription = currentMovie.title,
+                url = movie.backdropUrl ?: movie.posterUrl,
+                contentDescription = movie.title,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -92,7 +95,7 @@ fun HeroCarousel(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 24.dp),
         ) { page ->
-            val movie = movies[page]
+            val movie = uniqueMovies[page]
             val pageOffset = (
                 (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
                 ).absoluteValue

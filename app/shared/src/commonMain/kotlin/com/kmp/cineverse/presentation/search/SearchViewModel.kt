@@ -48,7 +48,7 @@ class SearchViewModel(
                         SearchUiState.Empty
                     } else {
                         SearchUiState.Results(
-                            movies = results.toUiModels(),
+                            movies = results.distinctBy { it.id }.toUiModels(),
                             query = query,
                         )
                     }

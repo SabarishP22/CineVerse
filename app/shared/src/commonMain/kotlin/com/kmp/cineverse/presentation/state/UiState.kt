@@ -34,6 +34,11 @@ fun Movie.toUiModel(): MovieUiModel = MovieUiModel(
 
 fun List<Movie>.toUiModels(): List<MovieUiModel> = map { it.toUiModel() }
 
+fun List<MovieUiModel>.distinctByIdPreservingOrder(): List<MovieUiModel> {
+    val seen = mutableSetOf<String>()
+    return filter { seen.add(it.id) }
+}
+
 sealed interface HomeUiState {
     data object Loading : HomeUiState
     data class Success(

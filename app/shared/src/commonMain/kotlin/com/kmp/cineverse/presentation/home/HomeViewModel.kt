@@ -64,7 +64,7 @@ class HomeViewModel(
                 if (replace) {
                     allMovies.clear()
                 }
-                allMovies.addAll(result.data.movies)
+                mergeMovies(result.data.movies)
                 publishSuccess()
             }
 
@@ -84,12 +84,22 @@ class HomeViewModel(
         }
     }
 
+    private fun mergeMovies(newMovies: List<Movie>) {
+        if (newMovies.isEmpty()) return
+        val existingIds = allMovies.asSequence().map { it.id }.toMutableSet()
+        newMovies.forEach { movie ->
+            if (existingIds.add(movie.id)) {
+                allMovies.add(movie)
+            }
+        }
+    }
+
     private fun publishSuccess() {
         val filtered = selectedCategory?.let { category ->
             allMovies.filter { it.language.equals(category, ignoreCase = true) }
         } ?: allMovies
 
-        val movies = filtered.ifEmpty { allMovies }
+        val movies = filtered.ifEmpty { allMovies }.distinctBy { it.id }
         val categories = allMovies.map { it.language.uppercase() }.distinct().sorted()
 
         _uiState.value = HomeUiState.Success(

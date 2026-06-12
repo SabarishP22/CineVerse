@@ -20,6 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -36,19 +37,22 @@ import com.kmp.cineverse.core.designsystem.CardDark
 import com.kmp.cineverse.core.designsystem.TextSecondary
 import com.kmp.cineverse.core.utils.toInitials
 import com.kmp.cineverse.domain.model.Cast
+import com.kmp.cineverse.presentation.state.distinctByIdPreservingOrder
 
 @Composable
 fun CastRow(
     casts: List<Cast>,
     modifier: Modifier = Modifier,
 ) {
+    val uniqueCasts = remember(casts) { casts.distinctBy { it.id } }
+
     LazyRow(
         modifier = modifier,
         contentPadding = PaddingValues(horizontal = 20.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         itemsIndexed(
-            items = casts,
+            items = uniqueCasts,
             key = { _, cast -> cast.id },
         ) { index, cast ->
             CastAvatar(cast = cast, index = index)
@@ -158,6 +162,8 @@ fun MovieHorizontalSection(
     sharedTransitionScope: androidx.compose.animation.SharedTransitionScope? = null,
     animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope? = null,
 ) {
+    val uniqueMovies = remember(movies) { movies.distinctByIdPreservingOrder() }
+
     Column(modifier = modifier) {
         SectionHeader(title = title)
         LazyRow(
@@ -165,7 +171,7 @@ fun MovieHorizontalSection(
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             itemsIndexed(
-                items = movies,
+                items = uniqueMovies,
                 key = { _, movie -> movie.id },
             ) { index, movie ->
                 MovieCard(
