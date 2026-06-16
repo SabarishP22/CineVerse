@@ -4,6 +4,7 @@ import com.kmp.cineverse.core.network.createHttpClient
 import com.kmp.cineverse.data.remote.MovieApiService
 import com.kmp.cineverse.data.repository.MovieRepositoryImpl
 import com.kmp.cineverse.domain.repository.MovieRepository
+import com.kmp.cineverse.domain.usecase.FilterMoviesByGenreUseCase
 import com.kmp.cineverse.domain.usecase.GetMovieDetailsUseCase
 import com.kmp.cineverse.domain.usecase.GetMoviesUseCase
 import com.kmp.cineverse.domain.usecase.GetSimilarMoviesUseCase
@@ -19,4 +20,5 @@ class CineVerseContainer {
     val getMovieDetailsUseCase = GetMovieDetailsUseCase(movieRepository)
     val searchMoviesUseCase = SearchMoviesUseCase(movieRepository)
     val getSimilarMoviesUseCase = GetSimilarMoviesUseCase(movieRepository)
+    val filterMoviesByGenreUseCase = FilterMoviesByGenreUseCase()
 }

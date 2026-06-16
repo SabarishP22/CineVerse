@@ -71,7 +71,10 @@ fun CineVerseNavGraph(
         ) {
             composable<HomeRoute> {
                 val viewModel = viewModel {
-                    HomeViewModel(container.getMoviesUseCase)
+                    HomeViewModel(
+                        getMoviesUseCase = container.getMoviesUseCase,
+                        filterMoviesByGenreUseCase = container.filterMoviesByGenreUseCase,
+                    )
                 }
                 val uiState by viewModel.uiState.collectAsState()
 

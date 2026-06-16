@@ -3,18 +3,20 @@ package com.kmp.cineverse.presentation.home
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -36,7 +39,6 @@ import com.kmp.cineverse.presentation.components.ErrorState
 import com.kmp.cineverse.presentation.components.HeroCarousel
 import com.kmp.cineverse.presentation.components.LoadingState
 import com.kmp.cineverse.presentation.components.MovieHorizontalSection
-import com.kmp.cineverse.presentation.compose.ComposeListKeys
 import com.kmp.cineverse.presentation.compose.SharedTransitionClaimTracker
 import com.kmp.cineverse.presentation.compose.dedupeUiMoviesForCompose
 import com.kmp.cineverse.presentation.state.HomeUiState
@@ -72,8 +74,18 @@ fun HomeScreen(
                 val featuredMovies = remember(uiState.featured) {
                     uiState.featured.dedupeUiMoviesForCompose(screen = "HomeScreen", scope = "featured")
                 }
-                val heroPagerState = rememberPagerState(pageCount = { featuredMovies.size })
-                val heroCurrentMovieId = featuredMovies.getOrNull(heroPagerState.currentPage)?.id
+
+                key(uiState.selectedCategory) {
+                val heroPagerState = rememberPagerState(
+                    initialPage = 0,
+                    pageCount = { featuredMovies.size.coerceAtLeast(1) },
+                )
+                LaunchedEffect(featuredMovies.size) {
+                    if (featuredMovies.isNotEmpty() && heroPagerState.currentPage >= featuredMovies.size) {
+                        heroPagerState.scrollToPage(0)
+                    }
+                }
+                val heroCurrentMovieId = featuredMovies.getOrNull(heroPagerState.currentPage.coerceIn(0, (featuredMovies.size - 1).coerceAtLeast(0)))?.id
                 val sharedClaimTracker = remember { SharedTransitionClaimTracker() }
                 sharedClaimTracker.reset()
                 heroCurrentMovieId?.let(sharedClaimTracker::reserve)
@@ -118,14 +130,6 @@ fun HomeScreen(
                         )
                     }
 
-                    item(key = "categories") {
-                        CategoryRow(
-                            categories = uiState.categories,
-                            selected = uiState.selectedCategory,
-                            onCategorySelected = onCategorySelected,
-                        )
-                    }
-
                     item(key = "hero") {
                         HeroCarousel(
                             movies = featuredMovies,
@@ -133,6 +137,15 @@ fun HomeScreen(
                             onMovieClick = { onMovieClick(it.id) },
                             sharedTransitionScope = sharedTransitionScope,
                             animatedVisibilityScope = animatedVisibilityScope,
+                        )
+                    }
+
+                    item(key = "categories") {
+                        Spacer(modifier = Modifier.height(16.dp))
+                        CategoryRow(
+                            categories = uiState.categories,
+                            selected = uiState.selectedCategory,
+                            onCategorySelected = onCategorySelected,
                         )
                     }
 
@@ -188,6 +201,7 @@ fun HomeScreen(
                         }
                     }
                 }
+                }
             }
         }
     }
@@ -235,22 +249,21 @@ private fun CategoryRow(
     selected: String?,
     onCategorySelected: (String?) -> Unit,
 ) {
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = 20.dp),
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 44.dp)
+            .horizontalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+            .padding(bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.padding(bottom = 8.dp),
     ) {
-        item(key = "all") {
-            CategoryChip(
-                label = "All",
-                selected = selected == null,
-                onClick = { onCategorySelected(null) },
-            )
-        }
-        itemsIndexed(
-            items = categories,
-            key = { index, category -> ComposeListKeys.lazyItemKey("category", category, index) },
-        ) { _, category ->
+        CategoryChip(
+            label = "All",
+            selected = selected == null,
+            onClick = { onCategorySelected(null) },
+        )
+        categories.forEach { category ->
             CategoryChip(
                 label = category,
                 selected = selected == category,

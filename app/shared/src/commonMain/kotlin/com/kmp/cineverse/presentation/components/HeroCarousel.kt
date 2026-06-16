@@ -59,8 +59,13 @@ fun HeroCarousel(
     if (uniqueMovies.isEmpty()) return
 
     val resolvedPagerState = pagerState ?: rememberPagerState(pageCount = { uniqueMovies.size })
+    val safeCurrentPage by remember {
+        derivedStateOf {
+            resolvedPagerState.currentPage.coerceIn(0, (uniqueMovies.size - 1).coerceAtLeast(0))
+        }
+    }
     val currentMovie by remember {
-        derivedStateOf { uniqueMovies[resolvedPagerState.currentPage] }
+        derivedStateOf { uniqueMovies[safeCurrentPage] }
     }
 
     Box(
@@ -94,7 +99,10 @@ fun HeroCarousel(
 
         HorizontalPager(
             state = resolvedPagerState,
-            key = { page -> ComposeListKeys.lazyItemKey("hero_pager", uniqueMovies[page].id, page) },
+            key = { page ->
+                val safePage = page.coerceIn(0, (uniqueMovies.size - 1).coerceAtLeast(0))
+                ComposeListKeys.lazyItemKey("hero_pager", uniqueMovies[safePage].id, safePage)
+            },
             contentPadding = PaddingValues(horizontal = 48.dp),
             pageSpacing = 16.dp,
             modifier = Modifier
@@ -102,7 +110,8 @@ fun HeroCarousel(
                 .align(Alignment.BottomCenter)
                 .padding(bottom = 24.dp),
         ) { page ->
-            val movie = uniqueMovies[page]
+            val safePage = page.coerceIn(0, (uniqueMovies.size - 1).coerceAtLeast(0))
+            val movie = uniqueMovies[safePage]
             val pageOffset = (
                 (resolvedPagerState.currentPage - page) + resolvedPagerState.currentPageOffsetFraction
                 ).absoluteValue
