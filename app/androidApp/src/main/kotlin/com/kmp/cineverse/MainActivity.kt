@@ -15,7 +15,7 @@ class MainActivity : ComponentActivity() {
         hideStatusBar()
 
         setContent {
-            App()
+            App(onExitApp = { finish() })
         }
     }
 

@@ -1,12 +1,11 @@
 package com.kmp.cineverse.presentation.navigation
 
-import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -61,12 +60,14 @@ import com.kmp.cineverse.presentation.users.UsersScreen
 import com.kmp.cineverse.presentation.users.UsersViewModel
 import com.kmp.cineverse.presentation.welcome.WelcomeScreen
 import com.kmp.cineverse.presentation.welcome.WelcomeViewModel
+import com.kmp.cineverse.presentation.platform.PlatformBackHandler
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun CineVerseNavGraph(
     container: CineVerseContainer,
     savedMoviesStore: SavedMoviesStore,
+    onExitApp: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var hasCompletedWelcome by rememberSaveable { mutableStateOf(false) }
@@ -90,45 +91,64 @@ fun CineVerseNavGraph(
         return
     }
 
+    val handleBack: () -> Unit = {
+        val action = resolveNavigationBackAction(
+            detailOverlay = detailOverlay,
+            showMovieSearch = showMovieSearch,
+            showSaved = showSaved,
+            selectedSection = selectedSection,
+        )
+        applyNavigationBackAction(
+            action = action,
+            onDetailClose = { detailOverlay = null },
+            onShowMovieSearchChange = { showMovieSearch = it },
+            onShowSavedChange = { showSaved = it },
+            onSectionSelected = { selectedSection = it },
+            onExitApp = onExitApp,
+        )
+    }
+
+    PlatformBackHandler(enabled = true, onBack = handleBack)
+
     SharedTransitionLayout(modifier = modifier) {
         AppNavigationShell(
             selectedSection = selectedSection,
             onSectionSelected = { selectedSection = it },
             showBottomBar = detailOverlay == null && !showSaved && !showMovieSearch,
         ) {
-            AnimatedContent(
-                targetState = detailOverlay,
-                modifier = Modifier.fillMaxSize(),
-                transitionSpec = {
-                    fadeIn(animationSpec = tween(320)) togetherWith fadeOut(animationSpec = tween(280))
-                },
-                label = "detailOverlay",
-            ) { overlay ->
-                if (overlay == null) {
-                    MainShellContent(
-                        container = container,
-                        selectedSection = selectedSection,
-                        onSectionSelected = { selectedSection = it },
-                        savedMovies = savedMovies,
-                        savedMoviesStore = savedMoviesStore,
-                        showMovieSearch = showMovieSearch,
-                        onShowMovieSearchChange = { showMovieSearch = it },
-                        showSaved = showSaved,
-                        onShowSavedChange = { showSaved = it },
-                        onDetailOpen = { detailOverlay = it },
-                        sharedTransitionScope = this@SharedTransitionLayout,
-                        animatedVisibilityScope = this@AnimatedContent,
-                    )
-                } else {
-                    DetailOverlayContent(
-                        overlay = overlay,
-                        container = container,
-                        savedMoviesStore = savedMoviesStore,
-                        onBack = { detailOverlay = null },
-                        onDetailOpen = { detailOverlay = it },
-                        sharedTransitionScope = this@SharedTransitionLayout,
-                        animatedVisibilityScope = this@AnimatedContent,
-                    )
+            Box(modifier = Modifier.fillMaxSize()) {
+                MainShellContent(
+                    container = container,
+                    selectedSection = selectedSection,
+                    onSectionSelected = { selectedSection = it },
+                    savedMovies = savedMovies,
+                    savedMoviesStore = savedMoviesStore,
+                    showMovieSearch = showMovieSearch,
+                    onShowMovieSearchChange = { showMovieSearch = it },
+                    showSaved = showSaved,
+                    onShowSavedChange = { showSaved = it },
+                    onDetailOpen = { detailOverlay = it },
+                    sharedTransitionScope = this@SharedTransitionLayout,
+                    animatedVisibilityScope = null,
+                )
+
+                AnimatedVisibility(
+                    visible = detailOverlay != null,
+                    modifier = Modifier.fillMaxSize(),
+                    enter = fadeIn(animationSpec = tween(320)),
+                    exit = fadeOut(animationSpec = tween(280)),
+                ) {
+                    detailOverlay?.let { overlay ->
+                        DetailOverlayContent(
+                            overlay = overlay,
+                            container = container,
+                            savedMoviesStore = savedMoviesStore,
+                            onBack = { detailOverlay = null },
+                            onDetailOpen = { detailOverlay = it },
+                            sharedTransitionScope = this@SharedTransitionLayout,
+                            animatedVisibilityScope = this@AnimatedVisibility,
+                        )
+                    }
                 }
             }
         }
@@ -148,7 +168,7 @@ private fun MainShellContent(
     onShowSavedChange: (Boolean) -> Unit,
     onDetailOpen: (DetailOverlay) -> Unit,
     sharedTransitionScope: androidx.compose.animation.SharedTransitionScope,
-    animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope,
+    animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope?,
 ) {
     Box(modifier = Modifier.fillMaxSize()) {
         when (selectedSection) {
@@ -330,7 +350,7 @@ private fun DetailOverlayContent(
     onBack: () -> Unit,
     onDetailOpen: (DetailOverlay) -> Unit,
     sharedTransitionScope: androidx.compose.animation.SharedTransitionScope,
-    animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope,
+    animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope?,
 ) {
     when (overlay) {
         is DetailOverlay.Movie -> {

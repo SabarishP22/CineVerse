@@ -294,3 +294,107 @@ fun StarIcon(
         drawPath(path, color = tint, style = Fill)
     }
 }
+
+@Composable
+fun ProductsIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 22.dp,
+    filled: Boolean = false,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val stroke = Stroke(width = size.toPx() * 0.085f, cap = StrokeCap.Round)
+        val w = this.size.width
+        val h = this.size.height
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.22f, h * 0.3f),
+            size = Size(w * 0.56f, h * 0.52f),
+            cornerRadius = CornerRadius(w * 0.1f),
+            style = if (filled) Fill else stroke,
+        )
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.34f, h * 0.3f),
+            end = Offset(w * 0.42f, h * 0.18f),
+            strokeWidth = stroke.width,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = tint,
+            start = Offset(w * 0.66f, h * 0.3f),
+            end = Offset(w * 0.58f, h * 0.18f),
+            strokeWidth = stroke.width,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+@Composable
+fun BellIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 22.dp,
+    filled: Boolean = false,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val stroke = Stroke(width = size.toPx() * 0.085f, cap = StrokeCap.Round)
+        val w = this.size.width
+        val h = this.size.height
+        val path = Path().apply {
+            moveTo(w * 0.5f, h * 0.16f)
+            cubicTo(w * 0.68f, h * 0.16f, w * 0.78f, h * 0.3f, w * 0.78f, h * 0.46f)
+            lineTo(w * 0.78f, h * 0.62f)
+            cubicTo(w * 0.78f, h * 0.72f, w * 0.7f, h * 0.78f, w * 0.62f, h * 0.78f)
+            lineTo(w * 0.38f, h * 0.78f)
+            cubicTo(w * 0.3f, h * 0.78f, w * 0.22f, h * 0.72f, w * 0.22f, h * 0.62f)
+            lineTo(w * 0.22f, h * 0.46f)
+            cubicTo(w * 0.22f, h * 0.3f, w * 0.32f, h * 0.16f, w * 0.5f, h * 0.16f)
+            close()
+        }
+        if (filled) {
+            drawPath(path, color = tint, style = Fill)
+        } else {
+            drawPath(path, color = tint, style = stroke)
+        }
+        drawArc(
+            color = tint,
+            startAngle = 10f,
+            sweepAngle = 160f,
+            useCenter = false,
+            topLeft = Offset(w * 0.34f, h * 0.8f),
+            size = Size(w * 0.32f, h * 0.12f),
+            style = stroke,
+        )
+    }
+}
+
+@Composable
+fun JobsListIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 22.dp,
+    filled: Boolean = false,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val stroke = Stroke(width = size.toPx() * 0.085f, cap = StrokeCap.Round)
+        val w = this.size.width
+        val h = this.size.height
+        drawRoundRect(
+            color = tint,
+            topLeft = Offset(w * 0.24f, h * 0.16f),
+            size = Size(w * 0.52f, h * 0.68f),
+            cornerRadius = CornerRadius(w * 0.08f),
+            style = if (filled) Fill else stroke,
+        )
+        listOf(0.34f, 0.5f, 0.66f).forEach { yFraction ->
+            drawLine(
+                color = tint,
+                start = Offset(w * 0.36f, h * yFraction),
+                end = Offset(w * 0.64f, h * yFraction),
+                strokeWidth = stroke.width,
+                cap = StrokeCap.Round,
+            )
+        }
+    }
+}

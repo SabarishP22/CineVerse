@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -26,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.kmp.cineverse.core.designsystem.AccentPurple
@@ -34,12 +38,14 @@ import com.kmp.cineverse.core.designsystem.TextSecondary
 import com.kmp.cineverse.isWideLayoutPlatform
 import com.kmp.cineverse.presentation.components.BackHeader
 import com.kmp.cineverse.presentation.components.ContentCard
+import com.kmp.cineverse.presentation.components.EllipsisText
 import com.kmp.cineverse.presentation.components.EmptyState
 import com.kmp.cineverse.presentation.components.ErrorState
 import com.kmp.cineverse.presentation.components.GridSkeleton
 import com.kmp.cineverse.presentation.components.HorizontalCarouselSection
 import com.kmp.cineverse.presentation.components.LoadingState
 import com.kmp.cineverse.presentation.components.SectionHeader
+import com.kmp.cineverse.presentation.components.UniformCardSizes
 import com.kmp.cineverse.presentation.state.ContentDetailUiState
 import com.kmp.cineverse.presentation.state.ContentListUiState
 import com.kmp.cineverse.presentation.state.ProductUiModel
@@ -78,7 +84,7 @@ fun ProductsScreen(
                                     ProductGridItem(
                                         product = product,
                                         onClick = { onProductClick(product.id) },
-                                        modifier = Modifier.width(160.dp),
+                                        modifier = Modifier.width(UniformCardSizes.carouselProductWidth),
                                     )
                                 }
                             }
@@ -89,12 +95,15 @@ fun ProductsScreen(
                                     verticalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
                                     uiState.items.chunked(2).forEach { rowItems ->
-                                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                        ) {
                                             rowItems.forEach { product ->
                                                 ProductGridItem(
                                                     product = product,
                                                     onClick = { onProductClick(product.id) },
-                                                    modifier = Modifier.weight(1f),
+                                                    modifier = Modifier.weight(1f).fillMaxHeight(),
                                                 )
                                             }
                                             if (rowItems.size == 1) Spacer(modifier = Modifier.weight(1f))
@@ -132,19 +141,28 @@ private fun ProductGridItem(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    ContentCard(modifier = modifier.clickable(onClick = onClick)) {
+    ContentCard(
+        modifier = modifier
+            .height(UniformCardSizes.productGridHeight)
+            .clickable(onClick = onClick),
+    ) {
         AsyncImage(
             model = product.imageUrl,
             contentDescription = product.name,
-            modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)),
+            modifier = Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(12.dp)),
             contentScale = ContentScale.Crop,
         )
-        Text(text = product.name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp), maxLines = 2)
+        EllipsisText(
+            text = product.name,
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.padding(top = 8.dp).height(40.dp),
+            maxLines = 2,
+        )
         Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(text = product.price.formatPrice(), style = MaterialTheme.typography.titleMedium, color = AccentPurple)
-            Text(text = "★ ${product.rating.formatRating()}", style = MaterialTheme.typography.labelMedium)
+            EllipsisText(text = product.price.formatPrice(), style = MaterialTheme.typography.titleMedium, color = AccentPurple, maxLines = 1, modifier = Modifier.weight(1f))
+            EllipsisText(text = "★ ${product.rating.formatRating()}", style = MaterialTheme.typography.labelMedium, maxLines = 1)
         }
-        Text(text = product.category, style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+        EllipsisText(text = product.category, style = MaterialTheme.typography.labelSmall, color = TextSecondary, maxLines = 1)
     }
 }
 

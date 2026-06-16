@@ -75,7 +75,7 @@ fun AppNavigationShell(
         Box(modifier = modifier.fillMaxSize().background(BackgroundDark)) {
             content()
             if (showBottomBar) {
-                PlatformBottomBar(
+                FloatingPillBottomBar(
                     selectedTab = selectedSection.toMobileTab(),
                     onTabSelected = { onSectionSelected(it.toAppSection()) },
                     modifier = Modifier.align(Alignment.BottomCenter),
@@ -180,87 +180,9 @@ fun PlatformBottomBar(
     onTabSelected: (MobileNavTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(Color.Transparent, Color(0x800F0C1D), Color(0xF00F0C1D)),
-                ),
-            )
-            .navigationBarsPadding()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(28.dp))
-                .background(GlassWhite)
-                .border(1.dp, GlassBorder, RoundedCornerShape(28.dp))
-                .padding(horizontal = 4.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-        ) {
-            MobileNavTab.entries.forEach { tab ->
-                val label = when (tab) {
-                    MobileNavTab.Movies -> "Movies"
-                    MobileNavTab.Products -> "Products"
-                    MobileNavTab.Explore -> "Explore"
-                    MobileNavTab.Jobs -> "Jobs"
-                    MobileNavTab.Profile -> "Profile"
-                }
-                ShellBottomNavItem(
-                    label = label,
-                    selected = selectedTab == tab,
-                    onClick = { onTabSelected(tab) },
-                ) { tint, filled ->
-                    when (tab) {
-                        MobileNavTab.Movies -> HomeIcon(tint = tint, filled = filled)
-                        MobileNavTab.Products -> DiscoverIcon(tint = tint, filled = filled)
-                        MobileNavTab.Explore -> SavedIcon(tint = tint, filled = filled)
-                        MobileNavTab.Jobs -> DiscoverIcon(tint = tint, filled = filled)
-                        MobileNavTab.Profile -> ProfileIcon(tint = tint, filled = filled)
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ShellBottomNavItem(
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    icon: @Composable (tint: ComposeColor, filled: Boolean) -> Unit,
-) {
-    val tint by animateColorAsState(
-        targetValue = if (selected) TextPrimary else TextMuted,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        label = "navTint",
+    FloatingPillBottomBar(
+        selectedTab = selectedTab,
+        onTabSelected = onTabSelected,
+        modifier = modifier,
     )
-    val scale by animateFloatAsState(
-        targetValue = if (selected) 1.08f else 1f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 400f),
-        label = "navScale",
-    )
-    val interactionSource = remember { MutableInteractionSource() }
-
-    Column(
-        modifier = Modifier
-            .scale(scale)
-            .clip(RoundedCornerShape(16.dp))
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Box(modifier = Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-            icon(tint, selected)
-        }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            color = if (selected) AccentPurple else TextMuted,
-        )
-    }
 }

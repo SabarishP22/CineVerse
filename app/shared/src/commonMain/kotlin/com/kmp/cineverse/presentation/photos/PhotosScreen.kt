@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -27,6 +26,7 @@ import com.kmp.cineverse.core.designsystem.BackgroundDark
 import com.kmp.cineverse.core.designsystem.TextSecondary
 import com.kmp.cineverse.isWideLayoutPlatform
 import com.kmp.cineverse.presentation.components.BackHeader
+import com.kmp.cineverse.presentation.components.EllipsisText
 import com.kmp.cineverse.presentation.components.EmptyState
 import com.kmp.cineverse.presentation.components.ErrorState
 import com.kmp.cineverse.presentation.components.GridSkeleton
@@ -35,6 +35,7 @@ import com.kmp.cineverse.presentation.components.SectionHeader
 import com.kmp.cineverse.presentation.state.ContentDetailUiState
 import com.kmp.cineverse.presentation.state.ContentListUiState
 import com.kmp.cineverse.presentation.state.PhotoUiModel
+
 @Composable
 fun PhotosScreen(
     uiState: ContentListUiState<PhotoUiModel>,
@@ -93,14 +94,15 @@ fun PhotoViewerScreen(
                     AsyncImage(
                         model = uiState.item.url,
                         contentDescription = uiState.item.caption,
-                        modifier = Modifier.fillMaxWidth().weight(1f),
+                        modifier = Modifier.fillMaxSize().padding(bottom = 72.dp),
                         contentScale = ContentScale.Fit,
                     )
-                    Text(
+                    EllipsisText(
                         text = uiState.item.caption,
                         style = MaterialTheme.typography.bodyLarge,
                         color = TextSecondary,
                         modifier = Modifier.padding(20.dp),
+                        maxLines = 4,
                     )
                 }
             }

@@ -77,6 +77,7 @@ kotlin {
             implementation(libs.ktor.client.darwin)
         }
         androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
             implementation(libs.ktor.client.android)
         }
         jsMain.dependencies {

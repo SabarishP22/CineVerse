@@ -75,3 +75,9 @@ val GlassBarGradient = Brush.verticalGradient(
         Color(0xE60F0C1D),
     ),
 )
+
+val NavBarBackground = Color(0xFF141414)
+val NavBarBorder = Color(0xFF3A3A3A)
+val NavInactiveCircle = Color(0xFF262626)
+val NavActiveGreen = Color(0xFFD4F54A)
+val NavActiveLabel = Color(0xFF111111)

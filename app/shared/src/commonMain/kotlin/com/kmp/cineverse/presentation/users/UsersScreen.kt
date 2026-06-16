@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -30,6 +31,7 @@ import com.kmp.cineverse.core.designsystem.BackgroundDark
 import com.kmp.cineverse.core.designsystem.TextSecondary
 import com.kmp.cineverse.isWideLayoutPlatform
 import com.kmp.cineverse.presentation.components.ContentCard
+import com.kmp.cineverse.presentation.components.EllipsisText
 import com.kmp.cineverse.presentation.components.EmptyState
 import com.kmp.cineverse.presentation.components.ErrorState
 import com.kmp.cineverse.presentation.components.GridSkeleton
@@ -38,6 +40,7 @@ import com.kmp.cineverse.presentation.components.LoadingState
 import com.kmp.cineverse.presentation.components.SectionHeader
 import com.kmp.cineverse.presentation.state.ContentDetailUiState
 import com.kmp.cineverse.presentation.state.ContentListUiState
+import com.kmp.cineverse.presentation.components.UniformCardSizes
 import com.kmp.cineverse.presentation.state.UserUiModel
 
 @Composable
@@ -87,7 +90,11 @@ fun UsersScreen(
 
 @Composable
 private fun UserCard(user: UserUiModel, onClick: () -> Unit) {
-    ContentCard(modifier = Modifier.clickable(onClick = onClick)) {
+    ContentCard(
+        modifier = Modifier
+            .height(UniformCardSizes.userCardHeight)
+            .clickable(onClick = onClick),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             AsyncImage(
                 model = user.avatarUrl,
@@ -96,9 +103,9 @@ private fun UserCard(user: UserUiModel, onClick: () -> Unit) {
                 contentScale = ContentScale.Crop,
             )
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = user.fullName, style = MaterialTheme.typography.titleMedium)
-                Text(text = user.email, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-                Text(text = user.company, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 2.dp))
+                EllipsisText(text = user.fullName, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                EllipsisText(text = user.email, style = MaterialTheme.typography.bodySmall, color = TextSecondary, maxLines = 1)
+                EllipsisText(text = user.company, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 2.dp), maxLines = 1)
             }
         }
     }

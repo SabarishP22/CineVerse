@@ -18,7 +18,7 @@ import com.kmp.cineverse.presentation.saved.SavedMoviesStore
 
 @OptIn(ExperimentalCoilApi::class)
 @Composable
-fun App() {
+fun App(onExitApp: () -> Unit = {}) {
     val container = remember { CineVerseContainer() }
     val savedMoviesStore = remember { SavedMoviesStore() }
 
@@ -38,6 +38,7 @@ fun App() {
             CineVerseNavGraph(
                 container = container,
                 savedMoviesStore = savedMoviesStore,
+                onExitApp = onExitApp,
             )
         }
     }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,12 +28,14 @@ import com.kmp.cineverse.core.designsystem.BackgroundDark
 import com.kmp.cineverse.core.designsystem.TextSecondary
 import com.kmp.cineverse.presentation.components.CineVerseSearchField
 import com.kmp.cineverse.presentation.components.ContentCard
+import com.kmp.cineverse.presentation.components.EllipsisText
 import com.kmp.cineverse.presentation.components.EmptyState
 import com.kmp.cineverse.presentation.components.ErrorState
 import com.kmp.cineverse.presentation.components.ListSkeleton
 import com.kmp.cineverse.presentation.components.SectionHeader
 import com.kmp.cineverse.presentation.components.StatCard
 import com.kmp.cineverse.presentation.state.ContentListUiState
+import com.kmp.cineverse.presentation.components.UniformCardSizes
 import com.kmp.cineverse.presentation.state.TodoUiModel
 
 @Composable
@@ -96,7 +99,7 @@ fun TodosScreen(
 
 @Composable
 private fun TodoCard(todo: TodoUiModel) {
-    ContentCard {
+    ContentCard(modifier = Modifier.height(UniformCardSizes.todoCardHeight)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(
                 checked = todo.completed,
@@ -105,13 +108,19 @@ private fun TodoCard(todo: TodoUiModel) {
                 colors = CheckboxDefaults.colors(checkedColor = AccentPurple),
             )
             Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
-                Text(
+                EllipsisText(
                     text = todo.title,
                     style = MaterialTheme.typography.titleMedium,
                     color = if (todo.completed) TextSecondary else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
                 )
                 if (todo.description.isNotBlank()) {
-                    Text(text = todo.description, style = MaterialTheme.typography.bodySmall, color = TextSecondary, maxLines = 2)
+                    EllipsisText(
+                        text = todo.description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary,
+                        maxLines = 2,
+                    )
                 }
             }
         }

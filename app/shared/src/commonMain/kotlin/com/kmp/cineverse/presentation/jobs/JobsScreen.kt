@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,6 +27,7 @@ import com.kmp.cineverse.core.designsystem.TextSecondary
 import com.kmp.cineverse.presentation.components.BackHeader
 import com.kmp.cineverse.presentation.components.CineVerseSearchField
 import com.kmp.cineverse.presentation.components.ContentCard
+import com.kmp.cineverse.presentation.components.EllipsisText
 import com.kmp.cineverse.presentation.components.EmptyState
 import com.kmp.cineverse.presentation.components.ErrorState
 import com.kmp.cineverse.presentation.components.ListSkeleton
@@ -34,7 +35,9 @@ import com.kmp.cineverse.presentation.components.LoadingState
 import com.kmp.cineverse.presentation.components.SectionHeader
 import com.kmp.cineverse.presentation.state.ContentDetailUiState
 import com.kmp.cineverse.presentation.state.ContentListUiState
+import com.kmp.cineverse.presentation.components.UniformCardSizes
 import com.kmp.cineverse.presentation.state.JobUiModel
+import androidx.compose.foundation.layout.fillMaxWidth
 
 @Composable
 fun JobsScreen(
@@ -92,15 +95,17 @@ fun JobsScreen(
 
 @Composable
 private fun JobCard(job: JobUiModel, onClick: () -> Unit) {
-    ContentCard(modifier = Modifier.clickable(onClick = onClick)) {
-        Text(text = job.title, style = MaterialTheme.typography.titleMedium)
-        Text(text = job.company, style = MaterialTheme.typography.bodyLarge, color = AccentPurple, modifier = Modifier.padding(top = 4.dp))
-        Text(text = job.location, style = MaterialTheme.typography.bodySmall, color = TextSecondary)
+    ContentCard(modifier = Modifier.height(UniformCardSizes.jobListCardHeight).clickable(onClick = onClick)) {
+        EllipsisText(text = job.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, modifier = Modifier.height(44.dp))
+        EllipsisText(text = job.company, style = MaterialTheme.typography.bodyLarge, color = AccentPurple, modifier = Modifier.padding(top = 4.dp), maxLines = 1)
+        EllipsisText(text = job.location, style = MaterialTheme.typography.bodySmall, color = TextSecondary, maxLines = 1)
         Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(text = job.employmentType, style = MaterialTheme.typography.labelMedium)
-            Text(text = job.salaryRange, style = MaterialTheme.typography.labelMedium, color = AccentPurple)
+            EllipsisText(text = job.employmentType, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.weight(1f))
+            EllipsisText(text = job.salaryRange, style = MaterialTheme.typography.labelMedium, color = AccentPurple, maxLines = 1)
         }
-        if (job.isRemote) Text("🌐 Remote", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp))
+        if (job.isRemote) {
+            EllipsisText("🌐 Remote", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(top = 4.dp), maxLines = 1)
+        }
     }
 }
 

@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -34,12 +34,15 @@ import com.kmp.cineverse.data.mapper.stripHtml
 import com.kmp.cineverse.isWideLayoutPlatform
 import com.kmp.cineverse.presentation.components.BackHeader
 import com.kmp.cineverse.presentation.components.ContentCard
+import com.kmp.cineverse.presentation.components.EllipsisText
 import com.kmp.cineverse.presentation.components.EmptyState
 import com.kmp.cineverse.presentation.components.ErrorState
+import com.kmp.cineverse.presentation.components.FixedContentCard
 import com.kmp.cineverse.presentation.components.HorizontalCarouselSection
 import com.kmp.cineverse.presentation.components.ListSkeleton
 import com.kmp.cineverse.presentation.components.LoadingState
 import com.kmp.cineverse.presentation.components.SectionHeader
+import com.kmp.cineverse.presentation.components.UniformCardSizes
 import com.kmp.cineverse.presentation.state.BlogUiModel
 import com.kmp.cineverse.presentation.state.ContentDetailUiState
 import com.kmp.cineverse.presentation.state.ContentListUiState
@@ -114,43 +117,49 @@ private fun FeaturedArticle(blog: BlogUiModel, onClick: () -> Unit) {
             modifier = Modifier.fillMaxWidth().aspectRatio(if (isWideLayoutPlatform) 2.4f else 2f).clip(RoundedCornerShape(12.dp)),
             contentScale = ContentScale.Crop,
         )
-        Text("Featured", style = MaterialTheme.typography.labelMedium, color = AccentPurple, modifier = Modifier.padding(top = 12.dp))
-        Text(blog.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 6.dp))
-        Text(
+        EllipsisText("Featured", style = MaterialTheme.typography.labelMedium, color = AccentPurple, modifier = Modifier.padding(top = 12.dp), maxLines = 1)
+        EllipsisText(blog.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(top = 6.dp), maxLines = 2)
+        EllipsisText(
             "${blog.authorName} · ${blog.readTimeMinutes} min read",
             style = MaterialTheme.typography.bodySmall,
             color = TextSecondary,
             modifier = Modifier.padding(top = 4.dp),
+            maxLines = 1,
         )
     }
 }
 
 @Composable
 private fun BlogCarouselCard(blog: BlogUiModel, onClick: () -> Unit) {
-    ContentCard(
-        modifier = Modifier
-            .width(260.dp)
-            .clickable(onClick = onClick),
+    FixedContentCard(
+        width = UniformCardSizes.carouselBlogWidth,
+        height = UniformCardSizes.carouselBlogHeight,
+        onClick = onClick,
     ) {
         AsyncImage(
             model = blog.imageUrl,
             contentDescription = blog.title,
-            modifier = Modifier.fillMaxWidth().aspectRatio(1.4f).clip(RoundedCornerShape(10.dp)),
+            modifier = Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(10.dp)),
             contentScale = ContentScale.Crop,
         )
-        Text(blog.category, style = MaterialTheme.typography.labelMedium, color = AccentPurple, modifier = Modifier.padding(top = 8.dp))
-        Text(blog.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
-        Text(blog.authorName, style = MaterialTheme.typography.labelSmall, color = TextMuted, modifier = Modifier.padding(top = 4.dp))
+        EllipsisText(blog.category, style = MaterialTheme.typography.labelMedium, color = AccentPurple, modifier = Modifier.padding(top = 8.dp), maxLines = 1)
+        EllipsisText(blog.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, modifier = Modifier.padding(top = 4.dp).height(40.dp))
+        EllipsisText(blog.authorName, style = MaterialTheme.typography.labelSmall, color = TextMuted, modifier = Modifier.padding(top = 4.dp), maxLines = 1)
     }
 }
 
 @Composable
 private fun BlogCard(blog: BlogUiModel, onClick: () -> Unit) {
-    ContentCard(modifier = Modifier.fillMaxWidth().clickable(onClick = onClick)) {
-        Text(blog.category, style = MaterialTheme.typography.labelMedium, color = AccentPurple)
-        Text(blog.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp))
-        Text(blog.summary, style = MaterialTheme.typography.bodySmall, color = TextSecondary, maxLines = 3, modifier = Modifier.padding(top = 6.dp))
-        Text("${blog.authorName} · ${blog.createdAt}", style = MaterialTheme.typography.labelSmall, color = TextMuted, modifier = Modifier.padding(top = 8.dp))
+    ContentCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(UniformCardSizes.blogGridHeight)
+            .clickable(onClick = onClick),
+    ) {
+        EllipsisText(blog.category, style = MaterialTheme.typography.labelMedium, color = AccentPurple, maxLines = 1)
+        EllipsisText(blog.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 6.dp), maxLines = 2)
+        EllipsisText(blog.summary, style = MaterialTheme.typography.bodySmall, color = TextSecondary, maxLines = 2, modifier = Modifier.padding(top = 6.dp))
+        EllipsisText("${blog.authorName} · ${blog.createdAt}", style = MaterialTheme.typography.labelSmall, color = TextMuted, modifier = Modifier.padding(top = 8.dp), maxLines = 1)
     }
 }
 

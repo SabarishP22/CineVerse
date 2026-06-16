@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -31,7 +33,9 @@ import com.kmp.cineverse.presentation.components.ContentCard
 import com.kmp.cineverse.presentation.components.EmptyState
 import com.kmp.cineverse.presentation.components.ErrorState
 import com.kmp.cineverse.presentation.components.ListSkeleton
+import com.kmp.cineverse.presentation.components.EllipsisText
 import com.kmp.cineverse.presentation.components.SectionHeader
+import com.kmp.cineverse.presentation.components.UniformCardSizes
 import com.kmp.cineverse.presentation.state.CartUiModel
 import com.kmp.cineverse.presentation.state.ContentListUiState
 import com.kmp.cineverse.presentation.state.formatPrice
@@ -75,8 +79,8 @@ private fun CartsTable(carts: List<CartUiModel>) {
         HorizontalDivider()
         carts.forEach { cart ->
             Row(modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-                Text("#${cart.orderId}", modifier = Modifier.weight(1f))
-                Text(cart.productNames, style = MaterialTheme.typography.bodySmall, color = TextSecondary, modifier = Modifier.weight(2f))
+                EllipsisText("#${cart.orderId}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                EllipsisText(cart.productNames, style = MaterialTheme.typography.bodySmall, color = TextSecondary, modifier = Modifier.weight(2f), maxLines = 1)
                 Text("${cart.totalQuantity}", modifier = Modifier.weight(0.5f))
                 Text(cart.totalAmount.formatPrice(), color = AccentPurple, modifier = Modifier.weight(1f))
             }
@@ -89,22 +93,27 @@ private fun CartsTable(carts: List<CartUiModel>) {
 @Composable
 private fun ExpandableCartCard(cart: CartUiModel) {
     var expanded by remember { mutableStateOf(false) }
-    ContentCard(modifier = Modifier.clickable { expanded = !expanded }) {
+    ContentCard(
+        modifier = Modifier
+            .heightIn(min = UniformCardSizes.cartCardHeight)
+            .clickable { expanded = !expanded },
+    ) {
         Column {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Column {
-                Text("Cart #${cart.orderId}", style = MaterialTheme.typography.titleMedium)
-                Text("${cart.itemCount} products · ${cart.totalQuantity} items", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
-            }
-            Text(cart.totalAmount.formatPrice(), style = MaterialTheme.typography.titleMedium, color = AccentPurple)
+                Column(modifier = Modifier.weight(1f)) {
+                    EllipsisText("Cart #${cart.orderId}", style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                    EllipsisText("${cart.itemCount} products · ${cart.totalQuantity} items", style = MaterialTheme.typography.bodySmall, color = TextSecondary, maxLines = 1)
+                }
+                EllipsisText(cart.totalAmount.formatPrice(), style = MaterialTheme.typography.titleMedium, color = AccentPurple, maxLines = 1)
             }
             AnimatedVisibility(expanded) {
-            Text(
-                text = cart.productNames,
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary,
-                modifier = Modifier.padding(top = 12.dp),
-            )
+                EllipsisText(
+                    text = cart.productNames,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary,
+                    modifier = Modifier.padding(top = 12.dp),
+                    maxLines = 3,
+                )
             }
         }
     }

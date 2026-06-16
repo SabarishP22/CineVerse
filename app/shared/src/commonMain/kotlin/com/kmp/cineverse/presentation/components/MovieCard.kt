@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kmp.cineverse.core.designsystem.TextSecondary
+import com.kmp.cineverse.presentation.components.EllipsisText
 import com.kmp.cineverse.presentation.compose.ComposeListKeys
 import com.kmp.cineverse.presentation.state.MovieUiModel
 
@@ -86,17 +87,17 @@ fun MovieCard(
             Modifier
         }
 
-        Text(
+        EllipsisText(
             text = movie.title,
             style = MaterialTheme.typography.titleMedium,
             maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = titleModifier,
+            modifier = titleModifier.height(44.dp),
         )
-        Text(
+        EllipsisText(
             text = "★ ${formatRating(movie.voteAverage)}",
             style = MaterialTheme.typography.labelMedium,
             color = TextSecondary,
+            maxLines = 1,
         )
     }
 }
