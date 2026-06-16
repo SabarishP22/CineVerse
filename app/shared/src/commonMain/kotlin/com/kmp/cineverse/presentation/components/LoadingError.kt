@@ -30,7 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.kmp.cineverse.core.designsystem.AccentGradient
-import com.kmp.cineverse.core.designsystem.AccentPink
+import com.kmp.cineverse.core.designsystem.AccentPurple
 import com.kmp.cineverse.core.designsystem.BackgroundDark
 import com.kmp.cineverse.core.designsystem.TextSecondary
 
@@ -45,7 +45,7 @@ fun LoadingState(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             CircularProgressIndicator(
-                color = AccentPink,
+                color = AccentPurple,
                 modifier = Modifier.size(48.dp),
             )
             Spacer(modifier = Modifier.height(16.dp))
@@ -87,7 +87,7 @@ fun ErrorState(
             Spacer(modifier = Modifier.height(24.dp))
             Button(
                 onClick = onRetry,
-                colors = ButtonDefaults.buttonColors(containerColor = AccentPink),
+                colors = ButtonDefaults.buttonColors(containerColor = AccentPurple),
             ) {
                 Text("Retry")
             }

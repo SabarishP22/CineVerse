@@ -27,7 +27,7 @@ fun MovieGridCard(
 ) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(20.dp))
             .background(CardDark)
             .clickable(onClick = onClick)
             .padding(8.dp),

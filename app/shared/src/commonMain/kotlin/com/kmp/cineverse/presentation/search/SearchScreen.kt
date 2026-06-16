@@ -8,11 +8,10 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
-import com.kmp.cineverse.presentation.components.BackIcon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,11 +22,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.kmp.cineverse.core.designsystem.AccentPink
+import com.kmp.cineverse.core.designsystem.AccentPurple
 import com.kmp.cineverse.core.designsystem.BackgroundDark
 import com.kmp.cineverse.core.designsystem.TextSecondary
 import com.kmp.cineverse.isWideLayoutPlatform
 import com.kmp.cineverse.presentation.components.CineVerseSearchField
+import com.kmp.cineverse.presentation.components.DiscoverIcon
 import com.kmp.cineverse.presentation.components.MovieGridCard
 import com.kmp.cineverse.presentation.compose.ComposeListKeys
 import com.kmp.cineverse.presentation.compose.dedupeUiMoviesForCompose
@@ -38,30 +38,23 @@ fun SearchScreen(
     uiState: SearchUiState,
     onQueryChange: (String) -> Unit,
     onMovieClick: (String) -> Unit,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    isTabMode: Boolean = false,
+    onBack: (() -> Unit)? = null,
 ) {
     var query by remember { mutableStateOf("") }
 
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(BackgroundDark),
+            .background(BackgroundDark)
+            .statusBarsPadding(),
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 8.dp, vertical = 12.dp),
-        ) {
-            IconButton(onClick = onBack) {
-                BackIcon(tint = AccentPink)
-            }
-            Text(
-                text = "Search",
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.align(Alignment.Center),
-            )
-        }
+        Text(
+            text = "Discover",
+            style = MaterialTheme.typography.displayMedium,
+            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+        )
 
         CineVerseSearchField(
             query = query,
@@ -78,11 +71,15 @@ fun SearchScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(
-                        text = "Search for your favorite movies",
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = TextSecondary,
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        DiscoverIcon(tint = AccentPurple.copy(alpha = 0.5f), size = 64.dp)
+                        Text(
+                            text = "Search for your favorite movies",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = TextSecondary,
+                            modifier = Modifier.padding(top = 16.dp),
+                        )
+                    }
                 }
             }
 

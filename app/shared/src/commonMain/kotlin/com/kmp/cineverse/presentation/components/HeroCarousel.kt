@@ -3,6 +3,7 @@ package com.kmp.cineverse.presentation.components
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -19,15 +20,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,19 +37,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.kmp.cineverse.core.designsystem.AccentGradient
-import com.kmp.cineverse.core.designsystem.AccentPink
-import com.kmp.cineverse.core.designsystem.HeroBannerBottomGradient
-import com.kmp.cineverse.core.designsystem.HeroBannerLeftGradient
+import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
+import coil3.request.crossfade
+import com.kmp.cineverse.core.designsystem.AccentPurple
+import com.kmp.cineverse.core.designsystem.CardDark
+import com.kmp.cineverse.core.designsystem.RatingGold
 import com.kmp.cineverse.presentation.compose.ComposeListKeys
 import com.kmp.cineverse.presentation.compose.dedupeUiMoviesForCompose
 import com.kmp.cineverse.presentation.state.MovieUiModel
 import com.kmp.cineverse.presentation.state.displayRating
 import com.kmp.cineverse.presentation.state.displayYear
+import kotlin.math.absoluteValue
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalSharedTransitionApi::class)
 @Composable
@@ -76,106 +84,102 @@ fun HeroCarousel(
         derivedStateOf { uniqueMovies[safeCurrentPage] }
     }
 
-    BoxWithConstraints(modifier = modifier.fillMaxWidth()) {
-        val heroHeight = when {
-            maxHeight < 600.dp -> maxHeight * 0.5f
-            maxHeight < 900.dp -> 450.dp
-            else -> 520.dp.coerceIn(400.dp, 600.dp)
-        }
-
-        Box(
+    Column(modifier = modifier.fillMaxWidth()) {
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(heroHeight),
+                .padding(horizontal = 20.dp),
         ) {
-            AnimatedContent(
-                targetState = currentMovie.id,
-                contentKey = { movieId -> ComposeListKeys.animatedContentKey("hero_backdrop", movieId) },
-                transitionSpec = {
-                    fadeIn(spring(stiffness = Spring.StiffnessMediumLow)) togetherWith
-                        fadeOut(spring(stiffness = Spring.StiffnessMediumLow))
-                },
-                label = "heroBackdropCrossfade",
-                modifier = Modifier.fillMaxSize(),
-            ) { movieId ->
-                val movie = uniqueMovies.firstOrNull { it.id == movieId } ?: currentMovie
-                MovieBackdrop(
-                    url = movie.backdropUrl ?: movie.posterUrl,
-                    contentDescription = movie.title,
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
+            val cardWidth = maxWidth * 0.72f
+            val cardHeight = cardWidth * 1.35f
 
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .background(HeroBannerLeftGradient),
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(HeroBannerBottomGradient),
-            )
-
-            HorizontalPager(
-                state = resolvedPagerState,
-                key = { page ->
+                    .fillMaxWidth()
+                    .height(cardHeight + 24.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                HorizontalPager(
+                    state = resolvedPagerState,
+                    key = { page ->
+                        val safePage = page.coerceIn(0, (uniqueMovies.size - 1).coerceAtLeast(0))
+                        ComposeListKeys.lazyItemKey("hero_pager", uniqueMovies[safePage].id, safePage)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { page ->
                     val safePage = page.coerceIn(0, (uniqueMovies.size - 1).coerceAtLeast(0))
-                    ComposeListKeys.lazyItemKey("hero_pager", uniqueMovies[safePage].id, safePage)
-                },
-                modifier = Modifier.fillMaxSize(),
-            ) { page ->
-                val safePage = page.coerceIn(0, (uniqueMovies.size - 1).coerceAtLeast(0))
-                val movie = uniqueMovies[safePage]
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .clickable { onMovieClick(movie) },
-                )
-            }
+                    val movie = uniqueMovies[safePage]
+                    val pageOffset = (resolvedPagerState.currentPage - page) +
+                        resolvedPagerState.currentPageOffsetFraction
+                    val absOffset = pageOffset.absoluteValue.coerceIn(0f, 1f)
+                    val scale = 0.88f + (1f - absOffset) * 0.12f
+                    val alpha = 0.5f + (1f - absOffset) * 0.5f
 
-            HeroInfoOverlay(
-                movie = currentMovie,
-                onDetailsClick = { onMovieClick(currentMovie) },
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer {
+                                scaleX = scale
+                                scaleY = scale
+                                this.alpha = alpha
+                            },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (absOffset < 0.5f && page != safeCurrentPage) {
+                            Box(
+                                modifier = Modifier
+                                    .width(cardWidth * 0.92f)
+                                    .height(cardHeight * 0.92f)
+                                    .offset(x = if (pageOffset > 0) 24.dp else (-24).dp)
+                                    .shadow(12.dp, RoundedCornerShape(28.dp))
+                                    .clip(RoundedCornerShape(28.dp))
+                                    .background(CardDark.copy(alpha = 0.6f)),
+                            )
+                        }
+
+                        StackedHeroCard(
+                            movie = movie,
+                            width = cardWidth,
+                            height = cardHeight,
+                            onClick = { onMovieClick(movie) },
+                            sharedTransitionScope = sharedTransitionScope,
+                            animatedVisibilityScope = animatedVisibilityScope,
+                            isCurrentPage = page == safeCurrentPage,
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        AnimatedContent(
+            targetState = currentMovie.id,
+            transitionSpec = {
+                fadeIn(spring(stiffness = Spring.StiffnessMediumLow)) togetherWith
+                    fadeOut(spring(stiffness = Spring.StiffnessMediumLow))
+            },
+            label = "heroInfo",
+            modifier = Modifier.padding(horizontal = 24.dp),
+        ) { movieId ->
+            val movie = uniqueMovies.firstOrNull { it.id == movieId } ?: currentMovie
+            HeroMovieInfo(
+                movie = movie,
                 sharedTransitionScope = sharedTransitionScope,
                 animatedVisibilityScope = animatedVisibilityScope,
-                modifier = Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(horizontal = 20.dp, vertical = 24.dp),
             )
+        }
 
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Box(
+            modifier = Modifier.fillMaxWidth(),
+            contentAlignment = Alignment.Center,
+        ) {
             HeroPageIndicator(
                 pageCount = uniqueMovies.size,
                 currentPage = safeCurrentPage,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(horizontal = 20.dp, vertical = 24.dp),
-            )
-
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(16.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0x80090909))
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-            ) {
-                Text(
-                    text = "Featured",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = AccentPink,
-                )
-            }
-
-            MoviePoster(
-                url = currentMovie.posterUrl,
-                contentDescription = null,
-                modifier = Modifier.size(1.dp),
-                height = 1.dp,
-                cornerRadius = 0.dp,
-                sharedTransitionScope = sharedTransitionScope,
-                animatedVisibilityScope = animatedVisibilityScope,
-                sharedKey = ComposeListKeys.sharedPosterKey(currentMovie.id),
+                modifier = Modifier.padding(horizontal = 24.dp),
             )
         }
     }
@@ -183,12 +187,66 @@ fun HeroCarousel(
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-private fun HeroInfoOverlay(
+private fun StackedHeroCard(
     movie: MovieUiModel,
-    onDetailsClick: () -> Unit,
-    sharedTransitionScope: androidx.compose.animation.SharedTransitionScope?,
-    animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope?,
-    modifier: Modifier = Modifier,
+    width: Dp,
+    height: Dp,
+    onClick: () -> Unit,
+    sharedTransitionScope: androidx.compose.animation.SharedTransitionScope? = null,
+    animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope? = null,
+    isCurrentPage: Boolean,
+) {
+    val posterModifier = if (
+        isCurrentPage &&
+        sharedTransitionScope != null &&
+        animatedVisibilityScope != null
+    ) {
+        with(sharedTransitionScope) {
+            Modifier.sharedElement(
+                rememberSharedContentState(key = ComposeListKeys.sharedPosterKey(movie.id)),
+                animatedVisibilityScope = animatedVisibilityScope,
+            )
+        }
+    } else {
+        Modifier
+    }
+
+    Box(
+        modifier = Modifier
+            .width(width)
+            .height(height)
+            .shadow(20.dp, RoundedCornerShape(28.dp))
+            .clip(RoundedCornerShape(28.dp))
+            .clickable(onClick = onClick)
+            .then(posterModifier),
+    ) {
+        AsyncImage(
+            model = ImageRequest.Builder(LocalPlatformContext.current)
+                .data(movie.posterUrl ?: movie.backdropUrl)
+                .crossfade(true)
+                .build(),
+            contentDescription = movie.title,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(Color.Transparent, Color(0x660F0C1D)),
+                    ),
+                ),
+        )
+    }
+}
+
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+private fun HeroMovieInfo(
+    movie: MovieUiModel,
+    sharedTransitionScope: androidx.compose.animation.SharedTransitionScope? = null,
+    animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope? = null,
 ) {
     val titleModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
         with(sharedTransitionScope) {
@@ -201,64 +259,69 @@ private fun HeroInfoOverlay(
         Modifier
     }
 
-    Column(
-        modifier = modifier.widthIn(max = 520.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = movie.displayYear(),
+            style = MaterialTheme.typography.labelLarge,
+            color = Color.White.copy(alpha = 0.6f),
+        )
         Text(
             text = movie.title,
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.headlineLarge,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = titleModifier,
         )
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            RatingBadge(
-                rating = movie.displayRating(),
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            HeroMetaChip(text = movie.language.replaceFirstChar { it.uppercase() })
+            HeroMetaChip(text = estimateRuntime(movie.id))
+            HeroMetaChip(
+                text = movie.displayRating(),
+                showStar = true,
                 sharedTransitionScope = sharedTransitionScope,
                 animatedVisibilityScope = animatedVisibilityScope,
-                sharedKey = ComposeListKeys.sharedRatingKey(movie.id),
-            )
-            Text(
-                text = movie.language.uppercase(),
-                style = MaterialTheme.typography.labelLarge,
-                color = Color.White.copy(alpha = 0.85f),
-            )
-            Text(
-                text = movie.displayYear(),
-                style = MaterialTheme.typography.labelLarge,
-                color = Color.White.copy(alpha = 0.85f),
+                movieId = movie.id,
             )
         }
+    }
+}
 
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+private fun HeroMetaChip(
+    text: String,
+    showStar: Boolean = false,
+    sharedTransitionScope: androidx.compose.animation.SharedTransitionScope? = null,
+    animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope? = null,
+    movieId: String? = null,
+) {
+    val chipModifier = if (showStar && sharedTransitionScope != null && animatedVisibilityScope != null && movieId != null) {
+        with(sharedTransitionScope) {
+            Modifier.sharedElement(
+                rememberSharedContentState(key = ComposeListKeys.sharedRatingKey(movieId)),
+                animatedVisibilityScope = animatedVisibilityScope,
+            )
+        }
+    } else {
+        Modifier
+    }
+
+    Row(
+        modifier = chipModifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(Color.White.copy(alpha = 0.12f))
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (showStar) {
+            StarIcon(tint = RatingGold, size = 14.dp)
+        }
         Text(
-            text = movie.overview,
-            style = MaterialTheme.typography.bodyMedium,
-            color = Color.White.copy(alpha = 0.78f),
-            maxLines = 3,
-            overflow = TextOverflow.Ellipsis,
+            text = text,
+            style = MaterialTheme.typography.labelMedium,
+            color = Color.White.copy(alpha = 0.9f),
         )
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        Button(
-            onClick = onDetailsClick,
-            modifier = Modifier
-                .height(44.dp)
-                .clip(RoundedCornerShape(22.dp))
-                .background(AccentGradient),
-            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-        ) {
-            Text(
-                text = "Watch Details",
-                style = MaterialTheme.typography.labelLarge,
-                color = Color.White,
-            )
-        }
     }
 }
 
@@ -276,14 +339,26 @@ private fun HeroPageIndicator(
     ) {
         repeat(pageCount.coerceAtMost(8)) { index ->
             val isActive = index == currentPage
+            val width by animateFloatAsState(
+                targetValue = if (isActive) 20f else 6f,
+                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                label = "dotWidth",
+            )
             Box(
                 modifier = Modifier
-                    .size(width = if (isActive) 18.dp else 6.dp, height = 6.dp)
+                    .size(width = width.dp, height = 6.dp)
                     .clip(RoundedCornerShape(3.dp))
                     .background(
-                        if (isActive) AccentPink else Color.White.copy(alpha = 0.35f),
+                        if (isActive) AccentPurple else Color.White.copy(alpha = 0.3f),
                     ),
             )
         }
     }
+}
+
+private fun estimateRuntime(movieId: String): String {
+    val hash = movieId.hashCode().absoluteValue
+    val hours = (hash % 2) + 1
+    val minutes = (hash % 50) + 10
+    return "${hours}h ${minutes}min"
 }

@@ -16,7 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.kmp.cineverse.core.designsystem.AccentPink
+import com.kmp.cineverse.core.designsystem.AccentPurple
 import com.kmp.cineverse.core.designsystem.CardDark
 import com.kmp.cineverse.core.designsystem.TextPrimary
 
@@ -28,7 +28,7 @@ fun CategoryChip(
     modifier: Modifier = Modifier,
 ) {
     val backgroundColor by animateColorAsState(
-        targetValue = if (selected) AccentPink else CardDark,
+        targetValue = if (selected) AccentPurple else CardDark,
         animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
         label = "chipBackground",
     )

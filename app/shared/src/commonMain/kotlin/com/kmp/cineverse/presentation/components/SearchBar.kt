@@ -20,7 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import com.kmp.cineverse.core.designsystem.AccentPink
+import com.kmp.cineverse.core.designsystem.AccentPurple
 import com.kmp.cineverse.core.designsystem.CardDark
 import com.kmp.cineverse.core.designsystem.TextMuted
 import com.kmp.cineverse.core.designsystem.TextSecondary
@@ -50,7 +50,7 @@ fun CineVerseSearchBar(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SearchIcon(
-                tint = if (expanded) AccentPink else TextSecondary,
+                tint = if (expanded) AccentPurple else TextSecondary,
                 modifier = Modifier.size(22.dp),
             )
             Text(
@@ -80,16 +80,16 @@ fun CineVerseSearchField(
             Text(text = placeholder, color = TextMuted)
         },
         leadingIcon = {
-            SearchIcon(tint = AccentPink)
+            SearchIcon(tint = AccentPurple)
         },
         singleLine = true,
         shape = RoundedCornerShape(28.dp),
         colors = androidx.compose.material3.TextFieldDefaults.colors(
             focusedContainerColor = CardDark,
             unfocusedContainerColor = CardDark,
-            focusedIndicatorColor = AccentPink,
+            focusedIndicatorColor = AccentPurple,
             unfocusedIndicatorColor = CardDark,
-            cursorColor = AccentPink,
+            cursorColor = AccentPurple,
         ),
     )
 }

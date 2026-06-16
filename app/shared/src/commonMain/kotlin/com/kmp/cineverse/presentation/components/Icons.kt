@@ -4,9 +4,13 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -62,5 +66,231 @@ fun BackIcon(
             strokeWidth = stroke.width,
             cap = StrokeCap.Round,
         )
+    }
+}
+
+@Composable
+fun HomeIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 24.dp,
+    filled: Boolean = false,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val path = Path().apply {
+            moveTo(w * 0.5f, h * 0.18f)
+            lineTo(w * 0.82f, h * 0.42f)
+            lineTo(w * 0.82f, h * 0.78f)
+            lineTo(w * 0.58f, h * 0.78f)
+            lineTo(w * 0.58f, h * 0.58f)
+            lineTo(w * 0.42f, h * 0.58f)
+            lineTo(w * 0.42f, h * 0.78f)
+            lineTo(w * 0.18f, h * 0.78f)
+            lineTo(w * 0.18f, h * 0.42f)
+            close()
+        }
+        if (filled) {
+            drawPath(path, color = tint, style = Fill)
+        } else {
+            drawPath(path, color = tint, style = Stroke(width = size.toPx() * 0.08f, cap = StrokeCap.Round))
+        }
+    }
+}
+
+@Composable
+fun DiscoverIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 24.dp,
+    filled: Boolean = false,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val stroke = Stroke(width = size.toPx() * 0.08f, cap = StrokeCap.Round)
+        val cx = this.size.width / 2f
+        val cy = this.size.height / 2f
+        val r = this.size.minDimension * 0.32f
+        if (filled) {
+            drawCircle(color = tint, radius = r, center = Offset(cx, cy))
+            drawCircle(color = Color(0xFF0F0C1D), radius = r * 0.35f, center = Offset(cx, cy))
+        } else {
+            drawCircle(color = tint, radius = r, center = Offset(cx, cy), style = stroke)
+            drawLine(
+                color = tint,
+                start = Offset(cx, cy - r * 0.3f),
+                end = Offset(cx, cy + r * 0.3f),
+                strokeWidth = stroke.width,
+                cap = StrokeCap.Round,
+            )
+            drawLine(
+                color = tint,
+                start = Offset(cx - r * 0.3f, cy),
+                end = Offset(cx + r * 0.3f, cy),
+                strokeWidth = stroke.width,
+                cap = StrokeCap.Round,
+            )
+        }
+    }
+}
+
+@Composable
+fun SavedIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 24.dp,
+    filled: Boolean = false,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val w = this.size.width
+        val h = this.size.height
+        val path = Path().apply {
+            moveTo(w * 0.5f, h * 0.82f)
+            cubicTo(w * 0.35f, h * 0.68f, w * 0.18f, h * 0.55f, w * 0.18f, h * 0.38f)
+            cubicTo(w * 0.18f, h * 0.24f, w * 0.28f, h * 0.16f, w * 0.4f, h * 0.16f)
+            cubicTo(w * 0.46f, h * 0.16f, w * 0.5f, h * 0.2f, w * 0.5f, h * 0.2f)
+            cubicTo(w * 0.5f, h * 0.2f, w * 0.54f, h * 0.16f, w * 0.6f, h * 0.16f)
+            cubicTo(w * 0.72f, h * 0.16f, w * 0.82f, h * 0.24f, w * 0.82f, h * 0.38f)
+            cubicTo(w * 0.82f, h * 0.55f, w * 0.65f, h * 0.68f, w * 0.5f, h * 0.82f)
+            close()
+        }
+        if (filled) {
+            drawPath(path, color = tint, style = Fill)
+        } else {
+            drawPath(path, color = tint, style = Stroke(width = size.toPx() * 0.08f, cap = StrokeCap.Round))
+        }
+    }
+}
+
+@Composable
+fun ProfileIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 24.dp,
+    filled: Boolean = false,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val cx = this.size.width / 2f
+        val headR = this.size.minDimension * 0.18f
+        if (filled) {
+            drawCircle(color = tint, radius = headR, center = Offset(cx, this.size.height * 0.34f))
+            drawRoundRect(
+                color = tint,
+                topLeft = Offset(cx - this.size.width * 0.28f, this.size.height * 0.52f),
+                size = Size(this.size.width * 0.56f, this.size.height * 0.34f),
+                cornerRadius = CornerRadius(this.size.width * 0.28f),
+            )
+        } else {
+            val stroke = Stroke(width = size.toPx() * 0.08f, cap = StrokeCap.Round)
+            drawCircle(color = tint, radius = headR, center = Offset(cx, this.size.height * 0.34f), style = stroke)
+            drawArc(
+                color = tint,
+                startAngle = 200f,
+                sweepAngle = 140f,
+                useCenter = false,
+                topLeft = Offset(cx - this.size.width * 0.32f, this.size.height * 0.52f),
+                size = Size(this.size.width * 0.64f, this.size.height * 0.38f),
+                style = stroke,
+            )
+        }
+    }
+}
+
+@Composable
+fun PlayIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    iconSize: Dp = 28.dp,
+) {
+    Canvas(modifier = modifier.size(iconSize)) {
+        val canvasWidth = this.size.width
+        val canvasHeight = this.size.height
+        val path = Path().apply {
+            moveTo(canvasWidth * 0.35f, canvasHeight * 0.25f)
+            lineTo(canvasWidth * 0.75f, canvasHeight * 0.5f)
+            lineTo(canvasWidth * 0.35f, canvasHeight * 0.75f)
+            close()
+        }
+        drawPath(path, color = tint, style = Fill)
+    }
+}
+
+@Composable
+fun HeartIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 20.dp,
+    filled: Boolean = false,
+) {
+    SavedIcon(tint = tint, modifier = modifier, size = size, filled = filled)
+}
+
+@Composable
+fun ThumbsUpIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 20.dp,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val stroke = Stroke(width = size.toPx() * 0.09f, cap = StrokeCap.Round)
+        drawLine(
+            color = tint,
+            start = Offset(this.size.width * 0.35f, this.size.height * 0.75f),
+            end = Offset(this.size.width * 0.35f, this.size.height * 0.45f),
+            strokeWidth = stroke.width,
+            cap = StrokeCap.Round,
+        )
+        drawArc(
+            color = tint,
+            startAngle = 200f,
+            sweepAngle = 140f,
+            useCenter = false,
+            topLeft = Offset(this.size.width * 0.28f, this.size.height * 0.18f),
+            size = Size(this.size.width * 0.42f, this.size.height * 0.35f),
+            style = stroke,
+        )
+    }
+}
+
+@Composable
+fun MoreIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 24.dp,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val cx = this.size.width / 2f
+        val r = size.toPx() * 0.055f
+        listOf(0.28f, 0.5f, 0.72f).forEach { fraction ->
+            drawCircle(
+                color = tint,
+                radius = r,
+                center = Offset(cx, this.size.height * fraction),
+            )
+        }
+    }
+}
+
+@Composable
+fun StarIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 16.dp,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val cx = this.size.width / 2f
+        val cy = this.size.height / 2f
+        val outerR = this.size.minDimension * 0.45f
+        val innerR = outerR * 0.4f
+        val path = Path()
+        for (i in 0 until 10) {
+            val r = if (i % 2 == 0) outerR else innerR
+            val angle = Math.toRadians((-90 + i * 36).toDouble())
+            val x = cx + (r * kotlin.math.cos(angle)).toFloat()
+            val y = cy + (r * kotlin.math.sin(angle)).toFloat()
+            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+        }
+        path.close()
+        drawPath(path, color = tint, style = Fill)
     }
 }

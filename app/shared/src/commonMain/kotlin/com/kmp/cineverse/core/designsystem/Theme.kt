@@ -7,15 +7,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 private val DarkColorScheme = darkColorScheme(
-    primary = AccentPink,
+    primary = AccentPurple,
     onPrimary = Color.White,
-    secondary = Color(0xFFFF6B9D),
+    secondary = AccentPurpleLight,
     onSecondary = Color.White,
     background = BackgroundDark,
     onBackground = TextPrimary,
     surface = CardDark,
     onSurface = TextPrimary,
-    surfaceVariant = Color(0xFF1E1E1E),
+    surfaceVariant = SurfacePurple,
     onSurfaceVariant = TextSecondary,
     outline = GlassBorder,
 )

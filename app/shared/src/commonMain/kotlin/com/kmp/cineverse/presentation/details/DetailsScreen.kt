@@ -2,7 +2,13 @@ package com.kmp.cineverse.presentation.details
 
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,40 +19,49 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import com.kmp.cineverse.presentation.components.BackIcon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.kmp.cineverse.core.designsystem.AccentPink
+import com.kmp.cineverse.core.designsystem.AccentPurple
 import com.kmp.cineverse.core.designsystem.BackgroundDark
-import com.kmp.cineverse.core.designsystem.HeroGradient
+import com.kmp.cineverse.core.designsystem.GlassBorder
+import com.kmp.cineverse.core.designsystem.GlassWhite
+import com.kmp.cineverse.core.designsystem.RatingGold
+import com.kmp.cineverse.core.designsystem.TextMuted
 import com.kmp.cineverse.core.designsystem.TextSecondary
 import com.kmp.cineverse.core.utils.displayRating
-import com.kmp.cineverse.core.utils.displayYear
+import com.kmp.cineverse.domain.model.Movie
+import com.kmp.cineverse.presentation.components.BackIcon
 import com.kmp.cineverse.presentation.components.CastRow
 import com.kmp.cineverse.presentation.components.ErrorState
+import com.kmp.cineverse.presentation.components.HeartIcon
 import com.kmp.cineverse.presentation.components.LoadingState
+import com.kmp.cineverse.presentation.components.MoreIcon
 import com.kmp.cineverse.presentation.components.MovieBackdrop
 import com.kmp.cineverse.presentation.components.MovieHorizontalSection
-import com.kmp.cineverse.presentation.components.MoviePoster
-import com.kmp.cineverse.presentation.components.RatingBadge
+import com.kmp.cineverse.presentation.components.PlayIcon
 import com.kmp.cineverse.presentation.components.SectionHeader
-import com.kmp.cineverse.presentation.components.WatchButton
-import com.kmp.cineverse.isWideLayoutPlatform
+import com.kmp.cineverse.presentation.components.StarIcon
+import com.kmp.cineverse.presentation.components.ThumbsUpIcon
 import com.kmp.cineverse.presentation.compose.ComposeListKeys
 import com.kmp.cineverse.presentation.state.DetailsUiState
+import com.kmp.cineverse.presentation.state.MovieUiModel
+import com.kmp.cineverse.presentation.state.toUiModel
+import kotlin.math.absoluteValue
 
 @Composable
 fun DetailsScreen(
@@ -54,6 +69,8 @@ fun DetailsScreen(
     onBack: () -> Unit,
     onMovieClick: (String) -> Unit,
     onRetry: () -> Unit,
+    isSaved: Boolean,
+    onToggleSaved: (MovieUiModel) -> Unit,
     modifier: Modifier = Modifier,
     sharedTransitionScope: SharedTransitionScope? = null,
     animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope? = null,
@@ -68,62 +85,52 @@ fun DetailsScreen(
             is DetailsUiState.Error -> ErrorState(message = uiState.message, onRetry = onRetry)
             is DetailsUiState.Success -> {
                 val movie = uiState.movie
-                val listState = rememberLazyListState()
-                val showWatchButton by remember {
-                    derivedStateOf { listState.firstVisibleItemIndex > 0 }
-                }
+                val movieUi = remember(movie) { movie.toUiModel() }
 
                 LazyColumn(
-                    state = listState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 100.dp),
                 ) {
                     item(key = "header") {
-                        CollapsingHeader(
-                            backdropUrl = movie.backdropUrl ?: movie.posterUrl,
-                            posterUrl = movie.posterUrl,
-                            title = movie.title,
-                            scrollOffset = listState.firstVisibleItemScrollOffset,
+                        CinematicHeader(
+                            movie = movie,
                             onBack = onBack,
-                            rating = movie.displayRating(),
-                            movieId = movie.id,
                             sharedTransitionScope = sharedTransitionScope,
                             animatedVisibilityScope = animatedVisibilityScope,
                         )
                     }
 
-                    item(key = "metadata") {
-                        MetadataSection(
-                            title = movie.title,
-                            year = movie.displayYear(),
-                            language = movie.language.uppercase(),
-                            voteCount = movie.voteCount,
-                            rating = movie.displayRating(),
+                    item(key = "content") {
+                        DetailsContent(
+                            movie = movie,
+                            isSaved = isSaved,
+                            onToggleSaved = { onToggleSaved(movieUi) },
                             sharedTransitionScope = sharedTransitionScope,
                             animatedVisibilityScope = animatedVisibilityScope,
-                            movieId = movie.id,
-                        )
-                    }
-
-                    item(key = "overview") {
-                        SectionHeader(title = "Overview")
-                        Text(
-                            text = movie.overview,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = TextSecondary,
-                            modifier = Modifier.padding(horizontal = 20.dp),
                         )
                     }
 
                     if (movie.casts.isNotEmpty()) {
                         item(key = "castHeader") {
                             Spacer(modifier = Modifier.height(24.dp))
-                            SectionHeader(title = "Cast")
+                            SectionHeader(title = "Cast", showSeeAll = true)
                         }
                         item(key = "cast") {
                             Spacer(modifier = Modifier.height(8.dp))
                             CastRow(casts = movie.casts)
                         }
+                    }
+
+                    item(key = "synopsis") {
+                        Spacer(modifier = Modifier.height(24.dp))
+                        SectionHeader(title = "Synopsis")
+                        Text(
+                            text = movie.overview,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = TextSecondary,
+                            modifier = Modifier.padding(horizontal = 20.dp),
+                            lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
+                        )
                     }
 
                     if (uiState.similarMovies.isNotEmpty()) {
@@ -141,12 +148,6 @@ fun DetailsScreen(
                         }
                     }
                 }
-
-                WatchButton(
-                    visible = showWatchButton,
-                    onClick = { },
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
             }
         }
     }
@@ -154,122 +155,163 @@ fun DetailsScreen(
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-private fun CollapsingHeader(
-    backdropUrl: String?,
-    posterUrl: String?,
-    title: String,
-    scrollOffset: Int,
+private fun CinematicHeader(
+    movie: Movie,
     onBack: () -> Unit,
-    rating: String,
-    movieId: String,
     sharedTransitionScope: SharedTransitionScope?,
     animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope?,
 ) {
-    val headerHeight = if (isWideLayoutPlatform) 520.dp else 320.dp
-    val collapseFraction = (scrollOffset / (headerHeight.value * 1.25f)).coerceIn(0f, 1f)
-
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(headerHeight),
+            .height(280.dp),
     ) {
         MovieBackdrop(
-            url = backdropUrl,
-            contentDescription = title,
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    translationY = scrollOffset * 0.4f
-                    alpha = 1f - collapseFraction * 0.3f
-                },
+            url = movie.backdropUrl ?: movie.posterUrl,
+            contentDescription = movie.title,
+            modifier = Modifier.fillMaxSize(),
         )
 
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(HeroGradient),
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color(0x660F0C1D),
+                            Color(0xCC0F0C1D),
+                            BackgroundDark,
+                        ),
+                    ),
+                ),
         )
-
-        IconButton(
-            onClick = onBack,
-            modifier = Modifier
-                .padding(12.dp)
-                .align(Alignment.TopStart)
-                .clip(RoundedCornerShape(12.dp))
-                .background(BackgroundDark.copy(alpha = 0.5f)),
-        ) {
-            BackIcon(tint = AccentPink)
-        }
 
         Row(
             modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(20.dp),
-            verticalAlignment = Alignment.Bottom,
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            MoviePoster(
-                url = posterUrl,
-                contentDescription = title,
-                modifier = Modifier.size(width = 110.dp, height = 160.dp),
-                height = 160.dp,
-                cornerRadius = 16.dp,
-                sharedTransitionScope = sharedTransitionScope,
-                animatedVisibilityScope = animatedVisibilityScope,
-                sharedKey = ComposeListKeys.sharedPosterKey(movieId),
-            )
-            Column(
+            IconButton(
+                onClick = onBack,
                 modifier = Modifier
-                    .padding(start = 16.dp)
-                    .weight(1f),
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(GlassWhite)
+                    .border(1.dp, GlassBorder, CircleShape),
             ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.headlineMedium,
-                    maxLines = 3,
-                    modifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
-                        with(sharedTransitionScope) {
-                            Modifier.sharedBounds(
-                                rememberSharedContentState(key = ComposeListKeys.sharedTitleKey(movieId)),
-                                animatedVisibilityScope = animatedVisibilityScope,
-                            )
-                        }
-                    } else {
-                        Modifier
-                    },
-                )
-                Spacer(modifier = Modifier.height(8.dp))
-                RatingBadge(
-                    rating = rating,
-                    sharedTransitionScope = sharedTransitionScope,
-                    animatedVisibilityScope = animatedVisibilityScope,
-                    sharedKey = ComposeListKeys.sharedRatingKey(movieId),
-                )
+                BackIcon(tint = Color.White)
             }
+            IconButton(
+                onClick = { },
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(GlassWhite)
+                    .border(1.dp, GlassBorder, CircleShape),
+            ) {
+                MoreIcon(tint = Color.White)
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .size(72.dp)
+                .clip(CircleShape)
+                .background(GlassWhite)
+                .border(1.dp, GlassBorder, CircleShape)
+                .clickable { },
+            contentAlignment = Alignment.Center,
+        ) {
+            PlayIcon(tint = Color.White, iconSize = 32.dp)
         }
     }
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
-private fun MetadataSection(
-    title: String,
-    year: String,
-    language: String,
-    voteCount: Int,
-    rating: String,
-    movieId: String,
+private fun DetailsContent(
+    movie: Movie,
+    isSaved: Boolean,
+    onToggleSaved: () -> Unit,
     sharedTransitionScope: SharedTransitionScope?,
     animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope?,
 ) {
+    val titleModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+        with(sharedTransitionScope) {
+            Modifier.sharedBounds(
+                rememberSharedContentState(key = ComposeListKeys.sharedTitleKey(movie.id)),
+                animatedVisibilityScope = animatedVisibilityScope,
+            )
+        }
+    } else {
+        Modifier
+    }
+
     Column(
-        modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
+        modifier = Modifier.padding(horizontal = 20.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        Text(
+            text = formatReleaseDate(movie.releaseDate),
+            style = MaterialTheme.typography.labelLarge,
+            color = TextMuted,
+        )
+        Text(
+            text = movie.title,
+            style = MaterialTheme.typography.displayMedium,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+            modifier = titleModifier,
+        )
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MetadataChip(text = estimateRuntime(movie.id))
+            MetadataChip(text = movie.language.replaceFirstChar { it.uppercase() })
+            MetadataChip(text = "Movie")
+            MetadataChip(text = if (movie.adult) "18+" else "7+")
+        }
+
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            MetadataChip(text = year)
-            MetadataChip(text = language)
-            MetadataChip(text = "$voteCount votes")
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                StarIcon(tint = RatingGold, size = 20.dp)
+                Text(
+                    text = "${movie.displayRating()}/10",
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    text = formatVoteCount(movie.voteCount),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextMuted,
+                )
+            }
+
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                SocialStat(
+                    icon = { ThumbsUpIcon(tint = TextSecondary) },
+                    count = formatSocialCount(movie.voteCount / 10),
+                )
+                SocialStat(
+                    icon = {
+                        HeartIcon(
+                            tint = if (isSaved) com.kmp.cineverse.core.designsystem.HeartRed else TextSecondary,
+                            filled = isSaved,
+                        )
+                    },
+                    count = formatSocialCount(movie.voteCount / 100),
+                    onClick = onToggleSaved,
+                )
+            }
         }
     }
 }
@@ -281,8 +323,67 @@ private fun MetadataChip(text: String) {
         style = MaterialTheme.typography.labelMedium,
         color = TextSecondary,
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
-            .background(com.kmp.cineverse.core.designsystem.CardDark)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .clip(RoundedCornerShape(20.dp))
+            .background(GlassWhite)
+            .border(1.dp, GlassBorder, RoundedCornerShape(20.dp))
+            .padding(horizontal = 14.dp, vertical = 8.dp),
     )
+}
+
+@Composable
+private fun SocialStat(
+    icon: @Composable () -> Unit,
+    count: String,
+    onClick: (() -> Unit)? = null,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = if (onClick != null) {
+            Modifier
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(onClick = onClick)
+                .padding(4.dp)
+        } else {
+            Modifier
+        },
+    ) {
+        icon()
+        Text(
+            text = count,
+            style = MaterialTheme.typography.labelLarge,
+            color = TextSecondary,
+        )
+    }
+}
+
+private fun formatReleaseDate(releaseDate: String): String {
+    val parts = releaseDate.split("-")
+    if (parts.size != 3) return releaseDate
+    val months = listOf(
+        "January", "February", "March", "April", "May", "June",
+        "July", "August", "September", "October", "November", "December",
+    )
+    val month = parts[1].toIntOrNull()?.let { months.getOrNull(it - 1) } ?: parts[1]
+    val day = parts[2].toIntOrNull() ?: parts[2].toInt()
+    return "$month $day, ${parts[0]}"
+}
+
+private fun estimateRuntime(movieId: String): String {
+    val hash = movieId.hashCode().absoluteValue
+    val hours = (hash % 2) + 1
+    val minutes = (hash % 50) + 10
+    return "${hours}h ${minutes}min"
+}
+
+private fun formatVoteCount(count: Int): String = when {
+    count >= 1_000_000 -> "${count / 1_000_000}M votes"
+    count >= 1_000 -> "${count / 1_000}k votes"
+    else -> "$count votes"
+}
+
+private fun formatSocialCount(count: Int): String = when {
+    count >= 1_000_000 -> "${count / 1_000_000}M"
+    count >= 1_000 -> "${count / 1_000}k"
+    else -> count.toString()
 }

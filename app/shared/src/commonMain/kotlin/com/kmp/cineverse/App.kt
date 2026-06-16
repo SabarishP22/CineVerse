@@ -14,11 +14,13 @@ import com.kmp.cineverse.core.designsystem.BackgroundDark
 import com.kmp.cineverse.core.designsystem.CineVerseTheme
 import com.kmp.cineverse.core.network.createHttpClient
 import com.kmp.cineverse.presentation.navigation.CineVerseNavGraph
+import com.kmp.cineverse.presentation.saved.SavedMoviesStore
 
 @OptIn(ExperimentalCoilApi::class)
 @Composable
 fun App() {
     val container = remember { CineVerseContainer() }
+    val savedMoviesStore = remember { SavedMoviesStore() }
 
     setSingletonImageLoaderFactory { context ->
         ImageLoader.Builder(context)
@@ -33,7 +35,10 @@ fun App() {
             modifier = Modifier.fillMaxSize(),
             color = BackgroundDark,
         ) {
-            CineVerseNavGraph(container = container)
+            CineVerseNavGraph(
+                container = container,
+                savedMoviesStore = savedMoviesStore,
+            )
         }
     }
 }

@@ -13,9 +13,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,7 +34,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.kmp.cineverse.core.designsystem.AccentPink
+import com.kmp.cineverse.core.designsystem.AccentPurple
 import com.kmp.cineverse.core.designsystem.CardDark
 import com.kmp.cineverse.core.designsystem.TextSecondary
 import com.kmp.cineverse.core.utils.toInitials
@@ -101,7 +103,7 @@ private fun CastAvatar(
         Box(
             modifier = Modifier
                 .size(72.dp)
-                .clip(CircleShape)
+                .clip(RoundedCornerShape(16.dp))
                 .background(CardDark),
             contentAlignment = Alignment.Center,
         ) {
@@ -115,13 +117,13 @@ private fun CastAvatar(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(72.dp)
-                        .clip(CircleShape),
+                        .clip(RoundedCornerShape(16.dp)),
                 )
             } else {
                 Text(
                     text = cast.name.toInitials(),
                     style = MaterialTheme.typography.titleMedium,
-                    color = AccentPink,
+                    color = AccentPurple,
                 )
             }
         }
@@ -148,12 +150,32 @@ private fun CastAvatar(
 fun SectionHeader(
     title: String,
     modifier: Modifier = Modifier,
+    showSeeAll: Boolean = false,
+    onSeeAllClick: (() -> Unit)? = null,
 ) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.headlineMedium,
-        modifier = modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-    )
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        if (showSeeAll) {
+            Text(
+                text = "See all",
+                style = MaterialTheme.typography.labelLarge,
+                color = AccentPurple,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(enabled = onSeeAllClick != null) { onSeeAllClick?.invoke() }
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
+            )
+        }
+    }
 }
 
 @Composable
@@ -165,6 +187,8 @@ fun MovieHorizontalSection(
     listScope: String,
     screenName: String = "HomeScreen",
     visible: Boolean = true,
+    showSeeAll: Boolean = false,
+    onSeeAllClick: (() -> Unit)? = null,
     sharedTransitionScope: androidx.compose.animation.SharedTransitionScope? = null,
     animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope? = null,
     sharedClaimTracker: SharedTransitionClaimTracker? = null,
@@ -174,7 +198,7 @@ fun MovieHorizontalSection(
     }
 
     Column(modifier = modifier) {
-        SectionHeader(title = title)
+        SectionHeader(title = title, showSeeAll = showSeeAll, onSeeAllClick = onSeeAllClick)
         LazyRow(
             contentPadding = PaddingValues(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),
