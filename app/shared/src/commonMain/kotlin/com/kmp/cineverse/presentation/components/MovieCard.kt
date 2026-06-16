@@ -19,6 +19,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.kmp.cineverse.core.designsystem.TextSecondary
+import com.kmp.cineverse.presentation.compose.ComposeListKeys
 import com.kmp.cineverse.presentation.state.MovieUiModel
 
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -57,7 +58,7 @@ fun MovieCard(
         val posterModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
             with(sharedTransitionScope) {
                 Modifier.sharedElement(
-                    rememberSharedContentState(key = "poster-${movie.id}"),
+                    rememberSharedContentState(key = ComposeListKeys.sharedPosterKey(movie.id)),
                     animatedVisibilityScope = animatedVisibilityScope,
                 )
             }
@@ -77,7 +78,7 @@ fun MovieCard(
         val titleModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
             with(sharedTransitionScope) {
                 Modifier.sharedBounds(
-                    rememberSharedContentState(key = "title-${movie.id}"),
+                    rememberSharedContentState(key = ComposeListKeys.sharedTitleKey(movie.id)),
                     animatedVisibilityScope = animatedVisibilityScope,
                 )
             }

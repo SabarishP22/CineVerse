@@ -37,14 +37,18 @@ import com.kmp.cineverse.core.designsystem.CardDark
 import com.kmp.cineverse.core.designsystem.TextSecondary
 import com.kmp.cineverse.core.utils.toInitials
 import com.kmp.cineverse.domain.model.Cast
-import com.kmp.cineverse.presentation.state.distinctByIdPreservingOrder
+import com.kmp.cineverse.presentation.compose.ComposeListKeys
+import com.kmp.cineverse.presentation.compose.SharedTransitionClaimTracker
+import com.kmp.cineverse.presentation.compose.dedupeUiMoviesForCompose
 
 @Composable
 fun CastRow(
     casts: List<Cast>,
     modifier: Modifier = Modifier,
 ) {
-    val uniqueCasts = remember(casts) { casts.distinctBy { it.id } }
+    val uniqueCasts = remember(casts) {
+        ComposeListKeys.dedupeByIdPreservingOrder("DetailsScreen", "cast", casts) { it.id }
+    }
 
     LazyRow(
         modifier = modifier,
@@ -53,7 +57,7 @@ fun CastRow(
     ) {
         itemsIndexed(
             items = uniqueCasts,
-            key = { _, cast -> cast.id },
+            key = { index, cast -> ComposeListKeys.lazyItemKey("cast", cast.id, index) },
         ) { index, cast ->
             CastAvatar(cast = cast, index = index)
         }
@@ -158,11 +162,16 @@ fun MovieHorizontalSection(
     movies: List<com.kmp.cineverse.presentation.state.MovieUiModel>,
     onMovieClick: (String) -> Unit,
     modifier: Modifier = Modifier,
+    listScope: String,
+    screenName: String = "HomeScreen",
     visible: Boolean = true,
     sharedTransitionScope: androidx.compose.animation.SharedTransitionScope? = null,
     animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope? = null,
+    sharedClaimTracker: SharedTransitionClaimTracker? = null,
 ) {
-    val uniqueMovies = remember(movies) { movies.distinctByIdPreservingOrder() }
+    val uniqueMovies = remember(movies, listScope) {
+        movies.dedupeUiMoviesForCompose(screen = screenName, scope = listScope)
+    }
 
     Column(modifier = modifier) {
         SectionHeader(title = title)
@@ -172,15 +181,16 @@ fun MovieHorizontalSection(
         ) {
             itemsIndexed(
                 items = uniqueMovies,
-                key = { _, movie -> movie.id },
+                key = { index, movie -> ComposeListKeys.lazyItemKey(listScope, movie.id, index) },
             ) { index, movie ->
+                val canShare = sharedClaimTracker?.claim(movie.id) ?: true
                 MovieCard(
                     movie = movie,
                     onClick = { onMovieClick(movie.id) },
                     visible = visible,
                     index = index,
-                    sharedTransitionScope = sharedTransitionScope,
-                    animatedVisibilityScope = animatedVisibilityScope,
+                    sharedTransitionScope = if (canShare) sharedTransitionScope else null,
+                    animatedVisibilityScope = if (canShare) animatedVisibilityScope else null,
                 )
             }
         }

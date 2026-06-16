@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.kmp.cineverse.core.common.AppResult
 import com.kmp.cineverse.domain.model.Movie
 import com.kmp.cineverse.domain.usecase.GetMoviesUseCase
+import com.kmp.cineverse.presentation.compose.ComposeListKeys
+import com.kmp.cineverse.presentation.compose.dedupeDomainMoviesForCompose
+import com.kmp.cineverse.presentation.compose.dedupeUiMoviesForCompose
 import com.kmp.cineverse.presentation.state.HomeUiState
 import com.kmp.cineverse.presentation.state.toUiModels
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -86,11 +89,29 @@ class HomeViewModel(
 
     private fun mergeMovies(newMovies: List<Movie>) {
         if (newMovies.isEmpty()) return
+
+        val incomingIds = newMovies.map { it.id }
+        ComposeListKeys.logListDiagnostics(
+            screen = "HomeViewModel",
+            scope = "pagination_merge_page_$currentPage",
+            ids = incomingIds,
+        )
+
         val existingIds = allMovies.asSequence().map { it.id }.toMutableSet()
+        val skippedIds = mutableListOf<String>()
         newMovies.forEach { movie ->
             if (existingIds.add(movie.id)) {
                 allMovies.add(movie)
+            } else {
+                skippedIds.add(movie.id)
             }
+        }
+
+        if (skippedIds.isNotEmpty()) {
+            println(
+                "[ComposeKey] PAGINATION_DUPLICATE screen=HomeViewModel " +
+                    "page=$currentPage skippedIds=$skippedIds cacheSize=${allMovies.size}",
+            )
         }
     }
 
@@ -99,14 +120,27 @@ class HomeViewModel(
             allMovies.filter { it.language.equals(category, ignoreCase = true) }
         } ?: allMovies
 
-        val movies = filtered.ifEmpty { allMovies }.distinctBy { it.id }
+        val movies = filtered.ifEmpty { allMovies }.dedupeDomainMoviesForCompose(
+            screen = "HomeViewModel",
+            scope = "publish_success",
+        )
         val categories = allMovies.map { it.language.uppercase() }.distinct().sorted()
 
+        val featured = movies.sortedByDescending { it.popularity }.take(8).toUiModels()
+            .dedupeUiMoviesForCompose("HomeViewModel", "featured")
+        val trending = movies.sortedByDescending { it.voteAverage }.take(10).toUiModels()
+            .dedupeUiMoviesForCompose("HomeViewModel", "trending")
+        val popular = movies.sortedByDescending { it.popularity }.take(10).toUiModels()
+            .dedupeUiMoviesForCompose("HomeViewModel", "popular")
+        val recentlyReleased = movies.sortedByDescending { parseReleaseYear(it.releaseDate) }.take(10)
+            .toUiModels()
+            .dedupeUiMoviesForCompose("HomeViewModel", "recent")
+
         _uiState.value = HomeUiState.Success(
-            featured = movies.sortedByDescending { it.popularity }.take(8).toUiModels(),
-            trending = movies.sortedByDescending { it.voteAverage }.take(10).toUiModels(),
-            popular = movies.sortedByDescending { it.popularity }.take(10).toUiModels(),
-            recentlyReleased = movies.sortedByDescending { parseReleaseYear(it.releaseDate) }.take(10).toUiModels(),
+            featured = featured,
+            trending = trending,
+            popular = popular,
+            recentlyReleased = recentlyReleased,
             categories = categories,
             selectedCategory = selectedCategory,
             currentPage = currentPage,

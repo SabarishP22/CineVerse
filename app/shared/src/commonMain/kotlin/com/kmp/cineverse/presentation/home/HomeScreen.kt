@@ -1,6 +1,7 @@
 package com.kmp.cineverse.presentation.home
 
 import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,8 +13,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,9 +36,13 @@ import com.kmp.cineverse.presentation.components.ErrorState
 import com.kmp.cineverse.presentation.components.HeroCarousel
 import com.kmp.cineverse.presentation.components.LoadingState
 import com.kmp.cineverse.presentation.components.MovieHorizontalSection
+import com.kmp.cineverse.presentation.compose.ComposeListKeys
+import com.kmp.cineverse.presentation.compose.SharedTransitionClaimTracker
+import com.kmp.cineverse.presentation.compose.dedupeUiMoviesForCompose
 import com.kmp.cineverse.presentation.state.HomeUiState
 import kotlinx.coroutines.flow.distinctUntilChanged
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HomeScreen(
     uiState: HomeUiState,
@@ -63,6 +69,15 @@ fun HomeScreen(
             HomeUiState.Loading -> LoadingState(message = "Discovering movies...")
             is HomeUiState.Error -> ErrorState(message = uiState.message, onRetry = onRetry)
             is HomeUiState.Success -> {
+                val featuredMovies = remember(uiState.featured) {
+                    uiState.featured.dedupeUiMoviesForCompose(screen = "HomeScreen", scope = "featured")
+                }
+                val heroPagerState = rememberPagerState(pageCount = { featuredMovies.size })
+                val heroCurrentMovieId = featuredMovies.getOrNull(heroPagerState.currentPage)?.id
+                val sharedClaimTracker = remember { SharedTransitionClaimTracker() }
+                sharedClaimTracker.reset()
+                heroCurrentMovieId?.let(sharedClaimTracker::reserve)
+
                 val listState = rememberLazyListState()
                 val shouldLoadMore by remember {
                     derivedStateOf {
@@ -113,7 +128,8 @@ fun HomeScreen(
 
                     item(key = "hero") {
                         HeroCarousel(
-                            movies = uiState.featured,
+                            movies = featuredMovies,
+                            pagerState = heroPagerState,
                             onMovieClick = { onMovieClick(it.id) },
                             sharedTransitionScope = sharedTransitionScope,
                             animatedVisibilityScope = animatedVisibilityScope,
@@ -123,11 +139,13 @@ fun HomeScreen(
                     item(key = "trending") {
                         MovieHorizontalSection(
                             title = "Trending Now",
+                            listScope = "trending",
                             movies = uiState.trending,
                             onMovieClick = onMovieClick,
                             visible = contentVisible,
                             sharedTransitionScope = sharedTransitionScope,
                             animatedVisibilityScope = animatedVisibilityScope,
+                            sharedClaimTracker = sharedClaimTracker,
                         )
                     }
 
@@ -135,11 +153,13 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                         MovieHorizontalSection(
                             title = "Popular",
+                            listScope = "popular",
                             movies = uiState.popular,
                             onMovieClick = onMovieClick,
                             visible = contentVisible,
                             sharedTransitionScope = sharedTransitionScope,
                             animatedVisibilityScope = animatedVisibilityScope,
+                            sharedClaimTracker = sharedClaimTracker,
                         )
                     }
 
@@ -147,11 +167,13 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.height(16.dp))
                         MovieHorizontalSection(
                             title = "Recently Released",
+                            listScope = "recent",
                             movies = uiState.recentlyReleased,
                             onMovieClick = onMovieClick,
                             visible = contentVisible,
                             sharedTransitionScope = sharedTransitionScope,
                             animatedVisibilityScope = animatedVisibilityScope,
+                            sharedClaimTracker = sharedClaimTracker,
                         )
                     }
 
@@ -225,7 +247,10 @@ private fun CategoryRow(
                 onClick = { onCategorySelected(null) },
             )
         }
-        items(categories, key = { it }) { category ->
+        itemsIndexed(
+            items = categories,
+            key = { index, category -> ComposeListKeys.lazyItemKey("category", category, index) },
+        ) { _, category ->
             CategoryChip(
                 label = category,
                 selected = selected == category,

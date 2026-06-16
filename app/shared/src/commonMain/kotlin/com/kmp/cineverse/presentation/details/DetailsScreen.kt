@@ -44,6 +44,7 @@ import com.kmp.cineverse.presentation.components.MoviePoster
 import com.kmp.cineverse.presentation.components.RatingBadge
 import com.kmp.cineverse.presentation.components.SectionHeader
 import com.kmp.cineverse.presentation.components.WatchButton
+import com.kmp.cineverse.presentation.compose.ComposeListKeys
 import com.kmp.cineverse.presentation.state.DetailsUiState
 
 @Composable
@@ -129,6 +130,8 @@ fun DetailsScreen(
                             Spacer(modifier = Modifier.height(24.dp))
                             MovieHorizontalSection(
                                 title = "Similar Movies",
+                                listScope = "similar",
+                                screenName = "DetailsScreen",
                                 movies = uiState.similarMovies,
                                 onMovieClick = onMovieClick,
                                 sharedTransitionScope = sharedTransitionScope,
@@ -210,7 +213,7 @@ private fun CollapsingHeader(
                 cornerRadius = 16.dp,
                 sharedTransitionScope = sharedTransitionScope,
                 animatedVisibilityScope = animatedVisibilityScope,
-                sharedKey = "poster-$movieId",
+                sharedKey = ComposeListKeys.sharedPosterKey(movieId),
             )
             Column(
                 modifier = Modifier
@@ -224,7 +227,7 @@ private fun CollapsingHeader(
                     modifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
                         with(sharedTransitionScope) {
                             Modifier.sharedBounds(
-                                rememberSharedContentState(key = "title-$movieId"),
+                                rememberSharedContentState(key = ComposeListKeys.sharedTitleKey(movieId)),
                                 animatedVisibilityScope = animatedVisibilityScope,
                             )
                         }
@@ -237,7 +240,7 @@ private fun CollapsingHeader(
                     rating = rating,
                     sharedTransitionScope = sharedTransitionScope,
                     animatedVisibilityScope = animatedVisibilityScope,
-                    sharedKey = "rating-$movieId",
+                    sharedKey = ComposeListKeys.sharedRatingKey(movieId),
                 )
             }
         }

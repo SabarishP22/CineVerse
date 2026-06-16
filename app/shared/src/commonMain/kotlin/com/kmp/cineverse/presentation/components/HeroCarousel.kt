@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -26,7 +27,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import com.kmp.cineverse.presentation.state.distinctByIdPreservingOrder
+import com.kmp.cineverse.presentation.compose.ComposeListKeys
+import com.kmp.cineverse.presentation.compose.dedupeUiMoviesForCompose
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,15 +49,18 @@ fun HeroCarousel(
     movies: List<MovieUiModel>,
     onMovieClick: (MovieUiModel) -> Unit,
     modifier: Modifier = Modifier,
+    pagerState: PagerState? = null,
     sharedTransitionScope: androidx.compose.animation.SharedTransitionScope? = null,
     animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope? = null,
 ) {
-    val uniqueMovies = remember(movies) { movies.distinctByIdPreservingOrder() }
+    val uniqueMovies = remember(movies) {
+        movies.dedupeUiMoviesForCompose(screen = "HomeScreen", scope = "hero")
+    }
     if (uniqueMovies.isEmpty()) return
 
-    val pagerState = rememberPagerState(pageCount = { uniqueMovies.size })
+    val resolvedPagerState = pagerState ?: rememberPagerState(pageCount = { uniqueMovies.size })
     val currentMovie by remember {
-        derivedStateOf { uniqueMovies[pagerState.currentPage] }
+        derivedStateOf { uniqueMovies[resolvedPagerState.currentPage] }
     }
 
     Box(
@@ -65,6 +70,7 @@ fun HeroCarousel(
     ) {
         AnimatedContent(
             targetState = currentMovie.id,
+            contentKey = { movieId -> ComposeListKeys.animatedContentKey("hero_backdrop", movieId) },
             transitionSpec = {
                 fadeIn(spring(stiffness = Spring.StiffnessMediumLow)) togetherWith
                     fadeOut(spring(stiffness = Spring.StiffnessMediumLow))
@@ -87,7 +93,8 @@ fun HeroCarousel(
         )
 
         HorizontalPager(
-            state = pagerState,
+            state = resolvedPagerState,
+            key = { page -> ComposeListKeys.lazyItemKey("hero_pager", uniqueMovies[page].id, page) },
             contentPadding = PaddingValues(horizontal = 48.dp),
             pageSpacing = 16.dp,
             modifier = Modifier
@@ -97,7 +104,7 @@ fun HeroCarousel(
         ) { page ->
             val movie = uniqueMovies[page]
             val pageOffset = (
-                (pagerState.currentPage - page) + pagerState.currentPageOffsetFraction
+                (resolvedPagerState.currentPage - page) + resolvedPagerState.currentPageOffsetFraction
                 ).absoluteValue
             val scale = lerp(0.88f, 1f, 1f - pageOffset.coerceIn(0f, 1f))
             val parallax = lerp(30f, 0f, 1f - pageOffset.coerceIn(0f, 1f))
@@ -119,17 +126,17 @@ fun HeroCarousel(
                     modifier = Modifier.fillMaxWidth(),
                     height = 240.dp,
                     cornerRadius = 20.dp,
-                    sharedTransitionScope = if (page == pagerState.currentPage) {
+                    sharedTransitionScope = if (page == resolvedPagerState.currentPage) {
                         sharedTransitionScope
                     } else {
                         null
                     },
-                    animatedVisibilityScope = if (page == pagerState.currentPage) {
+                    animatedVisibilityScope = if (page == resolvedPagerState.currentPage) {
                         animatedVisibilityScope
                     } else {
                         null
                     },
-                    sharedKey = "poster-${movie.id}",
+                    sharedKey = ComposeListKeys.sharedPosterKey(movie.id),
                 )
                 Text(
                     text = movie.title,

@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import com.kmp.cineverse.presentation.components.BackIcon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -28,8 +28,9 @@ import com.kmp.cineverse.core.designsystem.BackgroundDark
 import com.kmp.cineverse.core.designsystem.TextSecondary
 import com.kmp.cineverse.presentation.components.CineVerseSearchField
 import com.kmp.cineverse.presentation.components.MovieGridCard
+import com.kmp.cineverse.presentation.compose.ComposeListKeys
+import com.kmp.cineverse.presentation.compose.dedupeUiMoviesForCompose
 import com.kmp.cineverse.presentation.state.SearchUiState
-import com.kmp.cineverse.presentation.state.distinctByIdPreservingOrder
 
 @Composable
 fun SearchScreen(
@@ -99,7 +100,7 @@ fun SearchScreen(
 
             is SearchUiState.Results -> {
                 val uniqueMovies = remember(uiState.movies) {
-                    uiState.movies.distinctByIdPreservingOrder()
+                    uiState.movies.dedupeUiMoviesForCompose(screen = "SearchScreen", scope = "search_grid")
                 }
 
                 LazyVerticalGrid(
@@ -109,10 +110,10 @@ fun SearchScreen(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    items(
+                    itemsIndexed(
                         items = uniqueMovies,
-                        key = { movie -> movie.id },
-                    ) { movie ->
+                        key = { index, movie -> ComposeListKeys.lazyItemKey("search_grid", movie.id, index) },
+                    ) { _, movie ->
                         MovieGridCard(
                             movie = movie,
                             onClick = { onMovieClick(movie.id) },
