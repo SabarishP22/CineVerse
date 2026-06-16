@@ -87,7 +87,8 @@ fun HomeScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(BackgroundDark),
+            .background(BackgroundDark)
+            .statusBarsPadding(),
     ) {
         when (uiState) {
             HomeUiState.Loading -> LoadingState(message = "Discovering movies...")
@@ -254,7 +255,6 @@ private fun ContentTabRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .statusBarsPadding()
             .horizontalScroll(scrollState)
             .padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(20.dp),

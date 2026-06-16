@@ -16,7 +16,8 @@ class PhotosRepositoryImpl(
         photos.forEach { cache[it.id] = it }
         if (photos.isEmpty()) AppResult.Empty else AppResult.Success(photos)
     } catch (e: Exception) {
-        AppResult.Error(e.message ?: "Failed to load photos", e)
+        if (cache.isNotEmpty()) AppResult.Success(cache.values.toList())
+        else AppResult.Error(e.message ?: "Failed to load photos", e)
     }
 
     override suspend fun getPhotoById(id: String): AppResult<Photo> {
@@ -28,5 +29,11 @@ class PhotosRepositoryImpl(
             AppResult.Empty -> AppResult.Error("Photo not found")
             AppResult.Loading -> AppResult.Error("Unexpected loading state")
         }
+    }
+
+    override fun searchPhotos(query: String): List<Photo> {
+        if (query.isBlank()) return emptyList()
+        val q = query.lowercase()
+        return cache.values.filter { it.caption.lowercase().contains(q) }
     }
 }

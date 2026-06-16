@@ -3,9 +3,6 @@ package com.kmp.cineverse.domain.usecase
 import com.kmp.cineverse.core.common.AppResult
 import com.kmp.cineverse.domain.blogs.Blog
 import com.kmp.cineverse.domain.blogs.BlogsRepository
-import com.kmp.cineverse.domain.games.Game
-import com.kmp.cineverse.domain.games.GamesRepository
-import com.kmp.cineverse.domain.games.PaginatedGames
 import com.kmp.cineverse.domain.jobs.Job
 import com.kmp.cineverse.domain.jobs.JobsRepository
 import com.kmp.cineverse.domain.products.Product
@@ -19,6 +16,7 @@ import com.kmp.cineverse.domain.carts.Cart
 import com.kmp.cineverse.domain.carts.CartsRepository
 import com.kmp.cineverse.domain.photos.Photo
 import com.kmp.cineverse.domain.photos.PhotosRepository
+import kotlinx.coroutines.delay
 
 class GetUsersUseCase(private val repository: UsersRepository) {
     suspend operator fun invoke(): AppResult<List<User>> = repository.getUsers()
@@ -60,15 +58,6 @@ class GetJobDetailsUseCase(private val repository: JobsRepository) {
     suspend operator fun invoke(id: String): AppResult<Job> = repository.getJobById(id)
 }
 
-class GetGamesUseCase(private val repository: GamesRepository) {
-    suspend operator fun invoke(cursor: String? = null): AppResult<PaginatedGames> =
-        repository.getGames(cursor)
-}
-
-class GetGameDetailsUseCase(private val repository: GamesRepository) {
-    suspend operator fun invoke(id: String): AppResult<Game> = repository.getGameById(id)
-}
-
 class GetBlogsUseCase(private val repository: BlogsRepository) {
     suspend operator fun invoke(): AppResult<List<Blog>> = repository.getBlogs()
 }
@@ -81,14 +70,18 @@ class WarmGlobalSearchCacheUseCase(
     private val movieRepository: MovieRepository,
     private val productsRepository: ProductsRepository,
     private val jobsRepository: JobsRepository,
-    private val gamesRepository: GamesRepository,
+    private val photosRepository: PhotosRepository,
     private val blogsRepository: BlogsRepository,
 ) {
     suspend operator fun invoke() {
-        movieRepository.warmSearchCache(maxPages = 3)
+        movieRepository.warmSearchCache(maxPages = 1)
+        delay(500)
         productsRepository.getProducts()
+        delay(500)
         jobsRepository.getJobs()
-        gamesRepository.getGames()
+        delay(500)
+        photosRepository.getPhotos()
+        delay(500)
         blogsRepository.getBlogs()
     }
 }
@@ -97,28 +90,50 @@ data class GlobalSearchResults(
     val movies: List<com.kmp.cineverse.domain.model.Movie>,
     val products: List<Product>,
     val jobs: List<Job>,
-    val games: List<Game>,
+    val photos: List<Photo>,
     val blogs: List<Blog>,
 ) {
     val isEmpty: Boolean
         get() = movies.isEmpty() && products.isEmpty() && jobs.isEmpty() &&
-            games.isEmpty() && blogs.isEmpty()
+            photos.isEmpty() && blogs.isEmpty()
+
+    fun countFor(category: SearchResultCategory): Int = when (category) {
+        SearchResultCategory.All -> movies.size + products.size + jobs.size + photos.size + blogs.size
+        SearchResultCategory.Movies -> movies.size
+        SearchResultCategory.Products -> products.size
+        SearchResultCategory.Jobs -> jobs.size
+        SearchResultCategory.Photos -> photos.size
+        SearchResultCategory.Blogs -> blogs.size
+    }
+
+    fun hasResultsFor(category: SearchResultCategory): Boolean = countFor(category) > 0
+}
+
+enum class SearchResultCategory(val label: String) {
+    All("All"),
+    Movies("Movies"),
+    Products("Products"),
+    Jobs("Jobs"),
+    Photos("Photos"),
+    Blogs("Blogs"),
 }
 
 class GlobalSearchUseCase(
     private val movieRepository: MovieRepository,
     private val productsRepository: ProductsRepository,
     private val jobsRepository: JobsRepository,
-    private val gamesRepository: GamesRepository,
+    private val photosRepository: PhotosRepository,
     private val blogsRepository: BlogsRepository,
 ) {
     suspend operator fun invoke(query: String): GlobalSearchResults {
-        if (query.isBlank()) return GlobalSearchResults(emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
+        if (query.isBlank()) {
+            return GlobalSearchResults(emptyList(), emptyList(), emptyList(), emptyList(), emptyList())
+        }
         return GlobalSearchResults(
             movies = movieRepository.searchMovies(query),
             products = productsRepository.searchProducts(query),
             jobs = jobsRepository.searchJobs(query),
-            games = gamesRepository.searchGames(query),
+            photos = photosRepository.searchPhotos(query),
             blogs = blogsRepository.searchBlogs(query),
         )
     }

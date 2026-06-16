@@ -35,7 +35,6 @@ fun ExploreScreen(
         AppSection.Todos to "Todos",
         AppSection.Carts to "Carts",
         AppSection.Photos to "Photos",
-        AppSection.Games to "Games",
         AppSection.Blogs to "Blogs",
         AppSection.GlobalSearch to "Global Search",
     )
@@ -51,11 +50,16 @@ fun ExploreScreen(
         ContentCard(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = 16.dp, vertical = 4.dp)
                 .clickable(onClick = onMovieSearchClick),
         ) {
             Text(text = "Movie Discover", style = MaterialTheme.typography.titleMedium, color = AccentPurple)
-            Text(text = "Search movies with filters & grid", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
+            Text(
+                text = "Search movies with filters & grid",
+                style = MaterialTheme.typography.bodySmall,
+                color = com.kmp.cineverse.core.designsystem.TextMuted,
+                modifier = Modifier.padding(top = 6.dp),
+            )
         }
         LazyVerticalGrid(
             columns = GridCells.Fixed(columns),
@@ -74,7 +78,8 @@ fun ExploreScreen(
                     Text(
                         text = "Browse $label",
                         style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = 4.dp),
+                        color = com.kmp.cineverse.core.designsystem.TextMuted,
+                        modifier = Modifier.padding(top = 6.dp),
                     )
                 }
             }

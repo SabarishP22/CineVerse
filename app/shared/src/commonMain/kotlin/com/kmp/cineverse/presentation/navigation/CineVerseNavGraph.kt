@@ -1,7 +1,13 @@
 package com.kmp.cineverse.presentation.navigation
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -14,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kmp.cineverse.core.CineVerseContainer
+import com.kmp.cineverse.core.designsystem.BackgroundDark
 import com.kmp.cineverse.isWideLayoutPlatform
 import com.kmp.cineverse.presentation.blogs.BlogDetailsScreen
 import com.kmp.cineverse.presentation.blogs.BlogDetailsViewModel
@@ -25,10 +32,6 @@ import com.kmp.cineverse.presentation.components.AppNavigationShell
 import com.kmp.cineverse.presentation.details.DetailsScreen
 import com.kmp.cineverse.presentation.details.DetailsViewModel
 import com.kmp.cineverse.presentation.explore.ExploreScreen
-import com.kmp.cineverse.presentation.games.GameDetailsScreen
-import com.kmp.cineverse.presentation.games.GameDetailsViewModel
-import com.kmp.cineverse.presentation.games.GamesScreen
-import com.kmp.cineverse.presentation.games.GamesViewModel
 import com.kmp.cineverse.presentation.home.HomeScreen
 import com.kmp.cineverse.presentation.home.HomeViewModel
 import com.kmp.cineverse.presentation.jobs.JobDetailsScreen
@@ -93,252 +96,303 @@ fun CineVerseNavGraph(
             onSectionSelected = { selectedSection = it },
             showBottomBar = detailOverlay == null && !showSaved && !showMovieSearch,
         ) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                when (selectedSection) {
-                    AppSection.Movies -> {
-                        val viewModel = viewModel {
-                            HomeViewModel(
-                                getMoviesUseCase = container.getMoviesUseCase,
-                                genreFilterUseCase = container.genreFilterUseCase,
-                            )
-                        }
-                        val uiState by viewModel.uiState.collectAsState()
-                        HomeScreen(
-                            uiState = uiState,
-                            onMovieClick = { detailOverlay = DetailOverlay.Movie(it) },
-                            onCategorySelected = viewModel::selectCategory,
-                            onLoadMore = viewModel::loadNextPage,
-                            onRetry = viewModel::retry,
-                            sharedTransitionScope = this@SharedTransitionLayout,
-                            animatedVisibilityScope = null,
-                        )
-                    }
-
-                    AppSection.Products -> {
-                        val viewModel = viewModel { ProductsViewModel(container.getProductsUseCase) }
-                        val uiState by viewModel.uiState.collectAsState()
-                        ProductsScreen(
-                            uiState = uiState,
-                            onProductClick = { detailOverlay = DetailOverlay.Product(it) },
-                            onRetry = viewModel::retry,
-                            sharedTransitionScope = this@SharedTransitionLayout,
-                        )
-                    }
-
-                    AppSection.Jobs -> {
-                        val viewModel = viewModel { JobsViewModel(container.getJobsUseCase) }
-                        val uiState by viewModel.uiState.collectAsState()
-                        JobsScreen(
-                            uiState = uiState,
-                            onQueryChange = viewModel::onQueryChange,
-                            onRemoteToggle = viewModel::onRemoteToggle,
-                            onSortChange = viewModel::onSortChange,
-                            onJobClick = { detailOverlay = DetailOverlay.Job(it) },
-                            onRetry = viewModel::retry,
-                        )
-                    }
-
-                    AppSection.Users -> {
-                        val viewModel = viewModel { UsersViewModel(container.getUsersUseCase) }
-                        val uiState by viewModel.uiState.collectAsState()
-                        UsersScreen(
-                            uiState = uiState,
-                            onUserClick = { detailOverlay = DetailOverlay.User(it) },
-                            onRetry = viewModel::retry,
-                        )
-                    }
-
-                    AppSection.Todos -> {
-                        val viewModel = viewModel { TodosViewModel(container.getTodosUseCase) }
-                        val uiState by viewModel.uiState.collectAsState()
-                        TodosScreen(
-                            uiState = uiState,
-                            onQueryChange = viewModel::onQueryChange,
-                            onFilterChange = viewModel::onFilterChange,
-                            onRetry = viewModel::retry,
-                        )
-                    }
-
-                    AppSection.Carts -> {
-                        val viewModel = viewModel { CartsViewModel(container.getCartsUseCase) }
-                        val uiState by viewModel.uiState.collectAsState()
-                        CartsScreen(uiState = uiState, onRetry = viewModel::retry)
-                    }
-
-                    AppSection.Photos -> {
-                        val viewModel = viewModel { PhotosViewModel(container.getPhotosUseCase) }
-                        val uiState by viewModel.uiState.collectAsState()
-                        PhotosScreen(
-                            uiState = uiState,
-                            onPhotoClick = { detailOverlay = DetailOverlay.Photo(it) },
-                            onRetry = viewModel::retry,
-                        )
-                    }
-
-                    AppSection.Games -> {
-                        val viewModel = viewModel { GamesViewModel(container.getGamesUseCase) }
-                        val uiState by viewModel.uiState.collectAsState()
-                        GamesScreen(
-                            uiState = uiState,
-                            onGameClick = { detailOverlay = DetailOverlay.Game(it) },
-                            onLoadMore = viewModel::loadMore,
-                            onRetry = viewModel::retry,
-                        )
-                    }
-
-                    AppSection.Blogs -> {
-                        val viewModel = viewModel { BlogsViewModel(container.getBlogsUseCase) }
-                        val uiState by viewModel.uiState.collectAsState()
-                        BlogsScreen(
-                            uiState = uiState,
-                            onBlogClick = { detailOverlay = DetailOverlay.Blog(it) },
-                            onRetry = viewModel::retry,
-                        )
-                    }
-
-                    AppSection.Explore -> {
-                        ExploreScreen(
-                            onSectionSelected = { selectedSection = it },
-                            onMovieSearchClick = { showMovieSearch = true },
-                        )
-                    }
-
-                    AppSection.GlobalSearch -> {
-                        val viewModel = viewModel {
-                            GlobalSearchViewModel(
-                                globalSearchUseCase = container.globalSearchUseCase,
-                                warmGlobalSearchCacheUseCase = container.warmGlobalSearchCacheUseCase,
-                            )
-                        }
-                        val uiState by viewModel.uiState.collectAsState()
-                        GlobalSearchScreen(
-                            uiState = uiState,
-                            onQueryChange = viewModel::onQueryChange,
-                            onMovieClick = { detailOverlay = DetailOverlay.Movie(it) },
-                            onProductClick = { detailOverlay = DetailOverlay.Product(it) },
-                            onJobClick = { detailOverlay = DetailOverlay.Job(it) },
-                            onGameClick = { detailOverlay = DetailOverlay.Game(it) },
-                            onBlogClick = { detailOverlay = DetailOverlay.Blog(it) },
-                            savedCount = savedMovies.size,
-                            onSavedClick = { showSaved = true },
-                            showProfile = !isWideLayoutPlatform,
-                        )
-                    }
-                }
-
-                if (showMovieSearch) {
-                    val viewModel = viewModel {
-                        SearchViewModel(
-                            searchMoviesUseCase = container.searchMoviesUseCase,
-                            warmSearchCacheUseCase = container.warmSearchCacheUseCase,
-                        )
-                    }
-                    val uiState by viewModel.uiState.collectAsState()
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        com.kmp.cineverse.presentation.components.BackHeader(
-                            title = "Discover Movies",
-                            onBack = { showMovieSearch = false },
-                        )
-                        SearchScreen(
-                            uiState = uiState,
-                            onQueryChange = viewModel::onQueryChange,
-                            onMovieClick = {
-                                showMovieSearch = false
-                                detailOverlay = DetailOverlay.Movie(it)
-                            },
-                            isTabMode = true,
-                        )
-                    }
-                }
-
-                if (showSaved) {
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        com.kmp.cineverse.presentation.components.BackHeader(
-                            title = "Saved",
-                            onBack = { showSaved = false },
-                        )
-                        SavedScreen(
-                            savedMovies = savedMovies,
-                            onMovieClick = { detailOverlay = DetailOverlay.Movie(it) },
-                            modifier = Modifier.fillMaxSize(),
-                        )
-                    }
-                }
-
-                detailOverlay?.let { overlay ->
-                    when (overlay) {
-                        is DetailOverlay.Movie -> {
-                            val viewModel = viewModel(key = overlay.id) {
-                                DetailsViewModel(
-                                    movieId = overlay.id,
-                                    getMovieDetailsUseCase = container.getMovieDetailsUseCase,
-                                    getSimilarMoviesUseCase = container.getSimilarMoviesUseCase,
-                                )
-                            }
-                            val uiState by viewModel.uiState.collectAsState()
-                            DetailsScreen(
-                                uiState = uiState,
-                                onBack = { detailOverlay = null },
-                                onMovieClick = { detailOverlay = DetailOverlay.Movie(it) },
-                                onRetry = viewModel::retry,
-                                isSaved = savedMoviesStore.isSaved(overlay.id),
-                                onToggleSaved = savedMoviesStore::toggle,
-                                sharedTransitionScope = this@SharedTransitionLayout,
-                                animatedVisibilityScope = null,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                        }
-
-                        is DetailOverlay.User -> {
-                            val viewModel = viewModel(key = overlay.id) {
-                                UserDetailsViewModel(overlay.id, container.getUserDetailsUseCase)
-                            }
-                            val uiState by viewModel.uiState.collectAsState()
-                            UserDetailsScreen(uiState, onBack = { detailOverlay = null }, onRetry = viewModel::retry, modifier = Modifier.fillMaxSize())
-                        }
-
-                        is DetailOverlay.Product -> {
-                            val viewModel = viewModel(key = overlay.id) {
-                                ProductDetailsViewModel(overlay.id, container.getProductDetailsUseCase)
-                            }
-                            val uiState by viewModel.uiState.collectAsState()
-                            ProductDetailsScreen(uiState, onBack = { detailOverlay = null }, onRetry = viewModel::retry, modifier = Modifier.fillMaxSize())
-                        }
-
-                        is DetailOverlay.Photo -> {
-                            val viewModel = viewModel(key = overlay.id) {
-                                PhotoViewerViewModel(overlay.id, container.getPhotoDetailsUseCase)
-                            }
-                            val uiState by viewModel.uiState.collectAsState()
-                            PhotoViewerScreen(uiState, onBack = { detailOverlay = null }, onRetry = viewModel::retry, modifier = Modifier.fillMaxSize())
-                        }
-
-                        is DetailOverlay.Job -> {
-                            val viewModel = viewModel(key = overlay.id) {
-                                JobDetailsViewModel(overlay.id, container.getJobDetailsUseCase)
-                            }
-                            val uiState by viewModel.uiState.collectAsState()
-                            JobDetailsScreen(uiState, onBack = { detailOverlay = null }, onRetry = viewModel::retry, modifier = Modifier.fillMaxSize())
-                        }
-
-                        is DetailOverlay.Game -> {
-                            val viewModel = viewModel(key = overlay.id) {
-                                GameDetailsViewModel(overlay.id, container.getGameDetailsUseCase)
-                            }
-                            val uiState by viewModel.uiState.collectAsState()
-                            GameDetailsScreen(uiState, onBack = { detailOverlay = null }, onRetry = viewModel::retry, modifier = Modifier.fillMaxSize())
-                        }
-
-                        is DetailOverlay.Blog -> {
-                            val viewModel = viewModel(key = overlay.id) {
-                                BlogDetailsViewModel(overlay.id, container.getBlogDetailsUseCase)
-                            }
-                            val uiState by viewModel.uiState.collectAsState()
-                            BlogDetailsScreen(uiState, onBack = { detailOverlay = null }, onRetry = viewModel::retry, modifier = Modifier.fillMaxSize())
-                        }
-                    }
+            AnimatedContent(
+                targetState = detailOverlay,
+                modifier = Modifier.fillMaxSize(),
+                transitionSpec = {
+                    fadeIn(animationSpec = tween(320)) togetherWith fadeOut(animationSpec = tween(280))
+                },
+                label = "detailOverlay",
+            ) { overlay ->
+                if (overlay == null) {
+                    MainShellContent(
+                        container = container,
+                        selectedSection = selectedSection,
+                        onSectionSelected = { selectedSection = it },
+                        savedMovies = savedMovies,
+                        savedMoviesStore = savedMoviesStore,
+                        showMovieSearch = showMovieSearch,
+                        onShowMovieSearchChange = { showMovieSearch = it },
+                        showSaved = showSaved,
+                        onShowSavedChange = { showSaved = it },
+                        onDetailOpen = { detailOverlay = it },
+                        sharedTransitionScope = this@SharedTransitionLayout,
+                        animatedVisibilityScope = this@AnimatedContent,
+                    )
+                } else {
+                    DetailOverlayContent(
+                        overlay = overlay,
+                        container = container,
+                        savedMoviesStore = savedMoviesStore,
+                        onBack = { detailOverlay = null },
+                        onDetailOpen = { detailOverlay = it },
+                        sharedTransitionScope = this@SharedTransitionLayout,
+                        animatedVisibilityScope = this@AnimatedContent,
+                    )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun MainShellContent(
+    container: CineVerseContainer,
+    selectedSection: AppSection,
+    onSectionSelected: (AppSection) -> Unit,
+    savedMovies: List<com.kmp.cineverse.presentation.state.MovieUiModel>,
+    savedMoviesStore: SavedMoviesStore,
+    showMovieSearch: Boolean,
+    onShowMovieSearchChange: (Boolean) -> Unit,
+    showSaved: Boolean,
+    onShowSavedChange: (Boolean) -> Unit,
+    onDetailOpen: (DetailOverlay) -> Unit,
+    sharedTransitionScope: androidx.compose.animation.SharedTransitionScope,
+    animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope,
+) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        when (selectedSection) {
+            AppSection.Movies -> {
+                val viewModel = viewModel {
+                    HomeViewModel(
+                        getMoviesUseCase = container.getMoviesUseCase,
+                        genreFilterUseCase = container.genreFilterUseCase,
+                    )
+                }
+                val uiState by viewModel.uiState.collectAsState()
+                HomeScreen(
+                    uiState = uiState,
+                    onMovieClick = { onDetailOpen(DetailOverlay.Movie(it)) },
+                    onCategorySelected = viewModel::selectCategory,
+                    onLoadMore = viewModel::loadNextPage,
+                    onRetry = viewModel::retry,
+                    sharedTransitionScope = sharedTransitionScope,
+                    animatedVisibilityScope = animatedVisibilityScope,
+                )
+            }
+
+            AppSection.Products -> {
+                val viewModel = viewModel { ProductsViewModel(container.getProductsUseCase) }
+                val uiState by viewModel.uiState.collectAsState()
+                ProductsScreen(
+                    uiState = uiState,
+                    onProductClick = { onDetailOpen(DetailOverlay.Product(it)) },
+                    onRetry = viewModel::retry,
+                    sharedTransitionScope = sharedTransitionScope,
+                )
+            }
+
+            AppSection.Jobs -> {
+                val viewModel = viewModel { JobsViewModel(container.getJobsUseCase) }
+                val uiState by viewModel.uiState.collectAsState()
+                JobsScreen(
+                    uiState = uiState,
+                    onQueryChange = viewModel::onQueryChange,
+                    onRemoteToggle = viewModel::onRemoteToggle,
+                    onSortChange = viewModel::onSortChange,
+                    onJobClick = { onDetailOpen(DetailOverlay.Job(it)) },
+                    onRetry = viewModel::retry,
+                )
+            }
+
+            AppSection.Users -> {
+                val viewModel = viewModel { UsersViewModel(container.getUsersUseCase) }
+                val uiState by viewModel.uiState.collectAsState()
+                UsersScreen(
+                    uiState = uiState,
+                    onUserClick = { onDetailOpen(DetailOverlay.User(it)) },
+                    onRetry = viewModel::retry,
+                )
+            }
+
+            AppSection.Todos -> {
+                val viewModel = viewModel { TodosViewModel(container.getTodosUseCase) }
+                val uiState by viewModel.uiState.collectAsState()
+                TodosScreen(
+                    uiState = uiState,
+                    onQueryChange = viewModel::onQueryChange,
+                    onFilterChange = viewModel::onFilterChange,
+                    onRetry = viewModel::retry,
+                )
+            }
+
+            AppSection.Carts -> {
+                val viewModel = viewModel { CartsViewModel(container.getCartsUseCase) }
+                val uiState by viewModel.uiState.collectAsState()
+                CartsScreen(uiState = uiState, onRetry = viewModel::retry)
+            }
+
+            AppSection.Photos -> {
+                val viewModel = viewModel { PhotosViewModel(container.getPhotosUseCase) }
+                val uiState by viewModel.uiState.collectAsState()
+                PhotosScreen(
+                    uiState = uiState,
+                    onPhotoClick = { onDetailOpen(DetailOverlay.Photo(it)) },
+                    onRetry = viewModel::retry,
+                )
+            }
+
+            AppSection.Blogs -> {
+                val viewModel = viewModel { BlogsViewModel(container.getBlogsUseCase) }
+                val uiState by viewModel.uiState.collectAsState()
+                BlogsScreen(
+                    uiState = uiState,
+                    onBlogClick = { onDetailOpen(DetailOverlay.Blog(it)) },
+                    onRetry = viewModel::retry,
+                )
+            }
+
+            AppSection.Explore -> {
+                ExploreScreen(
+                    onSectionSelected = onSectionSelected,
+                    onMovieSearchClick = { onShowMovieSearchChange(true) },
+                )
+            }
+
+            AppSection.GlobalSearch -> {
+                val viewModel = viewModel {
+                    GlobalSearchViewModel(
+                        globalSearchUseCase = container.globalSearchUseCase,
+                        warmGlobalSearchCacheUseCase = container.warmGlobalSearchCacheUseCase,
+                    )
+                }
+                val uiState by viewModel.uiState.collectAsState()
+                GlobalSearchScreen(
+                    uiState = uiState,
+                    onQueryChange = viewModel::onQueryChange,
+                    onCategorySelected = viewModel::onCategorySelected,
+                    onMovieClick = { onDetailOpen(DetailOverlay.Movie(it)) },
+                    onProductClick = { onDetailOpen(DetailOverlay.Product(it)) },
+                    onJobClick = { onDetailOpen(DetailOverlay.Job(it)) },
+                    onPhotoClick = { onDetailOpen(DetailOverlay.Photo(it)) },
+                    onBlogClick = { onDetailOpen(DetailOverlay.Blog(it)) },
+                    savedCount = savedMovies.size,
+                    onSavedClick = { onShowSavedChange(true) },
+                    showProfile = !isWideLayoutPlatform,
+                )
+            }
+        }
+
+        if (showMovieSearch) {
+            val viewModel = viewModel {
+                SearchViewModel(
+                    searchMoviesUseCase = container.searchMoviesUseCase,
+                    warmSearchCacheUseCase = container.warmSearchCacheUseCase,
+                )
+            }
+            val uiState by viewModel.uiState.collectAsState()
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(BackgroundDark),
+            ) {
+                com.kmp.cineverse.presentation.components.BackHeader(
+                    title = "Discover Movies",
+                    onBack = { onShowMovieSearchChange(false) },
+                )
+                SearchScreen(
+                    uiState = uiState,
+                    onQueryChange = viewModel::onQueryChange,
+                    onMovieClick = {
+                        onShowMovieSearchChange(false)
+                        onDetailOpen(DetailOverlay.Movie(it))
+                    },
+                    isTabMode = true,
+                )
+            }
+        }
+
+        if (showSaved) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(BackgroundDark),
+            ) {
+                com.kmp.cineverse.presentation.components.BackHeader(
+                    title = "Saved",
+                    onBack = { onShowSavedChange(false) },
+                )
+                SavedScreen(
+                    savedMovies = savedMovies,
+                    onMovieClick = { onDetailOpen(DetailOverlay.Movie(it)) },
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun DetailOverlayContent(
+    overlay: DetailOverlay,
+    container: CineVerseContainer,
+    savedMoviesStore: SavedMoviesStore,
+    onBack: () -> Unit,
+    onDetailOpen: (DetailOverlay) -> Unit,
+    sharedTransitionScope: androidx.compose.animation.SharedTransitionScope,
+    animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope,
+) {
+    when (overlay) {
+        is DetailOverlay.Movie -> {
+            val viewModel = viewModel(key = overlay.id) {
+                DetailsViewModel(
+                    movieId = overlay.id,
+                    getMovieDetailsUseCase = container.getMovieDetailsUseCase,
+                    getSimilarMoviesUseCase = container.getSimilarMoviesUseCase,
+                )
+            }
+            val uiState by viewModel.uiState.collectAsState()
+            DetailsScreen(
+                uiState = uiState,
+                onBack = onBack,
+                onMovieClick = { onDetailOpen(DetailOverlay.Movie(it)) },
+                onRetry = viewModel::retry,
+                isSaved = savedMoviesStore.isSaved(overlay.id),
+                onToggleSaved = savedMoviesStore::toggle,
+                sharedTransitionScope = sharedTransitionScope,
+                animatedVisibilityScope = animatedVisibilityScope,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
+
+        is DetailOverlay.User -> {
+            val viewModel = viewModel(key = overlay.id) {
+                UserDetailsViewModel(overlay.id, container.getUserDetailsUseCase)
+            }
+            val uiState by viewModel.uiState.collectAsState()
+            UserDetailsScreen(uiState, onBack = onBack, onRetry = viewModel::retry, modifier = Modifier.fillMaxSize())
+        }
+
+        is DetailOverlay.Product -> {
+            val viewModel = viewModel(key = overlay.id) {
+                ProductDetailsViewModel(overlay.id, container.getProductDetailsUseCase)
+            }
+            val uiState by viewModel.uiState.collectAsState()
+            ProductDetailsScreen(uiState, onBack = onBack, onRetry = viewModel::retry, modifier = Modifier.fillMaxSize())
+        }
+
+        is DetailOverlay.Photo -> {
+            val viewModel = viewModel(key = overlay.id) {
+                PhotoViewerViewModel(overlay.id, container.getPhotoDetailsUseCase)
+            }
+            val uiState by viewModel.uiState.collectAsState()
+            PhotoViewerScreen(uiState, onBack = onBack, onRetry = viewModel::retry, modifier = Modifier.fillMaxSize())
+        }
+
+        is DetailOverlay.Job -> {
+            val viewModel = viewModel(key = overlay.id) {
+                JobDetailsViewModel(overlay.id, container.getJobDetailsUseCase)
+            }
+            val uiState by viewModel.uiState.collectAsState()
+            JobDetailsScreen(uiState, onBack = onBack, onRetry = viewModel::retry, modifier = Modifier.fillMaxSize())
+        }
+
+        is DetailOverlay.Blog -> {
+            val viewModel = viewModel(key = overlay.id) {
+                BlogDetailsViewModel(overlay.id, container.getBlogDetailsUseCase)
+            }
+            val uiState by viewModel.uiState.collectAsState()
+            BlogDetailsScreen(uiState, onBack = onBack, onRetry = viewModel::retry, modifier = Modifier.fillMaxSize())
         }
     }
 }

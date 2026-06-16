@@ -4,6 +4,9 @@ import com.kmp.cineverse.data.dto.carts.CartLineDto
 import com.kmp.cineverse.domain.carts.Cart
 import com.kmp.cineverse.domain.carts.CartItem
 
+private fun parseCartAmount(raw: String): Double =
+    raw.replace(",", "").trim().toDoubleOrNull() ?: 0.0
+
 fun List<CartLineDto>.toCarts(): List<Cart> {
     return groupBy { it.order_id }
         .map { (orderId, lines) ->
@@ -15,7 +18,7 @@ fun List<CartLineDto>.toCarts(): List<Cart> {
                     productImage = line.product?.image,
                     quantity = line.quantity,
                     unitPrice = line.product?.price ?: 0.0,
-                    totalAmount = line.total_amount.toDoubleOrNull() ?: 0.0,
+                    totalAmount = parseCartAmount(line.total_amount),
                 )
             }
             Cart(

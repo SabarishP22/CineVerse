@@ -111,7 +111,7 @@ fun UserDetailsScreen(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxSize().background(BackgroundDark).statusBarsPadding()) {
+    Column(modifier = modifier.fillMaxSize().background(BackgroundDark)) {
         com.kmp.cineverse.presentation.components.BackHeader("Profile", onBack)
         when (uiState) {
             ContentDetailUiState.Loading -> LoadingState()

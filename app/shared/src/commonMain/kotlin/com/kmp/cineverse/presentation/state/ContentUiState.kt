@@ -2,7 +2,6 @@ package com.kmp.cineverse.presentation.state
 
 import com.kmp.cineverse.domain.blogs.Blog
 import com.kmp.cineverse.domain.carts.Cart
-import com.kmp.cineverse.domain.games.Game
 import com.kmp.cineverse.domain.jobs.Job
 import com.kmp.cineverse.domain.photos.Photo
 import com.kmp.cineverse.domain.products.Product
@@ -60,15 +59,6 @@ data class JobUiModel(
     val isRemote: Boolean,
 )
 
-data class GameUiModel(
-    val id: String,
-    val name: String,
-    val imageUrl: String?,
-    val rating: Double,
-    val genres: String,
-    val platforms: String,
-)
-
 data class BlogUiModel(
     val id: String,
     val title: String,
@@ -104,10 +94,6 @@ fun Photo.toUiModel() = PhotoUiModel(id, caption, photoUrl)
 fun Job.toUiModel() = JobUiModel(
     id, title, company, location, employmentType,
     "$${salaryFrom} – $${salaryTo}", isRemote,
-)
-
-fun Game.toUiModel() = GameUiModel(
-    id, name, backgroundImage, rating, genres.joinToString(), platforms.joinToString(),
 )
 
 fun Blog.toUiModel() = BlogUiModel(

@@ -16,6 +16,7 @@ class CartsRepositoryImpl(
         cache = carts
         if (carts.isEmpty()) AppResult.Empty else AppResult.Success(carts)
     } catch (e: Exception) {
-        AppResult.Error(e.message ?: "Failed to load carts", e)
+        if (cache.isNotEmpty()) AppResult.Success(cache)
+        else AppResult.Error(e.message ?: "Failed to load carts", e)
     }
 }

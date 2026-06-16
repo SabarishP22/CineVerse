@@ -16,6 +16,7 @@ class TodosRepositoryImpl(
         cache = todos
         if (todos.isEmpty()) AppResult.Empty else AppResult.Success(todos)
     } catch (e: Exception) {
-        AppResult.Error(e.message ?: "Failed to load todos", e)
+        if (cache.isNotEmpty()) AppResult.Success(cache)
+        else AppResult.Error(e.message ?: "Failed to load todos", e)
     }
 }

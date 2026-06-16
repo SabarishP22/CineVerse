@@ -95,7 +95,6 @@ private fun AppSection.toMobileTab(): MobileNavTab = when (this) {
     AppSection.Todos,
     AppSection.Carts,
     AppSection.Photos,
-    AppSection.Games,
     AppSection.Blogs,
     -> MobileNavTab.Explore
 }
@@ -114,9 +113,8 @@ private fun NavigationSidebar(
         AppSection.Carts to "Carts",
         AppSection.Photos to "Photos",
         AppSection.Jobs to "Jobs",
-        AppSection.Games to "Games",
         AppSection.Blogs to "Blogs",
-        AppSection.GlobalSearch to "Search",
+        AppSection.GlobalSearch to "Global Search",
     )
 
     Column(

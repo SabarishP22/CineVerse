@@ -9,7 +9,6 @@ object Constants {
     const val PRODUCTS_ENDPOINT = "/products"
     const val PHOTOS_ENDPOINT = "/photos"
     const val JOBS_ENDPOINT = "/jobs"
-    const val GAMES_ENDPOINT = "/games/infinite-scroll"
     const val BLOGS_ENDPOINT = "/blogs"
     const val DEFAULT_PAGE_SIZE = 20
 }

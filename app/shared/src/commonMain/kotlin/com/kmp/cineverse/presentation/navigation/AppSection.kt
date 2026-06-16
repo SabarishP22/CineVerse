@@ -8,7 +8,6 @@ enum class AppSection {
     Carts,
     Photos,
     Jobs,
-    Games,
     Blogs,
     Explore,
     GlobalSearch,
@@ -36,6 +35,5 @@ sealed class DetailOverlay {
     data class Product(val id: String) : DetailOverlay()
     data class Photo(val id: String) : DetailOverlay()
     data class Job(val id: String) : DetailOverlay()
-    data class Game(val id: String) : DetailOverlay()
     data class Blog(val id: String) : DetailOverlay()
 }

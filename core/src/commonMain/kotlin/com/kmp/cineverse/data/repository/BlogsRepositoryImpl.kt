@@ -16,7 +16,8 @@ class BlogsRepositoryImpl(
         blogs.forEach { cache[it.id] = it }
         if (blogs.isEmpty()) AppResult.Empty else AppResult.Success(blogs)
     } catch (e: Exception) {
-        AppResult.Error(e.message ?: "Failed to load blogs", e)
+        if (cache.isNotEmpty()) AppResult.Success(cache.values.toList())
+        else AppResult.Error(e.message ?: "Failed to load blogs", e)
     }
 
     override suspend fun getBlogById(id: String): AppResult<Blog> {

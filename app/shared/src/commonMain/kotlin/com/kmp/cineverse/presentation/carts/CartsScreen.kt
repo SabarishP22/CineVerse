@@ -65,7 +65,8 @@ fun CartsScreen(
 @Composable
 private fun CartsTable(carts: List<CartUiModel>) {
     ContentCard(modifier = Modifier.padding(16.dp)) {
-        Row(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+        Column {
+            Row(modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
             Text("Order ID", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
             Text("Products", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(2f))
             Text("Qty", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(0.5f))
@@ -81,6 +82,7 @@ private fun CartsTable(carts: List<CartUiModel>) {
             }
             HorizontalDivider()
         }
+        }
     }
 }
 
@@ -88,20 +90,22 @@ private fun CartsTable(carts: List<CartUiModel>) {
 private fun ExpandableCartCard(cart: CartUiModel) {
     var expanded by remember { mutableStateOf(false) }
     ContentCard(modifier = Modifier.clickable { expanded = !expanded }) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        Column {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Column {
                 Text("Cart #${cart.orderId}", style = MaterialTheme.typography.titleMedium)
                 Text("${cart.itemCount} products · ${cart.totalQuantity} items", style = MaterialTheme.typography.bodySmall, color = TextSecondary)
             }
             Text(cart.totalAmount.formatPrice(), style = MaterialTheme.typography.titleMedium, color = AccentPurple)
-        }
-        AnimatedVisibility(expanded) {
+            }
+            AnimatedVisibility(expanded) {
             Text(
                 text = cart.productNames,
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextSecondary,
                 modifier = Modifier.padding(top = 12.dp),
             )
+            }
         }
     }
 }

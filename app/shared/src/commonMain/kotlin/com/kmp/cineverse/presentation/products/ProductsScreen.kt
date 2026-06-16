@@ -8,11 +8,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -34,6 +37,7 @@ import com.kmp.cineverse.presentation.components.ContentCard
 import com.kmp.cineverse.presentation.components.EmptyState
 import com.kmp.cineverse.presentation.components.ErrorState
 import com.kmp.cineverse.presentation.components.GridSkeleton
+import com.kmp.cineverse.presentation.components.HorizontalCarouselSection
 import com.kmp.cineverse.presentation.components.LoadingState
 import com.kmp.cineverse.presentation.components.SectionHeader
 import com.kmp.cineverse.presentation.state.ContentDetailUiState
@@ -58,20 +62,63 @@ fun ProductsScreen(
             ContentListUiState.Loading -> GridSkeleton(columns = columns)
             is ContentListUiState.Error -> ErrorState(uiState.message, onRetry)
             is ContentListUiState.Success -> {
-                if (uiState.items.isEmpty()) EmptyState("No products", "Check back later.")
-                else LazyVerticalGrid(
-                    columns = GridCells.Fixed(columns),
-                    contentPadding = PaddingValues(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.fillMaxSize().padding(bottom = if (isWideLayoutPlatform) 16.dp else 88.dp),
-                ) {
-                    items(uiState.items, key = { it.id }) { product ->
-                        ProductGridItem(
-                            product = product,
-                            onClick = { onProductClick(product.id) },
-                            sharedTransitionScope = sharedTransitionScope,
-                        )
+                when {
+                    uiState.items.isEmpty() -> EmptyState("No products", "Check back later.")
+                    !isWideLayoutPlatform -> {
+                        LazyColumn(
+                            contentPadding = PaddingValues(bottom = 88.dp),
+                            modifier = Modifier.fillMaxSize(),
+                        ) {
+                            item {
+                                HorizontalCarouselSection(
+                                    title = "Trending Products",
+                                    items = uiState.items.take(12),
+                                    key = { it.id },
+                                ) { product ->
+                                    ProductGridItem(
+                                        product = product,
+                                        onClick = { onProductClick(product.id) },
+                                        modifier = Modifier.width(160.dp),
+                                    )
+                                }
+                            }
+                            item { SectionHeader(title = "All Products") }
+                            item {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    uiState.items.chunked(2).forEach { rowItems ->
+                                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                            rowItems.forEach { product ->
+                                                ProductGridItem(
+                                                    product = product,
+                                                    onClick = { onProductClick(product.id) },
+                                                    modifier = Modifier.weight(1f),
+                                                )
+                                            }
+                                            if (rowItems.size == 1) Spacer(modifier = Modifier.weight(1f))
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    else -> {
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(columns),
+                            contentPadding = PaddingValues(16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                            modifier = Modifier.fillMaxSize(),
+                        ) {
+                            items(uiState.items, key = { it.id }) { product ->
+                                ProductGridItem(
+                                    product = product,
+                                    onClick = { onProductClick(product.id) },
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -79,14 +126,13 @@ fun ProductsScreen(
     }
 }
 
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun ProductGridItem(
     product: ProductUiModel,
     onClick: () -> Unit,
-    sharedTransitionScope: SharedTransitionScope?,
+    modifier: Modifier = Modifier,
 ) {
-    ContentCard(modifier = Modifier.clickable(onClick = onClick)) {
+    ContentCard(modifier = modifier.clickable(onClick = onClick)) {
         AsyncImage(
             model = product.imageUrl,
             contentDescription = product.name,
@@ -109,7 +155,7 @@ fun ProductDetailsScreen(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxSize().background(BackgroundDark).statusBarsPadding()) {
+    Column(modifier = modifier.fillMaxSize().background(BackgroundDark)) {
         BackHeader("Product", onBack)
         when (uiState) {
             ContentDetailUiState.Loading -> LoadingState()

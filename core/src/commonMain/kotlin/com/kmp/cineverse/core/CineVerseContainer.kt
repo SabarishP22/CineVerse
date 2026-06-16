@@ -5,7 +5,6 @@ import com.kmp.cineverse.data.remote.ContentApiService
 import com.kmp.cineverse.data.remote.MovieApiService
 import com.kmp.cineverse.data.repository.BlogsRepositoryImpl
 import com.kmp.cineverse.data.repository.CartsRepositoryImpl
-import com.kmp.cineverse.data.repository.GamesRepositoryImpl
 import com.kmp.cineverse.data.repository.JobsRepositoryImpl
 import com.kmp.cineverse.data.repository.MovieRepositoryImpl
 import com.kmp.cineverse.data.repository.PhotosRepositoryImpl
@@ -14,7 +13,6 @@ import com.kmp.cineverse.data.repository.TodosRepositoryImpl
 import com.kmp.cineverse.data.repository.UsersRepositoryImpl
 import com.kmp.cineverse.domain.blogs.BlogsRepository
 import com.kmp.cineverse.domain.carts.CartsRepository
-import com.kmp.cineverse.domain.games.GamesRepository
 import com.kmp.cineverse.domain.jobs.JobsRepository
 import com.kmp.cineverse.domain.photos.PhotosRepository
 import com.kmp.cineverse.domain.products.ProductsRepository
@@ -24,8 +22,6 @@ import com.kmp.cineverse.domain.usecase.GenreFilterUseCase
 import com.kmp.cineverse.domain.usecase.GetBlogDetailsUseCase
 import com.kmp.cineverse.domain.usecase.GetBlogsUseCase
 import com.kmp.cineverse.domain.usecase.GetCartsUseCase
-import com.kmp.cineverse.domain.usecase.GetGameDetailsUseCase
-import com.kmp.cineverse.domain.usecase.GetGamesUseCase
 import com.kmp.cineverse.domain.usecase.GetJobDetailsUseCase
 import com.kmp.cineverse.domain.usecase.GetJobsUseCase
 import com.kmp.cineverse.domain.usecase.GetMovieDetailsUseCase
@@ -56,10 +52,8 @@ class CineVerseContainer {
     val cartsRepository: CartsRepository = CartsRepositoryImpl(contentApiService)
     val photosRepository: PhotosRepository = PhotosRepositoryImpl(contentApiService)
     val jobsRepository: JobsRepository = JobsRepositoryImpl(contentApiService)
-    val gamesRepository: GamesRepository = GamesRepositoryImpl(contentApiService)
     val blogsRepository: BlogsRepository = BlogsRepositoryImpl(contentApiService)
 
-    // Movies
     val getMoviesUseCase = GetMoviesUseCase(movieRepository)
     val getMovieDetailsUseCase = GetMovieDetailsUseCase(movieRepository)
     val searchMoviesUseCase = SearchMoviesUseCase(movieRepository)
@@ -67,7 +61,6 @@ class CineVerseContainer {
     val getSimilarMoviesUseCase = GetSimilarMoviesUseCase(movieRepository)
     val genreFilterUseCase = GenreFilterUseCase()
 
-    // Content domains
     val getUsersUseCase = GetUsersUseCase(usersRepository)
     val getUserDetailsUseCase = GetUserDetailsUseCase(usersRepository)
     val getTodosUseCase = GetTodosUseCase(todosRepository)
@@ -78,16 +71,13 @@ class CineVerseContainer {
     val getPhotoDetailsUseCase = GetPhotoDetailsUseCase(photosRepository)
     val getJobsUseCase = GetJobsUseCase(jobsRepository)
     val getJobDetailsUseCase = GetJobDetailsUseCase(jobsRepository)
-    val getGamesUseCase = GetGamesUseCase(gamesRepository)
-    val getGameDetailsUseCase = GetGameDetailsUseCase(gamesRepository)
     val getBlogsUseCase = GetBlogsUseCase(blogsRepository)
     val getBlogDetailsUseCase = GetBlogDetailsUseCase(blogsRepository)
 
-    // Global search
     val warmGlobalSearchCacheUseCase = WarmGlobalSearchCacheUseCase(
-        movieRepository, productsRepository, jobsRepository, gamesRepository, blogsRepository,
+        movieRepository, productsRepository, jobsRepository, photosRepository, blogsRepository,
     )
     val globalSearchUseCase = GlobalSearchUseCase(
-        movieRepository, productsRepository, jobsRepository, gamesRepository, blogsRepository,
+        movieRepository, productsRepository, jobsRepository, photosRepository, blogsRepository,
     )
 }
