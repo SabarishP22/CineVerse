@@ -8,5 +8,6 @@ interface MovieRepository {
     suspend fun getMovies(page: Int = 1): AppResult<PaginatedMovies>
     suspend fun getMovieById(id: String): AppResult<Movie>
     suspend fun getAllCachedMovies(): List<Movie>
+    suspend fun warmSearchCache(maxPages: Int = 25)
     fun searchMovies(query: String): List<Movie>
 }

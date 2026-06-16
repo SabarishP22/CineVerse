@@ -24,9 +24,13 @@ class GetMovieDetailsUseCase(
 class SearchMoviesUseCase(
     private val repository: MovieRepository,
 ) {
-    operator fun invoke(query: String): List<Movie> {
-        return repository.searchMovies(query)
-    }
+    operator fun invoke(query: String): List<Movie> = repository.searchMovies(query)
+}
+
+class WarmSearchCacheUseCase(
+    private val repository: MovieRepository,
+) {
+    suspend operator fun invoke(maxPages: Int = 100) = repository.warmSearchCache(Int.MAX_VALUE)
 }
 
 class GetSimilarMoviesUseCase(

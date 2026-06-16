@@ -73,7 +73,7 @@ fun CineVerseNavGraph(
                 val viewModel = viewModel {
                     HomeViewModel(
                         getMoviesUseCase = container.getMoviesUseCase,
-                        filterMoviesByGenreUseCase = container.filterMoviesByGenreUseCase,
+                        genreFilterUseCase = container.genreFilterUseCase,
                     )
                 }
                 val uiState by viewModel.uiState.collectAsState()
@@ -121,7 +121,7 @@ fun CineVerseNavGraph(
                 val viewModel = viewModel {
                     SearchViewModel(
                         searchMoviesUseCase = container.searchMoviesUseCase,
-                        getMoviesUseCase = container.getMoviesUseCase,
+                        warmSearchCacheUseCase = container.warmSearchCacheUseCase,
                     )
                 }
                 val uiState by viewModel.uiState.collectAsState()

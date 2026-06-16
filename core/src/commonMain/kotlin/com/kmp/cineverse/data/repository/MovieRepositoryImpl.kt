@@ -6,6 +6,7 @@ import com.kmp.cineverse.data.remote.MovieApiService
 import com.kmp.cineverse.domain.model.Movie
 import com.kmp.cineverse.domain.model.PaginatedMovies
 import com.kmp.cineverse.domain.repository.MovieRepository
+import com.kmp.cineverse.domain.search.MovieSearchMatcher
 
 class MovieRepositoryImpl(
     private val apiService: MovieApiService,
@@ -48,13 +49,22 @@ class MovieRepositoryImpl(
 
     override suspend fun getAllCachedMovies(): List<Movie> = movieCache.values.toList()
 
+    override suspend fun warmSearchCache(maxPages: Int) {
+        var page = 1
+        var lastPage = 1
+        while (page <= lastPage && page <= maxPages) {
+            when (val result = getMovies(page)) {
+                is AppResult.Success -> {
+                    lastPage = result.data.lastPage
+                    page = result.data.currentPage + 1
+                }
+                else -> break
+            }
+        }
+    }
+
     override fun searchMovies(query: String): List<Movie> {
         if (query.isBlank()) return emptyList()
-        val normalized = query.trim().lowercase()
-        return movieCache.values.filter { movie ->
-            movie.title.lowercase().contains(normalized) ||
-                movie.overview.lowercase().contains(normalized) ||
-                movie.language.lowercase().contains(normalized)
-        }
+        return MovieSearchMatcher.search(movieCache.values, query)
     }
 }

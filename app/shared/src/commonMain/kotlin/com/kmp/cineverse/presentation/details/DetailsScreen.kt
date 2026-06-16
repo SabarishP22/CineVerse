@@ -44,6 +44,7 @@ import com.kmp.cineverse.presentation.components.MoviePoster
 import com.kmp.cineverse.presentation.components.RatingBadge
 import com.kmp.cineverse.presentation.components.SectionHeader
 import com.kmp.cineverse.presentation.components.WatchButton
+import com.kmp.cineverse.isWideLayoutPlatform
 import com.kmp.cineverse.presentation.compose.ComposeListKeys
 import com.kmp.cineverse.presentation.state.DetailsUiState
 
@@ -164,12 +165,13 @@ private fun CollapsingHeader(
     sharedTransitionScope: SharedTransitionScope?,
     animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope?,
 ) {
-    val collapseFraction = (scrollOffset / 400f).coerceIn(0f, 1f)
+    val headerHeight = if (isWideLayoutPlatform) 520.dp else 320.dp
+    val collapseFraction = (scrollOffset / (headerHeight.value * 1.25f)).coerceIn(0f, 1f)
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(320.dp),
+            .height(headerHeight),
     ) {
         MovieBackdrop(
             url = backdropUrl,

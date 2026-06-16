@@ -3,9 +3,9 @@ package com.kmp.cineverse.domain.genre
 enum class MovieGenre(val displayName: String) {
     Action("Action"),
     Horror("Horror"),
-    Romantic("Romantic"),
-    Cartoon("Cartoon"),
-    Anime("Anime"),
+    Thriller("Thriller"),
+    Comedy("Comedy"),
+    Animation("Animation"),
     ;
 
     companion object {

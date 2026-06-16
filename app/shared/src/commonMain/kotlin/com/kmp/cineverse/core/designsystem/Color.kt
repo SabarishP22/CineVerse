@@ -23,6 +23,23 @@ val HeroGradient = Brush.verticalGradient(
     ),
 )
 
+val HeroBannerLeftGradient = Brush.horizontalGradient(
+    colorStops = arrayOf(
+        0.0f to Color(0xE6090909),
+        0.35f to Color(0xB3090909),
+        0.65f to Color(0x66090909),
+        1.0f to Color.Transparent,
+    ),
+)
+
+val HeroBannerBottomGradient = Brush.verticalGradient(
+    colors = listOf(
+        Color.Transparent,
+        Color(0x80090909),
+        Color(0xFF090909),
+    ),
+)
+
 val CardGradient = Brush.verticalGradient(
     colors = listOf(
         Color.Transparent,

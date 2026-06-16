@@ -4,9 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kmp.cineverse.core.common.AppResult
 import com.kmp.cineverse.domain.genre.MovieGenre
-import com.kmp.cineverse.domain.genre.MovieGenreMapper
 import com.kmp.cineverse.domain.model.Movie
-import com.kmp.cineverse.domain.usecase.FilterMoviesByGenreUseCase
+import com.kmp.cineverse.domain.usecase.GenreFilterUseCase
 import com.kmp.cineverse.domain.usecase.GetMoviesUseCase
 import com.kmp.cineverse.presentation.compose.ComposeListKeys
 import com.kmp.cineverse.presentation.compose.dedupeDomainMoviesForCompose
@@ -21,7 +20,7 @@ import kotlinx.coroutines.launch
 
 class HomeViewModel(
     private val getMoviesUseCase: GetMoviesUseCase,
-    private val filterMoviesByGenreUseCase: FilterMoviesByGenreUseCase,
+    private val genreFilterUseCase: GenreFilterUseCase,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<HomeUiState>(HomeUiState.Loading)
@@ -31,6 +30,7 @@ class HomeViewModel(
     private var currentPage = 1
     private var lastPage = 1
     private var selectedCategory: String? = null
+    private var filterVersion = 0
 
     init {
         loadMovies()
@@ -62,6 +62,7 @@ class HomeViewModel(
             selectedCategory == category -> null
             else -> category
         }
+        filterVersion++
         publishSuccess()
     }
 
@@ -124,23 +125,14 @@ class HomeViewModel(
     }
 
     private fun publishSuccess() {
-        val availableGenres = MovieGenreMapper.availableGenres(allMovies)
-        val selectedCategoryValue = selectedCategory
-        if (selectedCategoryValue != null) {
-            val selectedGenre = MovieGenre.fromDisplayName(selectedCategoryValue)
-            if (selectedGenre == null || selectedGenre !in availableGenres) {
-                selectedCategory = null
-            }
-        }
-
         val selectedGenre = selectedCategory?.let(MovieGenre::fromDisplayName)
-        val filtered = filterMoviesByGenreUseCase(allMovies, selectedGenre)
+        val filtered = genreFilterUseCase(allMovies, selectedGenre)
 
         val movies = filtered.dedupeDomainMoviesForCompose(
             screen = "HomeViewModel",
             scope = "publish_success",
         )
-        val categories = availableGenres.map { it.displayName }
+        val categories = MovieGenre.browseable.map { it.displayName }
 
         val featured = movies.sortedByDescending { it.popularity }.take(8).toUiModels()
             .dedupeUiMoviesForCompose("HomeViewModel", "featured")
@@ -152,17 +144,20 @@ class HomeViewModel(
             .toUiModels()
             .dedupeUiMoviesForCompose("HomeViewModel", "recent")
 
-        _uiState.value = HomeUiState.Success(
-            featured = featured,
-            trending = trending,
-            popular = popular,
-            recentlyReleased = recentlyReleased,
-            categories = categories,
-            selectedCategory = selectedCategory,
-            currentPage = currentPage,
-            lastPage = lastPage,
-            isLoadingMore = false,
-        )
+        _uiState.update {
+            HomeUiState.Success(
+                featured = featured,
+                trending = trending,
+                popular = popular,
+                recentlyReleased = recentlyReleased,
+                categories = categories,
+                selectedCategory = selectedCategory,
+                filterVersion = filterVersion,
+                currentPage = currentPage,
+                lastPage = lastPage,
+                isLoadingMore = false,
+            )
+        }
     }
 
     private fun parseReleaseYear(releaseDate: String): Int {

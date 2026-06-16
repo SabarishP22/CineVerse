@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.kmp.cineverse.core.designsystem.AccentPink
 import com.kmp.cineverse.core.designsystem.BackgroundDark
 import com.kmp.cineverse.core.designsystem.TextSecondary
+import com.kmp.cineverse.isWideLayoutPlatform
 import com.kmp.cineverse.presentation.components.CineVerseSearchField
 import com.kmp.cineverse.presentation.components.MovieGridCard
 import com.kmp.cineverse.presentation.compose.ComposeListKeys
@@ -103,8 +104,10 @@ fun SearchScreen(
                     uiState.movies.dedupeUiMoviesForCompose(screen = "SearchScreen", scope = "search_grid")
                 }
 
+                val gridColumns = if (isWideLayoutPlatform) 4 else 2
+
                 LazyVerticalGrid(
-                    columns = GridCells.Fixed(2),
+                    columns = GridCells.Fixed(gridColumns),
                     contentPadding = PaddingValues(20.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),

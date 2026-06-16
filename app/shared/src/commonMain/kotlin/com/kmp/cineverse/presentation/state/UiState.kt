@@ -39,6 +39,18 @@ fun List<MovieUiModel>.distinctByIdPreservingOrder(): List<MovieUiModel> {
     return filter { seen.add(it.id) }
 }
 
+fun MovieUiModel.displayRating(): String {
+    val rounded = (voteAverage * 10).toInt() / 10.0
+    val whole = rounded.toInt()
+    val fraction = ((rounded - whole) * 10).toInt()
+    return if (fraction == 0) "$whole.0" else "$whole.$fraction"
+}
+
+fun MovieUiModel.displayYear(): String {
+    val yearRegex = Regex("""(\d{4})""")
+    return yearRegex.find(releaseDate)?.value ?: releaseDate.take(4)
+}
+
 sealed interface HomeUiState {
     data object Loading : HomeUiState
     data class Success(
@@ -48,6 +60,7 @@ sealed interface HomeUiState {
         val recentlyReleased: List<MovieUiModel>,
         val categories: List<String>,
         val selectedCategory: String?,
+        val filterVersion: Int,
         val currentPage: Int,
         val lastPage: Int,
         val isLoadingMore: Boolean,
