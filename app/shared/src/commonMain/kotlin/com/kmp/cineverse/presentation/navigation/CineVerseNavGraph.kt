@@ -17,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.kmp.cineverse.core.CineVerseContainer
 import com.kmp.cineverse.core.designsystem.BackgroundDark
@@ -134,20 +135,28 @@ fun CineVerseNavGraph(
 
                 AnimatedVisibility(
                     visible = detailOverlay != null,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .zIndex(1f),
                     enter = fadeIn(animationSpec = tween(320)),
                     exit = fadeOut(animationSpec = tween(280)),
                 ) {
-                    detailOverlay?.let { overlay ->
-                        DetailOverlayContent(
-                            overlay = overlay,
-                            container = container,
-                            savedMoviesStore = savedMoviesStore,
-                            onBack = { detailOverlay = null },
-                            onDetailOpen = { detailOverlay = it },
-                            sharedTransitionScope = this@SharedTransitionLayout,
-                            animatedVisibilityScope = this@AnimatedVisibility,
-                        )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(BackgroundDark),
+                    ) {
+                        detailOverlay?.let { overlay ->
+                            DetailOverlayContent(
+                                overlay = overlay,
+                                container = container,
+                                savedMoviesStore = savedMoviesStore,
+                                onBack = { detailOverlay = null },
+                                onDetailOpen = { detailOverlay = it },
+                                sharedTransitionScope = this@SharedTransitionLayout,
+                                animatedVisibilityScope = this@AnimatedVisibility,
+                            )
+                        }
                     }
                 }
             }

@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -173,29 +175,68 @@ fun ProductDetailsScreen(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxSize().background(BackgroundDark)) {
+    val contentWidth = if (isWideLayoutPlatform) {
+        Modifier.fillMaxWidth().widthIn(max = 520.dp)
+    } else {
+        Modifier.fillMaxWidth()
+    }
+    val horizontalPadding = if (isWideLayoutPlatform) 48.dp else 20.dp
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(BackgroundDark)
+            .statusBarsPadding(),
+    ) {
         BackHeader("Product", onBack)
         when (uiState) {
-            ContentDetailUiState.Loading -> LoadingState()
-            is ContentDetailUiState.Error -> ErrorState(uiState.message, onRetry)
+            ContentDetailUiState.Loading -> LoadingState(modifier = Modifier.fillMaxSize())
+            is ContentDetailUiState.Error -> ErrorState(uiState.message, onRetry, modifier = Modifier.fillMaxSize())
             is ContentDetailUiState.Success -> {
                 val p = uiState.item
-                Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    AsyncImage(
-                        model = p.imageUrl,
-                        contentDescription = p.name,
-                        modifier = Modifier.fillMaxWidth().aspectRatio(1.2f).clip(RoundedCornerShape(20.dp)),
-                        contentScale = ContentScale.Crop,
-                    )
-                    Text(text = p.name, style = MaterialTheme.typography.headlineMedium)
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Text(text = p.price.formatPrice(), style = MaterialTheme.typography.headlineSmall, color = AccentPurple)
-                        Text(text = "★ ${p.rating.formatRating()}", style = MaterialTheme.typography.titleMedium)
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(
+                        start = horizontalPadding,
+                        end = horizontalPadding,
+                        top = 16.dp,
+                        bottom = 32.dp,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    horizontalAlignment = Alignment.Start,
+                ) {
+                    item {
+                        Column(
+                            modifier = contentWidth,
+                            verticalArrangement = Arrangement.spacedBy(16.dp),
+                        ) {
+                            AsyncImage(
+                                model = p.imageUrl,
+                                contentDescription = p.name,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .aspectRatio(1.2f)
+                                    .clip(RoundedCornerShape(20.dp)),
+                                contentScale = ContentScale.Crop,
+                            )
+                            Text(text = p.name, style = MaterialTheme.typography.headlineMedium)
+                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text(
+                                    text = p.price.formatPrice(),
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    color = AccentPurple,
+                                )
+                                Text(
+                                    text = "★ ${p.rating.formatRating()}",
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                            }
+                            Text(text = p.category, style = MaterialTheme.typography.labelLarge, color = TextSecondary)
+                            Text(text = "In stock: ${p.stock} units", style = MaterialTheme.typography.bodyMedium)
+                            Text(text = p.description, style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
+                            Text(text = "By ${p.manufacturer}", style = MaterialTheme.typography.labelMedium)
+                        }
                     }
-                    Text(text = p.category, style = MaterialTheme.typography.labelLarge, color = TextSecondary)
-                    Text(text = "In stock: ${p.stock} units", style = MaterialTheme.typography.bodyMedium)
-                    Text(text = p.description, style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
-                    Text(text = "By ${p.manufacturer}", style = MaterialTheme.typography.labelMedium)
                 }
             }
         }

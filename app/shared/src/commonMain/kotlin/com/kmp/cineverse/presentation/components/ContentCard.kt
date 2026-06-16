@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -21,8 +23,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.kmp.cineverse.core.designsystem.BackgroundDark
 import com.kmp.cineverse.core.designsystem.GlassBorder
 import com.kmp.cineverse.core.designsystem.GlassWhite
+import com.kmp.cineverse.core.designsystem.TextPrimary
 import com.kmp.cineverse.core.designsystem.TextSecondary
 
 object UniformCardSizes {
@@ -116,16 +120,18 @@ fun BackHeader(title: String, onBack: () -> Unit, modifier: Modifier = Modifier)
     androidx.compose.foundation.layout.Row(
         modifier = modifier
             .fillMaxWidth()
+            .background(BackgroundDark)
             .statusBarsPadding()
             .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        androidx.compose.material3.IconButton(onClick = onBack) {
-            Text("←", style = MaterialTheme.typography.headlineSmall)
+        IconButton(onClick = onBack) {
+            BackIcon(tint = TextPrimary)
         }
         EllipsisText(
             text = title,
             style = MaterialTheme.typography.titleLarge,
+            color = TextPrimary,
             modifier = Modifier.padding(start = 4.dp).weight(1f),
             maxLines = 1,
         )

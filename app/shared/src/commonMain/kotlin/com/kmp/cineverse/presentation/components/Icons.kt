@@ -285,7 +285,7 @@ fun StarIcon(
         val path = Path()
         for (i in 0 until 10) {
             val r = if (i % 2 == 0) outerR else innerR
-            val angle = Math.toRadians((-90 + i * 36).toDouble())
+            val angle = (-90 + i * 36) * kotlin.math.PI / 180.0
             val x = cx + (r * kotlin.math.cos(angle)).toFloat()
             val y = cy + (r * kotlin.math.sin(angle)).toFloat()
             if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
