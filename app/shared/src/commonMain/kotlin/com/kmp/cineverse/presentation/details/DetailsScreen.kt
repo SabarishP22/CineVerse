@@ -43,7 +43,18 @@ import com.kmp.cineverse.core.designsystem.GlassWhite
 import com.kmp.cineverse.core.designsystem.RatingGold
 import com.kmp.cineverse.core.designsystem.TextMuted
 import com.kmp.cineverse.core.designsystem.TextSecondary
-import com.kmp.cineverse.core.utils.displayRating
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.setValue
+import com.kmp.cineverse.presentation.components.EpisodeCarousel
+import com.kmp.cineverse.presentation.components.SeasonTabRow
+import com.kmp.cineverse.presentation.components.StreamingActionButton
+import com.kmp.cineverse.presentation.components.StreamingCircleButton
+import com.kmp.cineverse.presentation.state.contentTypeLabel
+import com.kmp.cineverse.presentation.state.estimateSeasonCount
+import com.kmp.cineverse.presentation.state.generateSeasons
+import com.kmp.cineverse.isWideLayoutPlatform
 import com.kmp.cineverse.domain.model.Movie
 import com.kmp.cineverse.presentation.components.BackIcon
 import com.kmp.cineverse.presentation.components.CastRow
@@ -60,6 +71,8 @@ import com.kmp.cineverse.presentation.components.ThumbsUpIcon
 import com.kmp.cineverse.presentation.compose.ComposeListKeys
 import com.kmp.cineverse.presentation.state.DetailsUiState
 import com.kmp.cineverse.presentation.state.MovieUiModel
+import com.kmp.cineverse.core.utils.displayRating
+import com.kmp.cineverse.presentation.state.displayYear
 import com.kmp.cineverse.presentation.state.toUiModel
 import kotlin.math.absoluteValue
 
@@ -86,17 +99,41 @@ fun DetailsScreen(
             is DetailsUiState.Success -> {
                 val movie = uiState.movie
                 val movieUi = remember(movie) { movie.toUiModel() }
+                val seasons = remember(movie.id) { movieUi.generateSeasons() }
+                var selectedSeasonIndex by remember(movie.id) { mutableIntStateOf(0) }
+                val selectedSeason = seasons.getOrElse(selectedSeasonIndex) { seasons.first() }
 
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 100.dp),
                 ) {
                     item(key = "header") {
-                        CinematicHeader(
+                        StreamingDetailHero(
                             movie = movie,
+                            movieUi = movieUi,
                             onBack = onBack,
                             sharedTransitionScope = sharedTransitionScope,
                             animatedVisibilityScope = animatedVisibilityScope,
+                        )
+                    }
+
+                    item(key = "seasonTabs") {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        val scrollState = rememberScrollState()
+                        Row(modifier = Modifier.horizontalScroll(scrollState)) {
+                            SeasonTabRow(
+                                seasons = seasons.map { it.label },
+                                selectedIndex = selectedSeasonIndex,
+                                onSeasonSelected = { selectedSeasonIndex = it },
+                            )
+                        }
+                    }
+
+                    item(key = "episodes_${selectedSeasonIndex}") {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        EpisodeCarousel(
+                            episodes = selectedSeason.episodes,
+                            onEpisodeClick = { },
                         )
                     }
 
@@ -148,6 +185,165 @@ fun DetailsScreen(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+private fun StreamingDetailHero(
+    movie: Movie,
+    movieUi: MovieUiModel,
+    onBack: () -> Unit,
+    sharedTransitionScope: SharedTransitionScope?,
+    animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope?,
+) {
+    val heroHeight = if (isWideLayoutPlatform) 480.dp else 520.dp
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(heroHeight),
+    ) {
+        MovieBackdrop(
+            url = movie.backdropUrl ?: movie.posterUrl,
+            contentDescription = movie.title,
+            modifier = Modifier.fillMaxSize(),
+        )
+
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        colors = listOf(
+                            Color(0x660F0C1D),
+                            Color(0x990F0C1D),
+                            BackgroundDark,
+                        ),
+                    ),
+                ),
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .statusBarsPadding()
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(GlassWhite)
+                    .border(1.dp, GlassBorder, CircleShape),
+            ) {
+                BackIcon(tint = Color.White)
+            }
+            IconButton(
+                onClick = { },
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(GlassWhite)
+                    .border(1.dp, GlassBorder, CircleShape),
+            ) {
+                MoreIcon(tint = Color.White)
+            }
+        }
+
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(horizontal = 20.dp, vertical = 24.dp)
+                .fillMaxWidth(if (isWideLayoutPlatform) 0.6f else 1f),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(20.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(AccentPurple),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("C", style = MaterialTheme.typography.labelSmall, color = Color.White)
+                }
+                Text(
+                    text = "CineVerse original",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color.White.copy(alpha = 0.7f),
+                )
+            }
+
+            val titleModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+                with(sharedTransitionScope) {
+                    Modifier.sharedBounds(
+                        rememberSharedContentState(key = ComposeListKeys.sharedTitleKey(movie.id)),
+                        animatedVisibilityScope = animatedVisibilityScope,
+                    )
+                }
+            } else {
+                Modifier
+            }
+
+            Text(
+                text = movie.title,
+                style = MaterialTheme.typography.displayMedium,
+                color = Color.White,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = titleModifier,
+            )
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                MetadataChip(text = movieUi.displayYear())
+                MetadataChip(text = movieUi.estimateSeasonCount())
+                MetadataChip(text = movieUi.contentTypeLabel())
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(GlassWhite)
+                        .border(1.dp, GlassBorder, RoundedCornerShape(20.dp))
+                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                ) {
+                    StarIcon(tint = RatingGold, size = 14.dp)
+                    Text(
+                        text = movie.displayRating(),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color.White,
+                    )
+                }
+            }
+
+            Text(
+                text = movie.overview,
+                style = MaterialTheme.typography.bodyMedium,
+                color = Color.White.copy(alpha = 0.75f),
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                StreamingActionButton(
+                    text = "Play S1 E1",
+                    onClick = { },
+                    primary = true,
+                )
+                StreamingCircleButton(label = "+", onClick = { })
+                StreamingCircleButton(label = "i", onClick = { })
             }
         }
     }

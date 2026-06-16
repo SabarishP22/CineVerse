@@ -46,7 +46,7 @@ import com.kmp.cineverse.core.designsystem.BackgroundDark
 import com.kmp.cineverse.core.designsystem.TextMuted
 import com.kmp.cineverse.core.designsystem.TextPrimary
 import com.kmp.cineverse.presentation.components.ErrorState
-import com.kmp.cineverse.presentation.components.HeroCarousel
+import com.kmp.cineverse.presentation.components.StreamingHeroBanner
 import com.kmp.cineverse.presentation.components.LoadingState
 import com.kmp.cineverse.presentation.components.MovieHorizontalSection
 import com.kmp.cineverse.presentation.compose.SharedTransitionClaimTracker
@@ -164,14 +164,19 @@ fun HomeScreen(
                     }
 
                     item(key = "hero_${categoryKey}_${filterKey}_$selectedTab") {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        HeroCarousel(
-                            movies = featuredMovies,
-                            pagerState = heroPagerState,
-                            onMovieClick = { onMovieClick(it.id) },
-                            sharedTransitionScope = sharedTransitionScope,
-                            animatedVisibilityScope = animatedVisibilityScope,
-                        )
+                        val heroMovie = featuredMovies.getOrNull(
+                            heroPagerState.currentPage.coerceIn(0, (featuredMovies.size - 1).coerceAtLeast(0)),
+                        ) ?: featuredMovies.firstOrNull()
+                        if (heroMovie != null) {
+                            StreamingHeroBanner(
+                                movie = heroMovie,
+                                onPlayClick = { onMovieClick(heroMovie.id) },
+                                onMovieClick = { onMovieClick(heroMovie.id) },
+                                ranking = 1,
+                                sharedTransitionScope = sharedTransitionScope,
+                                animatedVisibilityScope = animatedVisibilityScope,
+                            )
+                        }
                     }
 
                     item(key = "categories_$filterKey") {
@@ -189,7 +194,7 @@ fun HomeScreen(
                     item(key = "forYou_${categoryKey}_$filterKey") {
                         Spacer(modifier = Modifier.height(24.dp))
                         MovieHorizontalSection(
-                            title = "For You",
+                            title = "Popular on CineVerse",
                             listScope = "forYou",
                             movies = forYouMovies,
                             onMovieClick = onMovieClick,

@@ -206,6 +206,7 @@ private fun MainShellContent(
                 ProductsScreen(
                     uiState = uiState,
                     onProductClick = { onDetailOpen(DetailOverlay.Product(it)) },
+                    onCategorySelected = viewModel::selectCategory,
                     onRetry = viewModel::retry,
                     sharedTransitionScope = sharedTransitionScope,
                 )
