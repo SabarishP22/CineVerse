@@ -1,0 +1,139 @@
+package com.kmp.cineverse.presentation.products
+
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.unit.dp
+import coil3.compose.AsyncImage
+import com.kmp.cineverse.core.designsystem.AccentPurple
+import com.kmp.cineverse.core.designsystem.BackgroundDark
+import com.kmp.cineverse.core.designsystem.TextSecondary
+import com.kmp.cineverse.isWideLayoutPlatform
+import com.kmp.cineverse.presentation.components.BackHeader
+import com.kmp.cineverse.presentation.components.ContentCard
+import com.kmp.cineverse.presentation.components.EmptyState
+import com.kmp.cineverse.presentation.components.ErrorState
+import com.kmp.cineverse.presentation.components.GridSkeleton
+import com.kmp.cineverse.presentation.components.LoadingState
+import com.kmp.cineverse.presentation.components.SectionHeader
+import com.kmp.cineverse.presentation.state.ContentDetailUiState
+import com.kmp.cineverse.presentation.state.ContentListUiState
+import com.kmp.cineverse.presentation.state.ProductUiModel
+import com.kmp.cineverse.presentation.state.formatPrice
+import com.kmp.cineverse.presentation.state.formatRating
+
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+fun ProductsScreen(
+    uiState: ContentListUiState<ProductUiModel>,
+    onProductClick: (String) -> Unit,
+    onRetry: () -> Unit,
+    sharedTransitionScope: SharedTransitionScope? = null,
+    modifier: Modifier = Modifier,
+) {
+    val columns = if (isWideLayoutPlatform) 4 else 2
+    Column(modifier = modifier.fillMaxSize().background(BackgroundDark).statusBarsPadding()) {
+        SectionHeader(title = "Products", subtitle = "Shop the collection")
+        when (uiState) {
+            ContentListUiState.Loading -> GridSkeleton(columns = columns)
+            is ContentListUiState.Error -> ErrorState(uiState.message, onRetry)
+            is ContentListUiState.Success -> {
+                if (uiState.items.isEmpty()) EmptyState("No products", "Check back later.")
+                else LazyVerticalGrid(
+                    columns = GridCells.Fixed(columns),
+                    contentPadding = PaddingValues(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    modifier = Modifier.fillMaxSize().padding(bottom = if (isWideLayoutPlatform) 16.dp else 88.dp),
+                ) {
+                    items(uiState.items, key = { it.id }) { product ->
+                        ProductGridItem(
+                            product = product,
+                            onClick = { onProductClick(product.id) },
+                            sharedTransitionScope = sharedTransitionScope,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+private fun ProductGridItem(
+    product: ProductUiModel,
+    onClick: () -> Unit,
+    sharedTransitionScope: SharedTransitionScope?,
+) {
+    ContentCard(modifier = Modifier.clickable(onClick = onClick)) {
+        AsyncImage(
+            model = product.imageUrl,
+            contentDescription = product.name,
+            modifier = Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(12.dp)),
+            contentScale = ContentScale.Crop,
+        )
+        Text(text = product.name, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp), maxLines = 2)
+        Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(text = product.price.formatPrice(), style = MaterialTheme.typography.titleMedium, color = AccentPurple)
+            Text(text = "★ ${product.rating.formatRating()}", style = MaterialTheme.typography.labelMedium)
+        }
+        Text(text = product.category, style = MaterialTheme.typography.labelSmall, color = TextSecondary)
+    }
+}
+
+@Composable
+fun ProductDetailsScreen(
+    uiState: ContentDetailUiState<ProductUiModel>,
+    onBack: () -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxSize().background(BackgroundDark).statusBarsPadding()) {
+        BackHeader("Product", onBack)
+        when (uiState) {
+            ContentDetailUiState.Loading -> LoadingState()
+            is ContentDetailUiState.Error -> ErrorState(uiState.message, onRetry)
+            is ContentDetailUiState.Success -> {
+                val p = uiState.item
+                Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    AsyncImage(
+                        model = p.imageUrl,
+                        contentDescription = p.name,
+                        modifier = Modifier.fillMaxWidth().aspectRatio(1.2f).clip(RoundedCornerShape(20.dp)),
+                        contentScale = ContentScale.Crop,
+                    )
+                    Text(text = p.name, style = MaterialTheme.typography.headlineMedium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(text = p.price.formatPrice(), style = MaterialTheme.typography.headlineSmall, color = AccentPurple)
+                        Text(text = "★ ${p.rating.formatRating()}", style = MaterialTheme.typography.titleMedium)
+                    }
+                    Text(text = p.category, style = MaterialTheme.typography.labelLarge, color = TextSecondary)
+                    Text(text = "In stock: ${p.stock} units", style = MaterialTheme.typography.bodyMedium)
+                    Text(text = p.description, style = MaterialTheme.typography.bodyLarge, color = TextSecondary)
+                    Text(text = "By ${p.manufacturer}", style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+    }
+}

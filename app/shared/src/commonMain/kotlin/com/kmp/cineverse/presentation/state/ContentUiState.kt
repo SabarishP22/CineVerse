@@ -1,0 +1,142 @@
+package com.kmp.cineverse.presentation.state
+
+import com.kmp.cineverse.domain.blogs.Blog
+import com.kmp.cineverse.domain.carts.Cart
+import com.kmp.cineverse.domain.games.Game
+import com.kmp.cineverse.domain.jobs.Job
+import com.kmp.cineverse.domain.photos.Photo
+import com.kmp.cineverse.domain.products.Product
+import com.kmp.cineverse.domain.todos.Todo
+import com.kmp.cineverse.domain.users.User
+
+data class UserUiModel(
+    val id: String,
+    val fullName: String,
+    val email: String,
+    val phone: String,
+    val company: String,
+    val avatarUrl: String?,
+    val addressLine: String,
+)
+
+data class TodoUiModel(
+    val id: String,
+    val title: String,
+    val description: String,
+    val completed: Boolean,
+    val priority: String,
+)
+
+data class ProductUiModel(
+    val id: String,
+    val name: String,
+    val price: Double,
+    val imageUrl: String?,
+    val category: String,
+    val rating: Double,
+    val stock: Int,
+    val description: String,
+    val manufacturer: String,
+)
+
+data class CartUiModel(
+    val id: String,
+    val orderId: Int,
+    val itemCount: Int,
+    val totalQuantity: Int,
+    val totalAmount: Double,
+    val productNames: String,
+)
+
+data class PhotoUiModel(val id: String, val caption: String, val url: String)
+
+data class JobUiModel(
+    val id: String,
+    val title: String,
+    val company: String,
+    val location: String,
+    val employmentType: String,
+    val salaryRange: String,
+    val isRemote: Boolean,
+)
+
+data class GameUiModel(
+    val id: String,
+    val name: String,
+    val imageUrl: String?,
+    val rating: Double,
+    val genres: String,
+    val platforms: String,
+)
+
+data class BlogUiModel(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val summary: String,
+    val category: String,
+    val imageUrl: String?,
+    val authorName: String,
+    val createdAt: String,
+    val readTimeMinutes: Int,
+)
+
+fun User.toUiModel() = UserUiModel(
+    id = id, fullName = fullName, email = email,
+    phone = contact.personal.ifBlank { contact.work },
+    company = company, avatarUrl = profilePic,
+    addressLine = "${address.street}, ${address.city}, ${address.country}",
+)
+
+fun Todo.toUiModel() = TodoUiModel(id, title, description, completed, priorityLevel)
+
+fun Product.toUiModel() = ProductUiModel(
+    id, name, price, image, category, rating, stock, description, manufacturer,
+)
+
+fun Cart.toUiModel() = CartUiModel(
+    id, orderId, items.size, totalQuantity, totalAmount,
+    items.take(3).joinToString { it.productName },
+)
+
+fun Photo.toUiModel() = PhotoUiModel(id, caption, photoUrl)
+
+fun Job.toUiModel() = JobUiModel(
+    id, title, company, location, employmentType,
+    "$${salaryFrom} – $${salaryTo}", isRemote,
+)
+
+fun Game.toUiModel() = GameUiModel(
+    id, name, backgroundImage, rating, genres.joinToString(), platforms.joinToString(),
+)
+
+fun Blog.toUiModel() = BlogUiModel(
+    id, title, subtitle, summary, category, featuredImage,
+    author?.name ?: "Anonymous", createdAt, readTimeMinutes,
+)
+
+fun Double.formatPrice(): String {
+    val cents = kotlin.math.round(this * 100).toLong()
+    val whole = cents / 100
+    val fraction = (cents % 100).toInt()
+    return "$$whole.${fraction.toString().padStart(2, '0')}"
+}
+
+fun Double.formatRating(): String {
+    val rounded = kotlin.math.round(this * 10).toInt() / 10.0
+    val whole = rounded.toInt()
+    val fraction = ((rounded - whole) * 10).toInt()
+    return if (fraction == 0) "$whole.0" else "$whole.$fraction"
+}
+
+sealed interface ContentListUiState<out T> {
+    data object Loading : ContentListUiState<Nothing>
+    data class Success<T>(val items: List<T>) : ContentListUiState<T>
+    data class Error(val message: String) : ContentListUiState<Nothing>
+}
+
+sealed interface ContentDetailUiState<out T> {
+    data object Loading : ContentDetailUiState<Nothing>
+    data class Success<T>(val item: T) : ContentDetailUiState<T>
+    data class Error(val message: String) : ContentDetailUiState<Nothing>
+}

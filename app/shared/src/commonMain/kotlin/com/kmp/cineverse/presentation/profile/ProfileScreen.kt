@@ -2,6 +2,7 @@ package com.kmp.cineverse.presentation.profile
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,7 @@ import com.kmp.cineverse.presentation.components.ProfileIcon
 @Composable
 fun ProfileScreen(
     savedCount: Int,
+    onSavedClick: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -95,7 +97,7 @@ fun ProfileScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        ProfileStatCard(label = "Saved Movies", value = savedCount.toString())
+        ProfileStatCard(label = "Saved Movies", value = savedCount.toString(), onClick = onSavedClick)
         Spacer(modifier = Modifier.height(12.dp))
         ProfileStatCard(label = "Watchlist", value = "Coming soon")
         Spacer(modifier = Modifier.height(12.dp))
@@ -107,6 +109,7 @@ fun ProfileScreen(
 private fun ProfileStatCard(
     label: String,
     value: String,
+    onClick: (() -> Unit)? = null,
 ) {
     Row(
         modifier = Modifier
@@ -114,6 +117,7 @@ private fun ProfileStatCard(
             .clip(RoundedCornerShape(16.dp))
             .background(GlassWhite)
             .border(1.dp, GlassBorder, RoundedCornerShape(16.dp))
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 20.dp, vertical = 16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
