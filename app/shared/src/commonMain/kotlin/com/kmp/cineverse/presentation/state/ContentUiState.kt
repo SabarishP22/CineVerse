@@ -71,7 +71,12 @@ data class JobUiModel(
     val location: String,
     val employmentType: String,
     val salaryRange: String,
+    val salaryFrom: Int,
+    val salaryTo: Int,
     val isRemote: Boolean,
+    val category: String,
+    val postedDate: String,
+    val cardTintIndex: Int,
 )
 
 data class BlogUiModel(
@@ -138,9 +143,22 @@ fun Cart.toUiModel() = CartUiModel(
 fun Photo.toUiModel() = PhotoUiModel(id, caption, photoUrl)
 
 fun Job.toUiModel() = JobUiModel(
-    id, title, company, location, employmentType,
-    "$${salaryFrom} – $${salaryTo}", isRemote,
+    id = id,
+    title = title,
+    company = company,
+    location = location,
+    employmentType = employmentType,
+    salaryRange = "$${salaryFrom.formatSalary()} – $${salaryTo.formatSalary()}",
+    salaryFrom = salaryFrom,
+    salaryTo = salaryTo,
+    isRemote = isRemote,
+    category = category,
+    postedDate = applicationDeadline.ifBlank { "Recently posted" },
+    cardTintIndex = kotlin.math.abs(id.hashCode()) % 6,
 )
+
+private fun Int.formatSalary(): String =
+    toString().reversed().chunked(3).joinToString(",").reversed()
 
 fun Blog.toUiModel() = BlogUiModel(
     id, title, subtitle, summary, category, featuredImage,

@@ -10,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -112,6 +113,8 @@ fun CineVerseNavGraph(
     PlatformBackHandler(enabled = true, onBack = handleBack)
 
     SharedTransitionLayout(modifier = modifier) {
+        var detailAnimatedScope by remember { mutableStateOf<androidx.compose.animation.AnimatedVisibilityScope?>(null) }
+
         AppNavigationShell(
             selectedSection = selectedSection,
             onSectionSelected = { selectedSection = it },
@@ -130,7 +133,7 @@ fun CineVerseNavGraph(
                     onShowSavedChange = { showSaved = it },
                     onDetailOpen = { detailOverlay = it },
                     sharedTransitionScope = this@SharedTransitionLayout,
-                    animatedVisibilityScope = null,
+                    animatedVisibilityScope = detailAnimatedScope,
                 )
 
                 AnimatedVisibility(
@@ -138,9 +141,10 @@ fun CineVerseNavGraph(
                     modifier = Modifier
                         .fillMaxSize()
                         .zIndex(1f),
-                    enter = fadeIn(animationSpec = tween(320)),
-                    exit = fadeOut(animationSpec = tween(280)),
+                    enter = fadeIn(animationSpec = tween(420)),
+                    exit = fadeOut(animationSpec = tween(360)),
                 ) {
+                    SideEffect { detailAnimatedScope = this@AnimatedVisibility }
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -206,10 +210,11 @@ private fun MainShellContent(
                 val uiState by productsViewModel.uiState.collectAsState()
                 ProductsScreen(
                     uiState = uiState,
-                    onProductClick = { onDetailOpen(DetailOverlay.Product(it)) },
+                    onProductClick = { onDetailOpen(DetailOverlay.Product(id = it.id, preview = it)) },
                     onCategorySelected = productsViewModel::selectCategory,
                     onRetry = productsViewModel::retry,
                     sharedTransitionScope = sharedTransitionScope,
+                    animatedVisibilityScope = animatedVisibilityScope,
                 )
             }
 
@@ -219,8 +224,15 @@ private fun MainShellContent(
                 JobsScreen(
                     uiState = uiState,
                     onQueryChange = viewModel::onQueryChange,
+                    onLocationChange = viewModel::onLocationChange,
+                    onExperienceChange = viewModel::onExperienceChange,
                     onRemoteToggle = viewModel::onRemoteToggle,
                     onSortChange = viewModel::onSortChange,
+                    onSalaryRangeChange = viewModel::onSalaryRangeChange,
+                    onScheduleToggle = viewModel::onScheduleToggle,
+                    onEmploymentTypeToggle = viewModel::onEmploymentTypeToggle,
+                    onBookmarkToggle = viewModel::onBookmarkToggle,
+                    onMobileFiltersToggle = viewModel::onMobileFiltersToggle,
                     onJobClick = { onDetailOpen(DetailOverlay.Job(it)) },
                     onRetry = viewModel::retry,
                 )
@@ -399,7 +411,16 @@ private fun DetailOverlayContent(
                 ProductDetailsViewModel(overlay.id, container.getProductDetailsUseCase)
             }
             val uiState by viewModel.uiState.collectAsState()
-            ProductDetailsScreen(uiState, onBack = onBack, onRetry = viewModel::retry, modifier = Modifier.fillMaxSize())
+            ProductDetailsScreen(
+                uiState = uiState,
+                productId = overlay.id,
+                previewProduct = overlay.preview,
+                onBack = onBack,
+                onRetry = viewModel::retry,
+                sharedTransitionScope = sharedTransitionScope,
+                animatedVisibilityScope = animatedVisibilityScope,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
 
         is DetailOverlay.Photo -> {

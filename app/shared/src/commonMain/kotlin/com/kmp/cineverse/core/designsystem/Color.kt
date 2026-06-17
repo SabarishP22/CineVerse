@@ -105,3 +105,32 @@ val ShopTextPrimary = Color(0xFF1B4332)
 val ShopTextSecondary = Color(0xFF52796F)
 val ShopTextMuted = Color(0xFF8A9A94)
 val ShopDiscountBadge = Color(0xFFFFD166)
+
+// Job search dashboard (LuckyJob-inspired)
+val JobBackground = Color(0xFFF3F4F6)
+val JobHeaderDark = Color(0xFF111827)
+val JobHeaderSurface = Color(0xFF1F2937)
+val JobAccentBlue = Color(0xFF3B82F6)
+val JobAccentBlueLight = Color(0xFF60A5FA)
+val JobTextPrimary = Color(0xFF111827)
+val JobTextSecondary = Color(0xFF6B7280)
+val JobTextMuted = Color(0xFF9CA3AF)
+val JobSurface = Color(0xFFFFFFFF)
+val JobPromoDark = Color(0xFF0F0F0F)
+val JobBorder = Color(0xFFE5E7EB)
+val JobTagBackground = Color(0xFFF9FAFB)
+val JobCardPeach = Color(0xFFFFE8DC)
+val JobCardMint = Color(0xFFDFF7E8)
+val JobCardLavender = Color(0xFFE8DEFF)
+val JobCardBlue = Color(0xFFDCEEFF)
+val JobCardPink = Color(0xFFFFE0EB)
+val JobCardYellow = Color(0xFFFFF3D6)
+
+val JobCardPastels = listOf(
+    JobCardPeach,
+    JobCardMint,
+    JobCardLavender,
+    JobCardBlue,
+    JobCardPink,
+    JobCardYellow,
+)

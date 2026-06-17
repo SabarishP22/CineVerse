@@ -1,5 +1,6 @@
 package com.kmp.cineverse.presentation.products
 
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.background
@@ -61,6 +62,7 @@ import com.kmp.cineverse.presentation.components.EmptyState
 import com.kmp.cineverse.presentation.components.ErrorState
 import com.kmp.cineverse.presentation.components.GridSkeleton
 import com.kmp.cineverse.presentation.components.LoadingState
+import com.kmp.cineverse.presentation.compose.ComposeListKeys
 import com.kmp.cineverse.presentation.state.ContentDetailUiState
 import com.kmp.cineverse.presentation.state.ContentListUiState
 import com.kmp.cineverse.presentation.state.ProductUiModel
@@ -71,10 +73,11 @@ import com.kmp.cineverse.presentation.state.formatRating
 @Composable
 fun ProductsScreen(
     uiState: ProductsUiState,
-    onProductClick: (String) -> Unit,
+    onProductClick: (ProductUiModel) -> Unit,
     onCategorySelected: (String?) -> Unit,
     onRetry: () -> Unit,
     sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
     modifier: Modifier = Modifier,
 ) {
     val columns = if (isWideLayoutPlatform) 4 else 2
@@ -152,7 +155,9 @@ fun ProductsScreen(
                             ) { product ->
                                 ShopProductCard(
                                     product = product,
-                                    onClick = { onProductClick(product.id) },
+                                    onClick = { onProductClick(product) },
+                                    sharedTransitionScope = sharedTransitionScope,
+                                    animatedVisibilityScope = animatedVisibilityScope,
                                 )
                             }
                         }
@@ -310,12 +315,36 @@ private fun ShopCategoryChip(
     )
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun ShopProductCard(
     product: ProductUiModel,
     onClick: () -> Unit,
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
     modifier: Modifier = Modifier,
 ) {
+    val imageModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+        with(sharedTransitionScope) {
+            Modifier.sharedElement(
+                rememberSharedContentState(key = ComposeListKeys.sharedProductImageKey(product.id)),
+                animatedVisibilityScope = animatedVisibilityScope,
+            )
+        }
+    } else {
+        Modifier
+    }
+    val titleModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+        with(sharedTransitionScope) {
+            Modifier.sharedBounds(
+                rememberSharedContentState(key = ComposeListKeys.sharedProductTitleKey(product.id)),
+                animatedVisibilityScope = animatedVisibilityScope,
+            )
+        }
+    } else {
+        Modifier
+    }
+
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -331,7 +360,8 @@ private fun ShopProductCard(
                 contentDescription = product.name,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(140.dp),
+                    .height(140.dp)
+                    .then(imageModifier),
             )
             if (product.discountPercent >= 20) {
                 Text(
@@ -355,7 +385,7 @@ private fun ShopProductCard(
             fontWeight = FontWeight.SemiBold,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.height(40.dp),
+            modifier = titleModifier.height(40.dp),
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -425,11 +455,16 @@ private fun ShopProductImage(
     )
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun ProductDetailsScreen(
     uiState: ContentDetailUiState<ProductUiModel>,
+    productId: String,
+    previewProduct: ProductUiModel? = null,
     onBack: () -> Unit,
     onRetry: () -> Unit,
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
     modifier: Modifier = Modifier,
 ) {
     val contentWidth = if (isWideLayoutPlatform) {
@@ -438,6 +473,7 @@ fun ProductDetailsScreen(
         Modifier.fillMaxWidth()
     }
     val horizontalPadding = if (isWideLayoutPlatform) 48.dp else 20.dp
+    val displayProduct = (uiState as? ContentDetailUiState.Success)?.item ?: previewProduct
 
     Column(
         modifier = modifier
@@ -447,99 +483,166 @@ fun ProductDetailsScreen(
     ) {
         BackHeader("Product", onBack)
         when (uiState) {
-            ContentDetailUiState.Loading -> LoadingState(modifier = Modifier.fillMaxSize())
+            ContentDetailUiState.Loading -> {
+                if (displayProduct != null) {
+                    ProductDetailsBody(
+                        product = displayProduct,
+                        productId = productId,
+                        contentWidth = contentWidth,
+                        horizontalPadding = horizontalPadding,
+                        sharedTransitionScope = sharedTransitionScope,
+                        animatedVisibilityScope = animatedVisibilityScope,
+                        showLoadingFooter = true,
+                    )
+                } else {
+                    LoadingState(modifier = Modifier.fillMaxSize())
+                }
+            }
             is ContentDetailUiState.Error -> ErrorState(uiState.message, onRetry, modifier = Modifier.fillMaxSize())
             is ContentDetailUiState.Success -> {
-                val p = uiState.item
+                ProductDetailsBody(
+                    product = uiState.item,
+                    productId = productId,
+                    contentWidth = contentWidth,
+                    horizontalPadding = horizontalPadding,
+                    sharedTransitionScope = sharedTransitionScope,
+                    animatedVisibilityScope = animatedVisibilityScope,
+                    showLoadingFooter = false,
+                )
+            }
+        }
+    }
+}
 
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(
-                        start = horizontalPadding,
-                        end = horizontalPadding,
-                        top = 16.dp,
-                        bottom = 32.dp,
-                    ),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                    horizontalAlignment = Alignment.Start,
-                ) {
-                    item {
-                        Column(
-                            modifier = contentWidth,
-                            verticalArrangement = Arrangement.spacedBy(16.dp),
-                        ) {
-                            ShopProductImage(
-                                url = p.imageUrl,
-                                contentDescription = p.name,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .aspectRatio(1.2f),
-                            )
-                            Text(
-                                text = p.name,
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = ShopTextPrimary,
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                Text(
-                                    text = p.price.formatPrice(),
-                                    style = MaterialTheme.typography.headlineSmall,
-                                    color = ShopGreen,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                                Text(
-                                    text = p.originalPrice.formatPrice(),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = ShopTextMuted,
-                                    textDecoration = TextDecoration.LineThrough,
-                                )
-                                Text(
-                                    text = "★ ${p.rating.formatRating()}",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = ShopTextSecondary,
-                                )
-                            }
-                            Text(
-                                text = p.category,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = ShopGreenLight,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(ShopCream)
-                                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                            )
-                            Text(
-                                text = "In stock: ${p.stock} units",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = ShopTextSecondary,
-                            )
-                            Text(
-                                text = p.description,
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = ShopTextSecondary,
-                            )
-                            Text(
-                                text = "By ${p.manufacturer}",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = ShopTextMuted,
-                            )
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(24.dp))
-                                    .background(ShopOrange)
-                                    .padding(vertical = 14.dp),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(
-                                    text = "Add to cart",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = Color.White,
-                                    fontWeight = FontWeight.SemiBold,
-                                )
-                            }
-                        }
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+private fun ProductDetailsBody(
+    product: ProductUiModel,
+    productId: String,
+    contentWidth: Modifier,
+    horizontalPadding: androidx.compose.ui.unit.Dp,
+    sharedTransitionScope: SharedTransitionScope?,
+    animatedVisibilityScope: AnimatedVisibilityScope?,
+    showLoadingFooter: Boolean,
+) {
+    val imageModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+        with(sharedTransitionScope) {
+            Modifier.sharedElement(
+                rememberSharedContentState(key = ComposeListKeys.sharedProductImageKey(productId)),
+                animatedVisibilityScope = animatedVisibilityScope,
+            )
+        }
+    } else {
+        Modifier
+    }
+    val titleModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+        with(sharedTransitionScope) {
+            Modifier.sharedBounds(
+                rememberSharedContentState(key = ComposeListKeys.sharedProductTitleKey(productId)),
+                animatedVisibilityScope = animatedVisibilityScope,
+            )
+        }
+    } else {
+        Modifier
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            start = horizontalPadding,
+            end = horizontalPadding,
+            top = 16.dp,
+            bottom = 32.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalAlignment = Alignment.Start,
+    ) {
+        item {
+            Column(
+                modifier = contentWidth,
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                ShopProductImage(
+                    url = product.imageUrl,
+                    contentDescription = product.name,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(1.2f)
+                        .then(imageModifier),
+                )
+                Text(
+                    text = product.name,
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = ShopTextPrimary,
+                    fontWeight = FontWeight.Bold,
+                    modifier = titleModifier,
+                )
+                if (!showLoadingFooter) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(
+                            text = product.price.formatPrice(),
+                            style = MaterialTheme.typography.headlineSmall,
+                            color = ShopGreen,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        Text(
+                            text = product.originalPrice.formatPrice(),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = ShopTextMuted,
+                            textDecoration = TextDecoration.LineThrough,
+                        )
+                        Text(
+                            text = "★ ${product.rating.formatRating()}",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = ShopTextSecondary,
+                        )
                     }
+                    Text(
+                        text = product.category,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = ShopGreenLight,
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(ShopCream)
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                    )
+                    Text(
+                        text = "In stock: ${product.stock} units",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = ShopTextSecondary,
+                    )
+                    Text(
+                        text = product.description,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = ShopTextSecondary,
+                    )
+                    Text(
+                        text = "By ${product.manufacturer}",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = ShopTextMuted,
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(ShopOrange)
+                            .padding(vertical = 14.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = "Add to cart",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = Color.White,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                } else {
+                    LoadingState(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 24.dp),
+                        message = "Loading product details...",
+                    )
                 }
             }
         }
