@@ -1,13 +1,5 @@
 package com.kmp.cineverse.presentation.jobs
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.border
@@ -61,10 +53,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import com.kmp.cineverse.presentation.platform.PlatformBackHandler
 import com.kmp.cineverse.core.designsystem.BackgroundDark
-import com.kmp.cineverse.core.designsystem.BackgroundElevated
 import com.kmp.cineverse.core.designsystem.CardDark
 import com.kmp.cineverse.core.designsystem.GlassBorder
 import com.kmp.cineverse.core.designsystem.JobAccentBlue
@@ -85,6 +75,7 @@ import com.kmp.cineverse.core.designsystem.TextPrimary
 import com.kmp.cineverse.core.designsystem.TextSecondary
 import com.kmp.cineverse.presentation.components.BackHeader
 import com.kmp.cineverse.presentation.components.BellIcon
+import com.kmp.cineverse.presentation.components.CineVerseBottomSheet
 import com.kmp.cineverse.presentation.components.ContentCard
 import com.kmp.cineverse.presentation.components.EmptyState
 import com.kmp.cineverse.presentation.components.ErrorState
@@ -1032,113 +1023,51 @@ private fun JobMobileFiltersOverlay(
     onEmploymentTypeToggle: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    AnimatedVisibility(
+    CineVerseBottomSheet(
         visible = visible,
-        modifier = Modifier
-            .fillMaxSize()
-            .zIndex(10f),
-        enter = fadeIn(animationSpec = tween(220)) + slideInVertically(
-            animationSpec = spring(
-                dampingRatio = 0.85f,
-                stiffness = Spring.StiffnessMediumLow,
-            ),
-            initialOffsetY = { it },
-        ),
-        exit = fadeOut(animationSpec = tween(180)) + slideOutVertically(
-            animationSpec = tween(240),
-            targetOffsetY = { it },
-        ),
+        onDismiss = onDismiss,
+        title = "Filters",
+        actionLabel = "Apply",
+        onAction = onDismiss,
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.55f))
-                    .clickable(onClick = onDismiss),
-            )
-
-            Column(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .fillMaxWidth()
-                    .fillMaxHeight(0.9f)
-                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                    .background(BackgroundElevated)
-                    .clickable(
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() },
-                        onClick = {},
-                    )
-                    .padding(24.dp),
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = "Filters",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = TextPrimary,
-                        fontWeight = FontWeight.Bold,
-                    )
-                    Text(
-                        text = "Apply",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = JobAccentBlue,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.clickable(onClick = onDismiss),
-                    )
-                }
-                Spacer(modifier = Modifier.height(16.dp))
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    JobDarkSearchField(
-                        value = uiState.query,
-                        onValueChange = onQueryChange,
-                        label = "Job Title",
-                        icon = "🔍",
-                        placeholder = "Designer",
-                    )
-                    JobDarkSearchField(
-                        value = "Per month",
-                        onValueChange = {},
-                        label = "Pay Frequency",
-                        icon = "🪙",
-                        placeholder = "Per month",
-                        readOnly = true,
-                    )
-                    JobSalaryRangeSlider(
-                        minBound = uiState.salaryRangeMin,
-                        maxBound = uiState.salaryRangeMax,
-                        selectedMin = uiState.salaryMin,
-                        selectedMax = uiState.salaryMax,
-                        onRangeChange = onSalaryRangeChange,
-                        modifier = Modifier.fillMaxWidth(),
-                        darkTheme = true,
-                    )
-                    JobFilterSection(
-                        title = "Working Schedule",
-                        options = WorkingScheduleFilters,
-                        selected = uiState.selectedSchedules,
-                        onToggle = onScheduleToggle,
-                        darkTheme = true,
-                    )
-                    JobFilterSection(
-                        title = "Employment Type",
-                        options = EmploymentTypeFilters,
-                        selected = uiState.selectedEmploymentTypes,
-                        onToggle = onEmploymentTypeToggle,
-                        darkTheme = true,
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                }
-            }
-        }
+        JobDarkSearchField(
+            value = uiState.query,
+            onValueChange = onQueryChange,
+            label = "Job Title",
+            icon = "🔍",
+            placeholder = "Designer",
+        )
+        JobDarkSearchField(
+            value = "Per month",
+            onValueChange = {},
+            label = "Pay Frequency",
+            icon = "🪙",
+            placeholder = "Per month",
+            readOnly = true,
+        )
+        JobSalaryRangeSlider(
+            minBound = uiState.salaryRangeMin,
+            maxBound = uiState.salaryRangeMax,
+            selectedMin = uiState.salaryMin,
+            selectedMax = uiState.salaryMax,
+            onRangeChange = onSalaryRangeChange,
+            modifier = Modifier.fillMaxWidth(),
+            darkTheme = true,
+        )
+        JobFilterSection(
+            title = "Working Schedule",
+            options = WorkingScheduleFilters,
+            selected = uiState.selectedSchedules,
+            onToggle = onScheduleToggle,
+            darkTheme = true,
+        )
+        JobFilterSection(
+            title = "Employment Type",
+            options = EmploymentTypeFilters,
+            selected = uiState.selectedEmploymentTypes,
+            onToggle = onEmploymentTypeToggle,
+            darkTheme = true,
+        )
     }
 }
 
