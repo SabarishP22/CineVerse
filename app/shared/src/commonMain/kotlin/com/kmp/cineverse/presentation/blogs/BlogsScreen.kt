@@ -1,5 +1,6 @@
 package com.kmp.cineverse.presentation.blogs
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -37,15 +38,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.kmp.cineverse.core.designsystem.BlogAccentTeal
-import com.kmp.cineverse.core.designsystem.BlogAccentYellow
-import com.kmp.cineverse.core.designsystem.BlogBackground
-import com.kmp.cineverse.core.designsystem.BlogHeroDark
-import com.kmp.cineverse.core.designsystem.BlogSurface
-import com.kmp.cineverse.core.designsystem.BlogSurfaceMuted
-import com.kmp.cineverse.core.designsystem.BlogTextMuted
-import com.kmp.cineverse.core.designsystem.BlogTextPrimary
-import com.kmp.cineverse.core.designsystem.BlogTextSecondary
+import com.kmp.cineverse.core.designsystem.AccentPurple
+import com.kmp.cineverse.core.designsystem.AccentPurpleLight
+import com.kmp.cineverse.core.designsystem.BackgroundDark
+import com.kmp.cineverse.core.designsystem.CardDark
+import com.kmp.cineverse.core.designsystem.GlassBorder
+import com.kmp.cineverse.core.designsystem.RatingGold
+import com.kmp.cineverse.core.designsystem.SurfacePurple
+import com.kmp.cineverse.core.designsystem.TextMuted
+import com.kmp.cineverse.core.designsystem.TextPrimary
+import com.kmp.cineverse.core.designsystem.TextSecondary
 import com.kmp.cineverse.data.mapper.stripHtml
 import com.kmp.cineverse.isWideLayoutPlatform
 import com.kmp.cineverse.presentation.components.BackHeader
@@ -67,7 +69,7 @@ fun BlogsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(BlogBackground),
+            .background(BackgroundDark),
     ) {
         BlogTopBar()
         when (val listState = uiState.listState) {
@@ -132,7 +134,7 @@ fun BlogsScreen(
                             Text(
                                 text = "Latest Articles",
                                 style = MaterialTheme.typography.titleLarge,
-                                color = BlogTextPrimary,
+                                color = TextPrimary,
                                 fontWeight = FontWeight.SemiBold,
                                 modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
                             )
@@ -161,13 +163,13 @@ private fun BlogTopBar() {
         Text(
             text = "PORTLINE",
             style = MaterialTheme.typography.titleLarge,
-            color = BlogTextPrimary,
+            color = TextPrimary,
             fontWeight = FontWeight.Bold,
         )
         Text(
             text = "☰",
             style = MaterialTheme.typography.titleLarge,
-            color = BlogTextSecondary,
+            color = TextSecondary,
         )
     }
 }
@@ -194,8 +196,8 @@ private fun BlogDashboardHero(blog: BlogUiModel, onClick: () -> Unit) {
                 .background(
                     Brush.horizontalGradient(
                         colors = listOf(
-                            BlogHeroDark.copy(alpha = 0.92f),
-                            BlogHeroDark.copy(alpha = 0.6f),
+                            BackgroundDark.copy(alpha = 0.92f),
+                            BackgroundDark.copy(alpha = 0.6f),
                             Color.Transparent,
                         ),
                     ),
@@ -215,7 +217,7 @@ private fun BlogDashboardHero(blog: BlogUiModel, onClick: () -> Unit) {
                 Text(
                     text = "Featured Story",
                     style = MaterialTheme.typography.labelMedium,
-                    color = BlogAccentYellow,
+                    color = RatingGold,
                 )
                 Text(
                     text = blog.title,
@@ -228,13 +230,13 @@ private fun BlogDashboardHero(blog: BlogUiModel, onClick: () -> Unit) {
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(24.dp))
-                        .background(Color.White)
+                        .background(AccentPurple)
                         .padding(horizontal = 20.dp, vertical = 10.dp),
                 ) {
                     Text(
                         text = "Read Article",
                         style = MaterialTheme.typography.labelLarge,
-                        color = BlogHeroDark,
+                        color = Color.White,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
@@ -268,14 +270,14 @@ private fun BlogMetricsRow(articleCount: Int, avgReadTime: Int) {
             label = "Article Momentum",
             value = "${(articleCount * 12).coerceAtMost(95)}%",
             description = "Reader engagement across published stories this week.",
-            accentColor = BlogAccentTeal,
+            accentColor = AccentPurpleLight,
             modifier = Modifier.weight(1f),
         )
         BlogMetricCard(
             label = "Reading Index",
             value = "${avgReadTime}m",
             description = "Average time readers spend on each article.",
-            accentColor = BlogAccentYellow,
+            accentColor = RatingGold,
             modifier = Modifier.weight(1f),
         )
     }
@@ -293,20 +295,21 @@ private fun BlogMetricCard(
         modifier = modifier
             .shadow(4.dp, RoundedCornerShape(16.dp))
             .clip(RoundedCornerShape(16.dp))
-            .background(BlogSurface)
+            .background(CardDark)
+            .border(1.dp, GlassBorder, RoundedCornerShape(16.dp))
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelMedium,
-            color = BlogTextSecondary,
+            color = TextSecondary,
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = value,
                 style = MaterialTheme.typography.displaySmall,
-                color = BlogTextPrimary,
+                color = TextPrimary,
                 fontWeight = FontWeight.Bold,
             )
             Text(
@@ -318,7 +321,7 @@ private fun BlogMetricCard(
         Text(
             text = description,
             style = MaterialTheme.typography.bodySmall,
-            color = BlogTextMuted,
+            color = TextMuted,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -329,7 +332,7 @@ private fun BlogMetricCard(
                         .weight(1f)
                         .height(4.dp)
                         .clip(RoundedCornerShape(2.dp))
-                        .background(if (index == 0) accentColor else BlogSurfaceMuted),
+                        .background(if (index == 0) accentColor else SurfacePurple),
                 )
             }
         }
@@ -350,13 +353,13 @@ private fun UpcomingReadsSection(
             Text(
                 text = "Upcoming Reads",
                 style = MaterialTheme.typography.titleLarge,
-                color = BlogTextPrimary,
+                color = TextPrimary,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
                 text = "← →",
                 style = MaterialTheme.typography.labelLarge,
-                color = BlogTextMuted,
+                color = TextMuted,
             )
         }
         LazyRow(
@@ -379,7 +382,8 @@ private fun UpcomingReadCard(blog: BlogUiModel, onClick: () -> Unit) {
             .width(cardWidth)
             .shadow(4.dp, RoundedCornerShape(16.dp))
             .clip(RoundedCornerShape(16.dp))
-            .background(BlogSurface)
+            .background(CardDark)
+            .border(1.dp, GlassBorder, RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -387,16 +391,16 @@ private fun UpcomingReadCard(blog: BlogUiModel, onClick: () -> Unit) {
         Text(
             text = blog.category,
             style = MaterialTheme.typography.labelSmall,
-            color = BlogAccentTeal,
+            color = AccentPurpleLight,
             modifier = Modifier
                 .clip(RoundedCornerShape(12.dp))
-                .background(BlogAccentTeal.copy(alpha = 0.12f))
+                .background(AccentPurple.copy(alpha = 0.2f))
                 .padding(horizontal = 10.dp, vertical = 4.dp),
         )
         Text(
             text = blog.title,
             style = MaterialTheme.typography.titleMedium,
-            color = BlogTextPrimary,
+            color = TextPrimary,
             fontWeight = FontWeight.SemiBold,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -404,18 +408,18 @@ private fun UpcomingReadCard(blog: BlogUiModel, onClick: () -> Unit) {
         Text(
             text = "${blog.readTimeMinutes} min · ${blog.authorName}",
             style = MaterialTheme.typography.bodySmall,
-            color = BlogTextMuted,
+            color = TextMuted,
         )
         Box(
             modifier = Modifier
                 .clip(RoundedCornerShape(20.dp))
-                .background(BlogSurfaceMuted)
+                .background(SurfacePurple)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             Text(
                 text = "View Article",
                 style = MaterialTheme.typography.labelMedium,
-                color = BlogTextPrimary,
+                color = TextPrimary,
             )
         }
     }
@@ -428,7 +432,8 @@ private fun BlogDashboardCard(blog: BlogUiModel, onClick: () -> Unit) {
             .fillMaxWidth()
             .shadow(2.dp, RoundedCornerShape(16.dp))
             .clip(RoundedCornerShape(16.dp))
-            .background(BlogSurface)
+            .background(CardDark)
+            .border(1.dp, GlassBorder, RoundedCornerShape(16.dp))
             .clickable(onClick = onClick)
             .padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -448,12 +453,12 @@ private fun BlogDashboardCard(blog: BlogUiModel, onClick: () -> Unit) {
             Text(
                 text = blog.category,
                 style = MaterialTheme.typography.labelSmall,
-                color = BlogAccentTeal,
+                color = AccentPurpleLight,
             )
             Text(
                 text = blog.title,
                 style = MaterialTheme.typography.titleSmall,
-                color = BlogTextPrimary,
+                color = TextPrimary,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -461,14 +466,14 @@ private fun BlogDashboardCard(blog: BlogUiModel, onClick: () -> Unit) {
             Text(
                 text = blog.summary,
                 style = MaterialTheme.typography.bodySmall,
-                color = BlogTextSecondary,
+                color = TextSecondary,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 text = "${blog.authorName} · ${blog.createdAt}",
                 style = MaterialTheme.typography.labelSmall,
-                color = BlogTextMuted,
+                color = TextMuted,
             )
         }
     }
@@ -484,7 +489,7 @@ fun BlogDetailsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(BlogBackground),
+            .background(BackgroundDark),
     ) {
         BackHeader("Article", onBack)
         when (uiState) {
@@ -516,19 +521,19 @@ fun BlogDetailsScreen(
                             Text(
                                 blog.title,
                                 style = MaterialTheme.typography.displaySmall,
-                                color = BlogTextPrimary,
+                                color = TextPrimary,
                                 modifier = Modifier.padding(top = 24.dp),
                             )
                             Text(
                                 blog.subtitle,
                                 style = MaterialTheme.typography.titleMedium,
-                                color = BlogTextSecondary,
+                                color = TextSecondary,
                                 modifier = Modifier.padding(top = 8.dp),
                             )
                             Text(
                                 "${blog.author?.name ?: "Anonymous"} · ${blog.readTimeMinutes} min read · ${blog.createdAt}",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = BlogAccentTeal,
+                                color = AccentPurpleLight,
                                 modifier = Modifier.padding(top = 12.dp, bottom = 24.dp),
                             )
                             Text(
@@ -538,7 +543,7 @@ fun BlogDetailsScreen(
                                 } else {
                                     MaterialTheme.typography.bodyMedium
                                 },
-                                color = BlogTextPrimary,
+                                color = TextSecondary,
                                 lineHeight = MaterialTheme.typography.bodyLarge.lineHeight,
                             )
                         }
