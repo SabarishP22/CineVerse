@@ -13,6 +13,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -80,6 +81,7 @@ fun CineVerseNavGraph(
     var detailOverlay by remember { mutableStateOf<DetailOverlay?>(null) }
     var showSaved by rememberSaveable { mutableStateOf(false) }
     var showMovieSearch by rememberSaveable { mutableStateOf(false) }
+    var showJobsFilters by remember { mutableStateOf(false) }
 
     val savedMovies by savedMoviesStore.savedMovies.collectAsState()
 
@@ -94,6 +96,12 @@ fun CineVerseNavGraph(
             modifier = modifier,
         )
         return
+    }
+
+    LaunchedEffect(selectedSection) {
+        if (selectedSection != AppSection.Jobs) {
+            showJobsFilters = false
+        }
     }
 
     val openDetailOverlay: (DetailOverlay) -> Unit = { detailOverlay = it }
@@ -125,7 +133,7 @@ fun CineVerseNavGraph(
         AppNavigationShell(
             selectedSection = selectedSection,
             onSectionSelected = { selectedSection = it },
-            showBottomBar = detailOverlay == null && !showSaved && !showMovieSearch,
+            showBottomBar = detailOverlay == null && !showSaved && !showMovieSearch && !showJobsFilters,
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
                 MainShellContent(
@@ -138,6 +146,7 @@ fun CineVerseNavGraph(
                     onShowMovieSearchChange = { showMovieSearch = it },
                     showSaved = showSaved,
                     onShowSavedChange = { showSaved = it },
+                    onJobsFiltersVisibilityChange = { showJobsFilters = it },
                     onDetailOpen = openDetailOverlay,
                     sharedTransitionScope = this@SharedTransitionLayout,
                     animatedVisibilityScope = detailAnimatedScope,
@@ -207,6 +216,7 @@ private fun MainShellContent(
     onShowMovieSearchChange: (Boolean) -> Unit,
     showSaved: Boolean,
     onShowSavedChange: (Boolean) -> Unit,
+    onJobsFiltersVisibilityChange: (Boolean) -> Unit,
     onDetailOpen: (DetailOverlay) -> Unit,
     sharedTransitionScope: androidx.compose.animation.SharedTransitionScope,
     animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope?,
@@ -259,6 +269,7 @@ private fun MainShellContent(
                     onEmploymentTypeToggle = viewModel::onEmploymentTypeToggle,
                     onBookmarkToggle = viewModel::onBookmarkToggle,
                     onMobileFiltersToggle = viewModel::onMobileFiltersToggle,
+                    onMobileFiltersVisibilityChange = onJobsFiltersVisibilityChange,
                     onJobClick = { onDetailOpen(DetailOverlay.Job(it)) },
                     onRetry = viewModel::retry,
                 )

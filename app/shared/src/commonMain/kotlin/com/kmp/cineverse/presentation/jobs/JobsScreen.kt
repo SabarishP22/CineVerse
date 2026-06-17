@@ -1,5 +1,13 @@
 package com.kmp.cineverse.presentation.jobs
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.border
@@ -13,6 +21,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
@@ -50,6 +60,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import com.kmp.cineverse.presentation.platform.PlatformBackHandler
 import com.kmp.cineverse.core.designsystem.BackgroundDark
 import com.kmp.cineverse.core.designsystem.BackgroundElevated
 import com.kmp.cineverse.core.designsystem.CardDark
@@ -105,6 +118,7 @@ fun JobsScreen(
     onEmploymentTypeToggle: (String) -> Unit,
     onBookmarkToggle: (String) -> Unit,
     onMobileFiltersToggle: (Boolean) -> Unit,
+    onMobileFiltersVisibilityChange: (Boolean) -> Unit = {},
     onJobClick: (String) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
@@ -122,6 +136,16 @@ fun JobsScreen(
             JobsLayoutMode.Expanded -> 3
         }
         val showSidebar = layoutMode != JobsLayoutMode.Compact
+
+        SideEffect {
+            onMobileFiltersVisibilityChange(isCompact && uiState.showMobileFilters)
+        }
+
+        if (isCompact && uiState.showMobileFilters) {
+            PlatformBackHandler(enabled = true) {
+                onMobileFiltersToggle(false)
+            }
+        }
 
         Column(
             modifier = Modifier
@@ -173,12 +197,11 @@ fun JobsScreen(
             }
         }
 
-        if (uiState.showMobileFilters) {
+        if (isCompact) {
             JobMobileFiltersOverlay(
+                visible = uiState.showMobileFilters,
                 uiState = uiState,
                 onQueryChange = onQueryChange,
-                onLocationChange = onLocationChange,
-                onExperienceChange = onExperienceChange,
                 onSalaryRangeChange = onSalaryRangeChange,
                 onScheduleToggle = onScheduleToggle,
                 onEmploymentTypeToggle = onEmploymentTypeToggle,
@@ -215,20 +238,32 @@ private fun JobSearchHeader(
         ) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Box(
                     modifier = Modifier
-                        .size(32.dp)
+                        .size(if (layoutMode == JobsLayoutMode.Compact) 40.dp else 32.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(JobAccentBlue),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("✦", color = Color.White, style = MaterialTheme.typography.labelMedium)
+                    Text(
+                        "✦",
+                        color = Color.White,
+                        style = if (layoutMode == JobsLayoutMode.Compact) {
+                            MaterialTheme.typography.titleMedium
+                        } else {
+                            MaterialTheme.typography.labelMedium
+                        },
+                    )
                 }
                 Text(
-                    text = "CineJobs",
-                    style = MaterialTheme.typography.titleLarge,
+                    text = if (layoutMode == JobsLayoutMode.Compact) "Jobs" else "CineJobs",
+                    style = if (layoutMode == JobsLayoutMode.Compact) {
+                        MaterialTheme.typography.headlineSmall
+                    } else {
+                        MaterialTheme.typography.titleLarge
+                    },
                     color = Color.White,
                     fontWeight = FontWeight.Bold,
                 )
@@ -258,27 +293,25 @@ private fun JobSearchHeader(
                 }
             }
 
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                if (layoutMode != JobsLayoutMode.Compact) {
+            if (layoutMode != JobsLayoutMode.Compact) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
                         text = "New York, NY",
                         style = MaterialTheme.typography.bodySmall,
                         color = JobTextMuted,
                     )
-                }
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(JobHeaderSurface),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    ProfileIcon(tint = Color.White, size = 18.dp)
-                }
-                if (layoutMode != JobsLayoutMode.Compact) {
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(JobHeaderSurface),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        ProfileIcon(tint = Color.White, size = 18.dp)
+                    }
                     Text("⚙", color = JobTextMuted, style = MaterialTheme.typography.bodyMedium)
                     BellIcon(tint = JobTextMuted, size = 20.dp)
                 }
@@ -374,19 +407,23 @@ private fun JobMobileSearchBar(
         value = query,
         onValueChange = onQueryChange,
         singleLine = true,
+        textStyle = MaterialTheme.typography.bodyLarge.copy(
+            color = TextPrimary,
+            lineHeight = 22.sp,
+        ),
         placeholder = {
             Text(
                 "Search jobs, companies...",
                 color = TextMuted,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodyLarge,
             )
         },
         leadingIcon = {
-            Text("🔍", style = MaterialTheme.typography.bodyMedium)
+            Text("🔍", style = MaterialTheme.typography.titleMedium)
         },
         modifier = modifier
             .fillMaxWidth()
-            .height(48.dp)
+            .defaultMinSize(minHeight = 52.dp)
             .clip(RoundedCornerShape(12.dp)),
         shape = RoundedCornerShape(12.dp),
         colors = TextFieldDefaults.colors(
@@ -408,13 +445,13 @@ private fun JobMobileFilterIconButton(
 ) {
     Box(
         modifier = Modifier
-            .size(48.dp)
+            .size(52.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(CardDark)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text("☰", color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
+        Text("☰", color = TextPrimary, style = MaterialTheme.typography.headlineSmall)
         if (activeFilterCount > 0) {
             Box(
                 modifier = Modifier
@@ -440,8 +477,6 @@ private fun JobMobileFilterIconButton(
 
 private fun JobsUiState.compactActiveFilterCount(): Int {
     var count = selectedSchedules.size + selectedEmploymentTypes.size
-    if (locationQuery.isNotBlank()) count++
-    if (experienceQuery.isNotBlank()) count++
     if (salaryMin > salaryRangeMin || salaryMax < salaryRangeMax) count++
     return count
 }
@@ -989,114 +1024,119 @@ private fun LuckyJobCard(
 
 @Composable
 private fun JobMobileFiltersOverlay(
+    visible: Boolean,
     uiState: JobsUiState,
     onQueryChange: (String) -> Unit,
-    onLocationChange: (String) -> Unit,
-    onExperienceChange: (String) -> Unit,
     onSalaryRangeChange: (Int, Int) -> Unit,
     onScheduleToggle: (String) -> Unit,
     onEmploymentTypeToggle: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    Box(
+    AnimatedVisibility(
+        visible = visible,
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.55f))
-            .clickable(onClick = onDismiss),
+            .zIndex(10f),
+        enter = fadeIn(animationSpec = tween(220)) + slideInVertically(
+            animationSpec = spring(
+                dampingRatio = 0.85f,
+                stiffness = Spring.StiffnessMediumLow,
+            ),
+            initialOffsetY = { it },
+        ),
+        exit = fadeOut(animationSpec = tween(180)) + slideOutVertically(
+            animationSpec = tween(240),
+            targetOffsetY = { it },
+        ),
     ) {
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .fillMaxWidth()
-                .fillMaxHeight(0.9f)
-                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                .background(BackgroundElevated)
-                .clickable(
-                    indication = null,
-                    interactionSource = remember { MutableInteractionSource() },
-                    onClick = {},
-                )
-                .padding(24.dp),
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    text = "Filters",
-                    style = MaterialTheme.typography.titleLarge,
-                    color = TextPrimary,
-                    fontWeight = FontWeight.Bold,
-                )
-                Text(
-                    text = "Apply",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = JobAccentBlue,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.clickable(onClick = onDismiss),
-                )
-            }
-            Spacer(modifier = Modifier.height(16.dp))
-            Column(
+        Box(modifier = Modifier.fillMaxSize()) {
+            Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                    .background(Color.Black.copy(alpha = 0.55f))
+                    .clickable(onClick = onDismiss),
+            )
+
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .fillMaxHeight(0.9f)
+                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                    .background(BackgroundElevated)
+                    .clickable(
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() },
+                        onClick = {},
+                    )
+                    .padding(24.dp),
             ) {
-                JobDarkSearchField(
-                    value = uiState.query,
-                    onValueChange = onQueryChange,
-                    label = "Job Title",
-                    icon = "🔍",
-                    placeholder = "Designer",
-                )
-                JobDarkSearchField(
-                    value = uiState.locationQuery,
-                    onValueChange = onLocationChange,
-                    label = "Work Location",
-                    icon = "📍",
-                    placeholder = "City or remote",
-                )
-                JobDarkSearchField(
-                    value = uiState.experienceQuery,
-                    onValueChange = onExperienceChange,
-                    label = "Experience",
-                    icon = "💼",
-                    placeholder = "Senior, Mid, Junior",
-                )
-                JobDarkSearchField(
-                    value = "Per month",
-                    onValueChange = {},
-                    label = "Pay Frequency",
-                    icon = "🪙",
-                    placeholder = "Per month",
-                    readOnly = true,
-                )
-                JobSalaryRangeSlider(
-                    minBound = uiState.salaryRangeMin,
-                    maxBound = uiState.salaryRangeMax,
-                    selectedMin = uiState.salaryMin,
-                    selectedMax = uiState.salaryMax,
-                    onRangeChange = onSalaryRangeChange,
+                Row(
                     modifier = Modifier.fillMaxWidth(),
-                    darkTheme = true,
-                )
-                JobFilterSection(
-                    title = "Working Schedule",
-                    options = WorkingScheduleFilters,
-                    selected = uiState.selectedSchedules,
-                    onToggle = onScheduleToggle,
-                    darkTheme = true,
-                )
-                JobFilterSection(
-                    title = "Employment Type",
-                    options = EmploymentTypeFilters,
-                    selected = uiState.selectedEmploymentTypes,
-                    onToggle = onEmploymentTypeToggle,
-                    darkTheme = true,
-                )
-                Spacer(modifier = Modifier.height(8.dp))
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = "Filters",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = TextPrimary,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = "Apply",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = JobAccentBlue,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.clickable(onClick = onDismiss),
+                    )
+                }
+                Spacer(modifier = Modifier.height(16.dp))
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                ) {
+                    JobDarkSearchField(
+                        value = uiState.query,
+                        onValueChange = onQueryChange,
+                        label = "Job Title",
+                        icon = "🔍",
+                        placeholder = "Designer",
+                    )
+                    JobDarkSearchField(
+                        value = "Per month",
+                        onValueChange = {},
+                        label = "Pay Frequency",
+                        icon = "🪙",
+                        placeholder = "Per month",
+                        readOnly = true,
+                    )
+                    JobSalaryRangeSlider(
+                        minBound = uiState.salaryRangeMin,
+                        maxBound = uiState.salaryRangeMax,
+                        selectedMin = uiState.salaryMin,
+                        selectedMax = uiState.salaryMax,
+                        onRangeChange = onSalaryRangeChange,
+                        modifier = Modifier.fillMaxWidth(),
+                        darkTheme = true,
+                    )
+                    JobFilterSection(
+                        title = "Working Schedule",
+                        options = WorkingScheduleFilters,
+                        selected = uiState.selectedSchedules,
+                        onToggle = onScheduleToggle,
+                        darkTheme = true,
+                    )
+                    JobFilterSection(
+                        title = "Employment Type",
+                        options = EmploymentTypeFilters,
+                        selected = uiState.selectedEmploymentTypes,
+                        onToggle = onEmploymentTypeToggle,
+                        darkTheme = true,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
             }
         }
     }
