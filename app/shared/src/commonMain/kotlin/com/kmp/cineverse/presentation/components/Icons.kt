@@ -253,6 +253,29 @@ fun ThumbsUpIcon(
 }
 
 @Composable
+fun MenuIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 24.dp,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val stroke = Stroke(width = size.toPx() * 0.08f, cap = StrokeCap.Round)
+        val startX = this.size.width * 0.2f
+        val endX = this.size.width * 0.8f
+        listOf(0.32f, 0.5f, 0.68f).forEach { fraction ->
+            val y = this.size.height * fraction
+            drawLine(
+                color = tint,
+                start = Offset(startX, y),
+                end = Offset(endX, y),
+                strokeWidth = stroke.width,
+                cap = StrokeCap.Round,
+            )
+        }
+    }
+}
+
+@Composable
 fun MoreIcon(
     tint: Color,
     modifier: Modifier = Modifier,
