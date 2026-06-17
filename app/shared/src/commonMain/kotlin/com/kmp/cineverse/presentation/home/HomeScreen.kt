@@ -1,6 +1,5 @@
 package com.kmp.cineverse.presentation.home
 
-import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -34,7 +33,6 @@ import com.kmp.cineverse.presentation.components.ErrorState
 import com.kmp.cineverse.presentation.components.LoadingState
 import com.kmp.cineverse.presentation.components.MovieHorizontalSection
 import com.kmp.cineverse.presentation.components.StreamingHeroBanner
-import com.kmp.cineverse.presentation.compose.SharedTransitionClaimTracker
 import com.kmp.cineverse.presentation.compose.dedupeUiMoviesForCompose
 import com.kmp.cineverse.presentation.state.HomeUiState
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -48,8 +46,6 @@ fun HomeScreen(
     onLoadMore: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
-    sharedTransitionScope: SharedTransitionScope? = null,
-    animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope? = null,
 ) {
     var contentVisible by remember { mutableStateOf(false) }
 
@@ -89,13 +85,6 @@ fun HomeScreen(
                         heroPagerState.scrollToPage(0)
                     }
                 }
-                val heroCurrentMovieId = featuredMovies.getOrNull(
-                    heroPagerState.currentPage.coerceIn(0, (featuredMovies.size - 1).coerceAtLeast(0)),
-                )?.id
-                val sharedClaimTracker = remember { SharedTransitionClaimTracker() }
-                sharedClaimTracker.reset()
-                heroCurrentMovieId?.let(sharedClaimTracker::reserve)
-
                 val listState = rememberLazyListState()
                 val shouldLoadMore by remember {
                     derivedStateOf {
@@ -130,8 +119,6 @@ fun HomeScreen(
                                 onPlayClick = { onMovieClick(heroMovie.id) },
                                 onMovieClick = { onMovieClick(heroMovie.id) },
                                 ranking = 1,
-                                sharedTransitionScope = sharedTransitionScope,
-                                animatedVisibilityScope = animatedVisibilityScope,
                             )
                         }
                     }
@@ -157,9 +144,6 @@ fun HomeScreen(
                             onMovieClick = onMovieClick,
                             visible = contentVisible,
                             showSeeAll = true,
-                            sharedTransitionScope = sharedTransitionScope,
-                            animatedVisibilityScope = animatedVisibilityScope,
-                            sharedClaimTracker = sharedClaimTracker,
                         )
                     }
 
@@ -171,9 +155,6 @@ fun HomeScreen(
                             movies = successState.trending,
                             onMovieClick = onMovieClick,
                             visible = contentVisible,
-                            sharedTransitionScope = sharedTransitionScope,
-                            animatedVisibilityScope = animatedVisibilityScope,
-                            sharedClaimTracker = sharedClaimTracker,
                         )
                     }
 
@@ -185,9 +166,6 @@ fun HomeScreen(
                             movies = successState.recentlyReleased,
                             onMovieClick = onMovieClick,
                             visible = contentVisible,
-                            sharedTransitionScope = sharedTransitionScope,
-                            animatedVisibilityScope = animatedVisibilityScope,
-                            sharedClaimTracker = sharedClaimTracker,
                         )
                     }
 

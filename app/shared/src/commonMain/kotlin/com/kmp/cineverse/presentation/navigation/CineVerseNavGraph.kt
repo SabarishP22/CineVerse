@@ -1,20 +1,11 @@
 package com.kmp.cineverse.presentation.navigation
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionLayout
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -66,7 +57,6 @@ import com.kmp.cineverse.presentation.users.UsersScreen
 import com.kmp.cineverse.presentation.users.UsersViewModel
 import com.kmp.cineverse.presentation.platform.PlatformBackHandler
 
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun CineVerseNavGraph(
     container: CineVerseContainer,
@@ -111,78 +101,41 @@ fun CineVerseNavGraph(
 
     PlatformBackHandler(enabled = true, onBack = handleBack)
 
-    SharedTransitionLayout(modifier = modifier) {
-        var detailAnimatedScope by remember { mutableStateOf<androidx.compose.animation.AnimatedVisibilityScope?>(null) }
+    AppNavigationShell(
+        selectedSection = selectedSection,
+        onSectionSelected = { selectedSection = it },
+        showBottomBar = detailOverlay == null && !showSaved && !showMovieSearch && !showJobsFilters,
+        modifier = modifier,
+    ) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            MainShellContent(
+                container = container,
+                selectedSection = selectedSection,
+                onSectionSelected = { selectedSection = it },
+                savedMovies = savedMovies,
+                savedMoviesStore = savedMoviesStore,
+                showMovieSearch = showMovieSearch,
+                onShowMovieSearchChange = { showMovieSearch = it },
+                showSaved = showSaved,
+                onShowSavedChange = { showSaved = it },
+                onJobsFiltersVisibilityChange = { showJobsFilters = it },
+                onDetailOpen = openDetailOverlay,
+            )
 
-        AppNavigationShell(
-            selectedSection = selectedSection,
-            onSectionSelected = { selectedSection = it },
-            showBottomBar = detailOverlay == null && !showSaved && !showMovieSearch && !showJobsFilters,
-        ) {
-            Box(modifier = Modifier.fillMaxSize()) {
-                MainShellContent(
-                    container = container,
-                    selectedSection = selectedSection,
-                    onSectionSelected = { selectedSection = it },
-                    savedMovies = savedMovies,
-                    savedMoviesStore = savedMoviesStore,
-                    showMovieSearch = showMovieSearch,
-                    onShowMovieSearchChange = { showMovieSearch = it },
-                    showSaved = showSaved,
-                    onShowSavedChange = { showSaved = it },
-                    onJobsFiltersVisibilityChange = { showJobsFilters = it },
-                    onDetailOpen = openDetailOverlay,
-                    sharedTransitionScope = this@SharedTransitionLayout,
-                    animatedVisibilityScope = detailAnimatedScope,
-                )
-
-                AnimatedVisibility(
-                    visible = detailOverlay != null,
+            val currentOverlay = detailOverlay
+            if (currentOverlay != null) {
+                Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .zIndex(1f),
-                    enter = fadeIn(
-                        animationSpec = spring(
-                            dampingRatio = 0.85f,
-                            stiffness = Spring.StiffnessLow,
-                        ),
-                        initialAlpha = 0.92f,
-                    ) + slideInVertically(
-                        animationSpec = spring(
-                            dampingRatio = 0.85f,
-                            stiffness = Spring.StiffnessLow,
-                        ),
-                        initialOffsetY = { it / 12 },
-                    ),
-                    exit = fadeOut(
-                        animationSpec = spring(
-                            dampingRatio = 0.85f,
-                            stiffness = Spring.StiffnessLow,
-                        ),
-                    ) + slideOutVertically(
-                        animationSpec = spring(
-                            dampingRatio = 0.85f,
-                            stiffness = Spring.StiffnessLow,
-                        ),
-                        targetOffsetY = { it / 12 },
-                    ),
                 ) {
-                    SideEffect { detailAnimatedScope = this@AnimatedVisibility }
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                    ) {
-                        detailOverlay?.let { overlay ->
-                            DetailOverlayContent(
-                                overlay = overlay,
-                                container = container,
-                                savedMoviesStore = savedMoviesStore,
-                                onBack = closeDetailOverlay,
-                                onDetailOpen = openDetailOverlay,
-                                sharedTransitionScope = this@SharedTransitionLayout,
-                                animatedVisibilityScope = this@AnimatedVisibility,
-                            )
-                        }
-                    }
+                    DetailOverlayContent(
+                        overlay = currentOverlay,
+                        container = container,
+                        savedMoviesStore = savedMoviesStore,
+                        onBack = closeDetailOverlay,
+                        onDetailOpen = openDetailOverlay,
+                    )
                 }
             }
         }
@@ -202,8 +155,6 @@ private fun MainShellContent(
     onShowSavedChange: (Boolean) -> Unit,
     onJobsFiltersVisibilityChange: (Boolean) -> Unit,
     onDetailOpen: (DetailOverlay) -> Unit,
-    sharedTransitionScope: androidx.compose.animation.SharedTransitionScope,
-    animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope?,
 ) {
     val productsViewModel = viewModel { ProductsViewModel(container.getProductsUseCase) }
 
@@ -223,8 +174,6 @@ private fun MainShellContent(
                     onCategorySelected = viewModel::selectCategory,
                     onLoadMore = viewModel::loadNextPage,
                     onRetry = viewModel::retry,
-                    sharedTransitionScope = sharedTransitionScope,
-                    animatedVisibilityScope = animatedVisibilityScope,
                 )
             }
 
@@ -394,8 +343,6 @@ private fun DetailOverlayContent(
     savedMoviesStore: SavedMoviesStore,
     onBack: () -> Unit,
     onDetailOpen: (DetailOverlay) -> Unit,
-    sharedTransitionScope: androidx.compose.animation.SharedTransitionScope,
-    animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope?,
 ) {
     when (overlay) {
         is DetailOverlay.Movie -> {
@@ -414,8 +361,6 @@ private fun DetailOverlayContent(
                 onRetry = viewModel::retry,
                 isSaved = savedMoviesStore.isSaved(overlay.id),
                 onToggleSaved = savedMoviesStore::toggle,
-                sharedTransitionScope = sharedTransitionScope,
-                animatedVisibilityScope = animatedVisibilityScope,
                 modifier = Modifier.fillMaxSize(),
             )
         }
