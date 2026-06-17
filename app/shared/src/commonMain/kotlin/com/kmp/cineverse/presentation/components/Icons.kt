@@ -393,6 +393,62 @@ fun BellIcon(
 }
 
 @Composable
+fun ChevronLeftIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 24.dp,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val stroke = Stroke(width = size.toPx() * 0.09f, cap = StrokeCap.Round)
+        val cx = this.size.width / 2f
+        val cy = this.size.height / 2f
+        val half = this.size.minDimension * 0.18f
+        drawLine(
+            color = tint,
+            start = Offset(cx + half * 0.35f, cy - half),
+            end = Offset(cx - half * 0.65f, cy),
+            strokeWidth = stroke.width,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = tint,
+            start = Offset(cx - half * 0.65f, cy),
+            end = Offset(cx + half * 0.35f, cy + half),
+            strokeWidth = stroke.width,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+@Composable
+fun ChevronRightIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 24.dp,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val stroke = Stroke(width = size.toPx() * 0.09f, cap = StrokeCap.Round)
+        val cx = this.size.width / 2f
+        val cy = this.size.height / 2f
+        val half = this.size.minDimension * 0.18f
+        drawLine(
+            color = tint,
+            start = Offset(cx - half * 0.35f, cy - half),
+            end = Offset(cx + half * 0.65f, cy),
+            strokeWidth = stroke.width,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = tint,
+            start = Offset(cx + half * 0.65f, cy),
+            end = Offset(cx - half * 0.35f, cy + half),
+            strokeWidth = stroke.width,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+@Composable
 fun CoinIcon(
     tint: Color,
     modifier: Modifier = Modifier,

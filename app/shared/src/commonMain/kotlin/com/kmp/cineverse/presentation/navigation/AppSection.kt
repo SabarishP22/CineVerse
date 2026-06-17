@@ -1,5 +1,6 @@
 package com.kmp.cineverse.presentation.navigation
 
+import com.kmp.cineverse.presentation.state.PhotoUiModel
 import com.kmp.cineverse.presentation.state.ProductUiModel
 
 enum class AppSection {
@@ -35,7 +36,7 @@ sealed class DetailOverlay {
     data class Movie(val id: String) : DetailOverlay()
     data class User(val id: String) : DetailOverlay()
     data class Product(val id: String, val preview: ProductUiModel? = null) : DetailOverlay()
-    data class Photo(val id: String) : DetailOverlay()
+    data class Photo(val id: String, val gallery: List<PhotoUiModel> = emptyList()) : DetailOverlay()
     data class Job(val id: String) : DetailOverlay()
     data class Blog(val id: String) : DetailOverlay()
 }

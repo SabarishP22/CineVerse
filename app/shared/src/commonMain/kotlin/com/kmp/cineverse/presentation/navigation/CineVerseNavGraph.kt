@@ -36,6 +36,7 @@ import com.kmp.cineverse.presentation.todos.TodosScreen
 import com.kmp.cineverse.presentation.todos.TodosViewModel
 import com.kmp.cineverse.presentation.users.UsersScreen
 import com.kmp.cineverse.presentation.users.UsersViewModel
+import com.kmp.cineverse.presentation.state.ContentListUiState
 import com.kmp.cineverse.presentation.platform.PlatformBackHandler
 
 @Composable
@@ -50,6 +51,15 @@ fun CineVerseNavGraph(
     var showSaved by rememberSaveable { mutableStateOf(false) }
     var showMovieSearch by rememberSaveable { mutableStateOf(false) }
     var showJobsFilters by remember { mutableStateOf(false) }
+    var photoScrollToId by remember { mutableStateOf<String?>(null) }
+    var activePhotoViewerId by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(detailOverlay) {
+        activePhotoViewerId = when (val overlay = detailOverlay) {
+            is DetailOverlay.Photo -> overlay.id
+            else -> null
+        }
+    }
 
     val savedMovies by savedMoviesStore.savedMovies.collectAsState()
 
@@ -63,20 +73,26 @@ fun CineVerseNavGraph(
     val closeDetailOverlay: () -> Unit = { detailOverlay = null }
 
     val handleBack: () -> Unit = {
-        val action = resolveNavigationBackAction(
-            detailOverlay = detailOverlay,
-            showMovieSearch = showMovieSearch,
-            showSaved = showSaved,
-            selectedSection = selectedSection,
-        )
-        applyNavigationBackAction(
-            action = action,
-            onDetailClose = closeDetailOverlay,
-            onShowMovieSearchChange = { showMovieSearch = it },
-            onShowSavedChange = { showSaved = it },
-            onSectionSelected = { selectedSection = it },
-            onExitApp = onExitApp,
-        )
+        val photoOverlay = detailOverlay as? DetailOverlay.Photo
+        if (photoOverlay != null) {
+            photoScrollToId = activePhotoViewerId ?: photoOverlay.id
+            closeDetailOverlay()
+        } else {
+            val action = resolveNavigationBackAction(
+                detailOverlay = detailOverlay,
+                showMovieSearch = showMovieSearch,
+                showSaved = showSaved,
+                selectedSection = selectedSection,
+            )
+            applyNavigationBackAction(
+                action = action,
+                onDetailClose = closeDetailOverlay,
+                onShowMovieSearchChange = { showMovieSearch = it },
+                onShowSavedChange = { showSaved = it },
+                onSectionSelected = { selectedSection = it },
+                onExitApp = onExitApp,
+            )
+        }
     }
 
     PlatformBackHandler(enabled = true, onBack = handleBack)
@@ -99,6 +115,8 @@ fun CineVerseNavGraph(
                 onShowSavedChange = { showSaved = it },
                 onJobsFiltersVisibilityChange = { showJobsFilters = it },
                 onDetailOpen = openDetailOverlay,
+                photoScrollToId = photoScrollToId,
+                onPhotoScrollConsumed = { photoScrollToId = null },
             )
 
             AnimatedDetailOverlay(
@@ -106,6 +124,11 @@ fun CineVerseNavGraph(
                 container = container,
                 savedMoviesStore = savedMoviesStore,
                 onBack = closeDetailOverlay,
+                onPhotoBack = { photoId ->
+                    photoScrollToId = photoId
+                    closeDetailOverlay()
+                },
+                onPhotoPageChange = { activePhotoViewerId = it },
                 onDetailOpen = openDetailOverlay,
                 modifier = Modifier
                     .fillMaxSize()
@@ -127,6 +150,8 @@ private fun MainShellContent(
     onShowSavedChange: (Boolean) -> Unit,
     onJobsFiltersVisibilityChange: (Boolean) -> Unit,
     onDetailOpen: (DetailOverlay) -> Unit,
+    photoScrollToId: String?,
+    onPhotoScrollConsumed: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val homeViewModel = viewModel {
@@ -224,8 +249,13 @@ private fun MainShellContent(
                 val uiState by photosViewModel.uiState.collectAsState()
                 PhotosScreen(
                     uiState = uiState,
-                    onPhotoClick = { onDetailOpen(DetailOverlay.Photo(it)) },
+                    onPhotoClick = { photoId ->
+                        val gallery = (uiState as? ContentListUiState.Success)?.items.orEmpty()
+                        onDetailOpen(DetailOverlay.Photo(id = photoId, gallery = gallery))
+                    },
                     onRetry = photosViewModel::retry,
+                    scrollToPhotoId = photoScrollToId,
+                    onScrollToPhotoConsumed = onPhotoScrollConsumed,
                 )
             }
 

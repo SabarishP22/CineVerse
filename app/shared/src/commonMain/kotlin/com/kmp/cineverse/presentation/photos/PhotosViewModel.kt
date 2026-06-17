@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.kmp.cineverse.core.common.AppResult
 import com.kmp.cineverse.domain.usecase.GetPhotoDetailsUseCase
 import com.kmp.cineverse.domain.usecase.GetPhotosUseCase
-import com.kmp.cineverse.presentation.state.ContentDetailUiState
 import com.kmp.cineverse.presentation.state.ContentListUiState
 import com.kmp.cineverse.presentation.state.PhotoUiModel
 import com.kmp.cineverse.presentation.state.toUiModel
@@ -43,23 +42,54 @@ class PhotosViewModel(private val getPhotosUseCase: GetPhotosUseCase) : ViewMode
     fun retry() = load()
 }
 
+sealed class PhotoGalleryUiState {
+    data object Loading : PhotoGalleryUiState()
+
+    data class Ready(
+        val photos: List<PhotoUiModel>,
+        val initialIndex: Int,
+    ) : PhotoGalleryUiState()
+
+    data class Error(val message: String) : PhotoGalleryUiState()
+}
+
 class PhotoViewerViewModel(
-    private val photoId: String,
+    private val initialPhotoId: String,
+    private val gallery: List<PhotoUiModel>,
     private val getPhotoDetailsUseCase: GetPhotoDetailsUseCase,
 ) : ViewModel() {
-    private val _uiState = MutableStateFlow<ContentDetailUiState<PhotoUiModel>>(ContentDetailUiState.Loading)
-    val uiState: StateFlow<ContentDetailUiState<PhotoUiModel>> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow<PhotoGalleryUiState>(PhotoGalleryUiState.Loading)
+    val uiState: StateFlow<PhotoGalleryUiState> = _uiState.asStateFlow()
 
-    init { load() }
-
-    fun load() = viewModelScope.launch {
-        _uiState.value = ContentDetailUiState.Loading
-        when (val result = getPhotoDetailsUseCase(photoId)) {
-            is AppResult.Success -> _uiState.value = ContentDetailUiState.Success(result.data.toUiModel())
-            is AppResult.Error -> _uiState.value = ContentDetailUiState.Error(result.message)
-            AppResult.Empty, AppResult.Loading -> _uiState.value = ContentDetailUiState.Error("Photo not found")
+    init {
+        if (gallery.isNotEmpty()) {
+            val initialIndex = gallery.indexOfFirst { it.id == initialPhotoId }.coerceAtLeast(0)
+            _uiState.value = PhotoGalleryUiState.Ready(gallery, initialIndex)
+        } else {
+            loadSingle()
         }
     }
 
-    fun retry() = load()
+    private fun loadSingle() = viewModelScope.launch {
+        _uiState.value = PhotoGalleryUiState.Loading
+        when (val result = getPhotoDetailsUseCase(initialPhotoId)) {
+            is AppResult.Success -> {
+                val photo = result.data.toUiModel()
+                _uiState.value = PhotoGalleryUiState.Ready(listOf(photo), 0)
+            }
+            is AppResult.Error -> _uiState.value = PhotoGalleryUiState.Error(result.message)
+            AppResult.Empty, AppResult.Loading -> {
+                _uiState.value = PhotoGalleryUiState.Error("Photo not found")
+            }
+        }
+    }
+
+    fun retry() {
+        if (gallery.isNotEmpty()) {
+            val initialIndex = gallery.indexOfFirst { it.id == initialPhotoId }.coerceAtLeast(0)
+            _uiState.value = PhotoGalleryUiState.Ready(gallery, initialIndex)
+        } else {
+            loadSingle()
+        }
+    }
 }

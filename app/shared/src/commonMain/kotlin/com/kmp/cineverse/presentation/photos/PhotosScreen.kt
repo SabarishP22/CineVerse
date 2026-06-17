@@ -1,6 +1,8 @@
 package com.kmp.cineverse.presentation.photos
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -10,39 +12,70 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
+import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.kmp.cineverse.core.designsystem.BackgroundDark
+import com.kmp.cineverse.core.designsystem.CardDark
+import com.kmp.cineverse.core.designsystem.GlassBorder
+import com.kmp.cineverse.core.designsystem.TextPrimary
 import com.kmp.cineverse.core.designsystem.TextSecondary
 import com.kmp.cineverse.isWideLayoutPlatform
 import com.kmp.cineverse.presentation.components.BackHeader
+import com.kmp.cineverse.presentation.components.ChevronLeftIcon
+import com.kmp.cineverse.presentation.components.ChevronRightIcon
 import com.kmp.cineverse.presentation.components.EllipsisText
 import com.kmp.cineverse.presentation.components.EmptyState
 import com.kmp.cineverse.presentation.components.ErrorState
 import com.kmp.cineverse.presentation.components.GridSkeleton
 import com.kmp.cineverse.presentation.components.LoadingState
 import com.kmp.cineverse.presentation.components.SectionHeader
-import com.kmp.cineverse.presentation.state.ContentDetailUiState
+import com.kmp.cineverse.presentation.platform.PlatformBackHandler
 import com.kmp.cineverse.presentation.state.ContentListUiState
 import com.kmp.cineverse.presentation.state.PhotoUiModel
+import kotlinx.coroutines.launch
 
 @Composable
 fun PhotosScreen(
     uiState: ContentListUiState<PhotoUiModel>,
     onPhotoClick: (String) -> Unit,
     onRetry: () -> Unit,
+    scrollToPhotoId: String? = null,
+    onScrollToPhotoConsumed: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val columns = if (isWideLayoutPlatform) 4 else 2
+    val gridState = rememberLazyStaggeredGridState()
+
+    LaunchedEffect(scrollToPhotoId, uiState) {
+        val targetId = scrollToPhotoId ?: return@LaunchedEffect
+        val items = (uiState as? ContentListUiState.Success)?.items ?: return@LaunchedEffect
+        val index = items.indexOfFirst { it.id == targetId }
+        if (index >= 0) {
+            gridState.animateScrollToItem(index)
+        }
+        onScrollToPhotoConsumed()
+    }
+
     Column(modifier = modifier.fillMaxSize().background(BackgroundDark)) {
         SectionHeader(title = "Photos", subtitle = "Gallery")
         when (uiState) {
@@ -51,6 +84,7 @@ fun PhotosScreen(
             is ContentListUiState.Success -> {
                 if (uiState.items.isEmpty()) EmptyState("No photos", "Gallery is empty.")
                 else LazyVerticalStaggeredGrid(
+                    state = gridState,
                     columns = StaggeredGridCells.Fixed(columns),
                     contentPadding = PaddingValues(12.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -76,35 +110,123 @@ fun PhotosScreen(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PhotoViewerScreen(
-    uiState: ContentDetailUiState<PhotoUiModel>,
-    onBack: () -> Unit,
+    uiState: PhotoGalleryUiState,
+    onBack: (currentPhotoId: String) -> Unit,
     onRetry: () -> Unit,
+    onCurrentPhotoChange: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     Box(modifier = modifier.fillMaxSize().background(BackgroundDark)) {
         when (uiState) {
-            ContentDetailUiState.Loading -> LoadingState()
-            is ContentDetailUiState.Error -> ErrorState(uiState.message, onRetry)
-            is ContentDetailUiState.Success -> {
-                Column {
-                    BackHeader("Photo", onBack)
-                    AsyncImage(
-                        model = uiState.item.url,
-                        contentDescription = uiState.item.caption,
-                        modifier = Modifier.fillMaxSize().padding(bottom = 72.dp),
-                        contentScale = ContentScale.Fit,
+            PhotoGalleryUiState.Loading -> LoadingState()
+            is PhotoGalleryUiState.Error -> ErrorState(uiState.message, onRetry)
+            is PhotoGalleryUiState.Ready -> {
+                val photos = uiState.photos
+                if (photos.isEmpty()) {
+                    ErrorState("Photo not found", onRetry)
+                } else {
+                    val pagerState = rememberPagerState(
+                        initialPage = uiState.initialIndex.coerceIn(0, photos.lastIndex),
+                        pageCount = { photos.size },
                     )
-                    EllipsisText(
-                        text = uiState.item.caption,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = TextSecondary,
-                        modifier = Modifier.padding(20.dp),
-                        maxLines = 4,
-                    )
+                    val scope = rememberCoroutineScope()
+                    val currentPhoto by remember {
+                        derivedStateOf {
+                            photos[pagerState.currentPage.coerceIn(0, photos.lastIndex)]
+                        }
+                    }
+
+                    LaunchedEffect(currentPhoto.id) {
+                        onCurrentPhotoChange(currentPhoto.id)
+                    }
+
+                    PlatformBackHandler(enabled = true) {
+                        onBack(currentPhoto.id)
+                    }
+
+                    Column(modifier = Modifier.fillMaxSize()) {
+                        BackHeader("Photo", onBack = { onBack(currentPhoto.id) })
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth(),
+                        ) {
+                            HorizontalPager(
+                                state = pagerState,
+                                modifier = Modifier.fillMaxSize(),
+                                key = { page -> photos[page].id },
+                            ) { page ->
+                                AsyncImage(
+                                    model = photos[page].url,
+                                    contentDescription = photos[page].caption,
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Fit,
+                                )
+                            }
+
+                            if (isWideLayoutPlatform && photos.size > 1) {
+                                PhotoViewerNavButton(
+                                    enabled = pagerState.currentPage > 0,
+                                    onClick = {
+                                        scope.launch {
+                                            pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .align(Alignment.CenterStart)
+                                        .padding(start = 16.dp),
+                                ) {
+                                    ChevronLeftIcon(tint = TextPrimary, size = 22.dp)
+                                }
+
+                                PhotoViewerNavButton(
+                                    enabled = pagerState.currentPage < photos.lastIndex,
+                                    onClick = {
+                                        scope.launch {
+                                            pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                                        }
+                                    },
+                                    modifier = Modifier
+                                        .align(Alignment.CenterEnd)
+                                        .padding(end = 16.dp),
+                                ) {
+                                    ChevronRightIcon(tint = TextPrimary, size = 22.dp)
+                                }
+                            }
+                        }
+                        EllipsisText(
+                            text = currentPhoto.caption,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = TextSecondary,
+                            modifier = Modifier.padding(20.dp),
+                            maxLines = 4,
+                        )
+                    }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PhotoViewerNavButton(
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(CardDark.copy(alpha = if (enabled) 0.92f else 0.45f))
+            .border(1.dp, GlassBorder, CircleShape)
+            .clickable(enabled = enabled, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
     }
 }

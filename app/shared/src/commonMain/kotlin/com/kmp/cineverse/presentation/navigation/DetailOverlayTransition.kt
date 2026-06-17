@@ -56,6 +56,8 @@ fun AnimatedDetailOverlay(
     container: CineVerseContainer,
     savedMoviesStore: SavedMoviesStore,
     onBack: () -> Unit,
+    onPhotoBack: (String) -> Unit,
+    onPhotoPageChange: (String) -> Unit,
     onDetailOpen: (DetailOverlay) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -80,6 +82,8 @@ fun AnimatedDetailOverlay(
                     container = container,
                     savedMoviesStore = savedMoviesStore,
                     onBack = onBack,
+                    onPhotoBack = onPhotoBack,
+                    onPhotoPageChange = onPhotoPageChange,
                     onDetailOpen = onDetailOpen,
                 )
             }
@@ -109,6 +113,8 @@ internal fun DetailOverlayContent(
     container: CineVerseContainer,
     savedMoviesStore: SavedMoviesStore,
     onBack: () -> Unit,
+    onPhotoBack: (String) -> Unit,
+    onPhotoPageChange: (String) -> Unit,
     onDetailOpen: (DetailOverlay) -> Unit,
 ) {
     when (overlay) {
@@ -162,12 +168,17 @@ internal fun DetailOverlayContent(
 
         is DetailOverlay.Photo -> {
             val viewModel = viewModel(key = overlay.id) {
-                PhotoViewerViewModel(overlay.id, container.getPhotoDetailsUseCase)
+                PhotoViewerViewModel(
+                    initialPhotoId = overlay.id,
+                    gallery = overlay.gallery,
+                    getPhotoDetailsUseCase = container.getPhotoDetailsUseCase,
+                )
             }
             val uiState by viewModel.uiState.collectAsState()
             PhotoViewerScreen(
                 uiState = uiState,
-                onBack = onBack,
+                onBack = onPhotoBack,
+                onCurrentPhotoChange = onPhotoPageChange,
                 onRetry = viewModel::retry,
                 modifier = Modifier.fillMaxSize(),
             )
