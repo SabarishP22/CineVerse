@@ -1,5 +1,6 @@
 package com.kmp.cineverse.presentation.photos
 
+import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
@@ -31,6 +33,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -49,6 +53,7 @@ import com.kmp.cineverse.presentation.components.ErrorState
 import com.kmp.cineverse.presentation.components.GridSkeleton
 import com.kmp.cineverse.presentation.components.LoadingState
 import com.kmp.cineverse.presentation.components.ScreenHeader
+import com.kmp.cineverse.presentation.components.photoBackdropBlur
 import com.kmp.cineverse.presentation.platform.PlatformBackHandler
 import com.kmp.cineverse.presentation.state.ContentListUiState
 import com.kmp.cineverse.presentation.state.PhotoUiModel
@@ -119,10 +124,12 @@ fun PhotoViewerScreen(
     onCurrentPhotoChange: (String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier.fillMaxSize().background(BackgroundDark)) {
+    Box(modifier = modifier.fillMaxSize()) {
         when (uiState) {
-            PhotoGalleryUiState.Loading -> LoadingState()
-            is PhotoGalleryUiState.Error -> ErrorState(uiState.message, onRetry)
+            PhotoGalleryUiState.Loading -> Box(Modifier.fillMaxSize().background(BackgroundDark)) { LoadingState() }
+            is PhotoGalleryUiState.Error -> Box(Modifier.fillMaxSize().background(BackgroundDark)) {
+                ErrorState(uiState.message, onRetry)
+            }
             is PhotoGalleryUiState.Ready -> {
                 val photos = uiState.photos
                 if (photos.isEmpty()) {
@@ -147,67 +154,133 @@ fun PhotoViewerScreen(
                         onBack(currentPhoto.id)
                     }
 
-                    Column(modifier = Modifier.fillMaxSize()) {
-                        BackHeader("Photo", onBack = { onBack(currentPhoto.id) })
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        Crossfade(
+                            targetState = currentPhoto.url,
+                            modifier = Modifier.fillMaxSize(),
+                            label = "photoBackdrop",
+                        ) { imageUrl ->
+                            PhotoViewerBlurredBackdrop(imageUrl = imageUrl)
+                        }
+
                         Box(
                             modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth(),
-                        ) {
-                            HorizontalPager(
-                                state = pagerState,
-                                modifier = Modifier.fillMaxSize(),
-                                key = { page -> photos[page].id },
-                            ) { page ->
-                                AsyncImage(
-                                    model = photos[page].url,
-                                    contentDescription = photos[page].caption,
-                                    modifier = Modifier.fillMaxSize(),
-                                    contentScale = ContentScale.Fit,
-                                )
-                            }
-
-                            if (isWideLayoutPlatform && photos.size > 1) {
-                                PhotoViewerNavButton(
-                                    enabled = pagerState.currentPage > 0,
-                                    onClick = {
-                                        scope.launch {
-                                            pagerState.animateScrollToPage(pagerState.currentPage - 1)
-                                        }
-                                    },
-                                    modifier = Modifier
-                                        .align(Alignment.CenterStart)
-                                        .padding(start = 16.dp),
-                                ) {
-                                    ChevronLeftIcon(tint = TextPrimary, size = 22.dp)
-                                }
-
-                                PhotoViewerNavButton(
-                                    enabled = pagerState.currentPage < photos.lastIndex,
-                                    onClick = {
-                                        scope.launch {
-                                            pagerState.animateScrollToPage(pagerState.currentPage + 1)
-                                        }
-                                    },
-                                    modifier = Modifier
-                                        .align(Alignment.CenterEnd)
-                                        .padding(end = 16.dp),
-                                ) {
-                                    ChevronRightIcon(tint = TextPrimary, size = 22.dp)
-                                }
-                            }
-                        }
-                        EllipsisText(
-                            text = currentPhoto.caption,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = TextSecondary,
-                            modifier = Modifier.padding(20.dp),
-                            maxLines = 4,
+                                .fillMaxWidth()
+                                .height(140.dp)
+                                .align(Alignment.TopCenter)
+                                .background(
+                                    Brush.verticalGradient(
+                                        colors = listOf(
+                                            BackgroundDark.copy(alpha = 0.82f),
+                                            Color.Transparent,
+                                        ),
+                                    ),
+                                ),
                         )
+
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(120.dp)
+                                .align(Alignment.BottomCenter)
+                                .background(
+                                    Brush.verticalGradient(
+                                        colors = listOf(
+                                            Color.Transparent,
+                                            BackgroundDark.copy(alpha = 0.78f),
+                                        ),
+                                    ),
+                                ),
+                        )
+
+                        Column(modifier = Modifier.fillMaxSize()) {
+                            BackHeader(
+                                title = "Photo",
+                                onBack = { onBack(currentPhoto.id) },
+                                solidBackground = false,
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .fillMaxWidth(),
+                            ) {
+                                HorizontalPager(
+                                    state = pagerState,
+                                    modifier = Modifier.fillMaxSize(),
+                                    key = { page -> photos[page].id },
+                                ) { page ->
+                                    AsyncImage(
+                                        model = photos[page].url,
+                                        contentDescription = photos[page].caption,
+                                        modifier = Modifier.fillMaxSize(),
+                                        contentScale = ContentScale.Fit,
+                                    )
+                                }
+
+                                if (isWideLayoutPlatform && photos.size > 1) {
+                                    PhotoViewerNavButton(
+                                        enabled = pagerState.currentPage > 0,
+                                        onClick = {
+                                            scope.launch {
+                                                pagerState.animateScrollToPage(pagerState.currentPage - 1)
+                                            }
+                                        },
+                                        modifier = Modifier
+                                            .align(Alignment.CenterStart)
+                                            .padding(start = 16.dp),
+                                    ) {
+                                        ChevronLeftIcon(tint = TextPrimary, size = 22.dp)
+                                    }
+
+                                    PhotoViewerNavButton(
+                                        enabled = pagerState.currentPage < photos.lastIndex,
+                                        onClick = {
+                                            scope.launch {
+                                                pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                                            }
+                                        },
+                                        modifier = Modifier
+                                            .align(Alignment.CenterEnd)
+                                            .padding(end = 16.dp),
+                                    ) {
+                                        ChevronRightIcon(tint = TextPrimary, size = 22.dp)
+                                    }
+                                }
+                            }
+                            EllipsisText(
+                                text = currentPhoto.caption,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = TextPrimary,
+                                modifier = Modifier.padding(20.dp),
+                                maxLines = 4,
+                            )
+                        }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PhotoViewerBlurredBackdrop(
+    imageUrl: String,
+    modifier: Modifier = Modifier,
+) {
+    Box(modifier = modifier.fillMaxSize()) {
+        AsyncImage(
+            model = imageUrl,
+            contentDescription = null,
+            modifier = Modifier
+                .fillMaxSize()
+                .photoBackdropBlur(),
+            contentScale = ContentScale.Crop,
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(BackgroundDark.copy(alpha = 0.48f)),
+        )
     }
 }
 

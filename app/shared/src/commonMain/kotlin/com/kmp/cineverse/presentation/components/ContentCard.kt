@@ -165,13 +165,24 @@ fun GlassCircleBackButton(
 }
 
 @Composable
-fun BackHeader(title: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun BackHeader(
+    title: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    solidBackground: Boolean = true,
+) {
     Row(
         modifier = modifier
             .fillMaxWidth()
             .padding(top = 8.dp, start = 10.dp, end = 10.dp)
             .screenHeaderInsets()
-            .background(BackgroundDark),
+            .then(
+                if (solidBackground) {
+                    Modifier.background(BackgroundDark)
+                } else {
+                    Modifier
+                },
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         GlassCircleBackButton(onClick = onBack)
