@@ -1,8 +1,5 @@
 package com.kmp.cineverse.presentation.products
 
-import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +17,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -36,79 +32,21 @@ import com.kmp.cineverse.presentation.state.ProductUiModel
 import com.kmp.cineverse.presentation.state.formatPrice
 import com.kmp.cineverse.presentation.state.formatRating
 
-@OptIn(ExperimentalSharedTransitionApi::class)
+private val cardShape = RoundedCornerShape(24.dp)
+private val discountShape = RoundedCornerShape(8.dp)
+
 @Composable
 fun ProductCard(
     product: ProductUiModel,
     onClick: () -> Unit,
-    sharedTransitionScope: SharedTransitionScope? = null,
-    animatedVisibilityScope: AnimatedVisibilityScope? = null,
     modifier: Modifier = Modifier,
 ) {
-    val containerModifier = productSharedModifier(
-        scope = sharedTransitionScope,
-        animatedVisibilityScope = animatedVisibilityScope,
-    ) { avScope ->
-        productContainerModifier(product.id, avScope)
-            .shadow(
-                elevation = 4.dp,
-                shape = ProductSharedTransition.cardShape,
-                clip = false,
-            )
-            .clip(ProductSharedTransition.cardShape)
-            .background(ShopSurface)
-    }
-
-    val imageModifier = productSharedModifier(
-        scope = sharedTransitionScope,
-        animatedVisibilityScope = animatedVisibilityScope,
-    ) { avScope ->
-        productImageModifier(
-            productId = product.id,
-            animatedVisibilityScope = avScope,
-            clipShape = ProductSharedTransition.cardImageShape,
-        )
-    }
-
-    val titleModifier = productSharedModifier(
-        scope = sharedTransitionScope,
-        animatedVisibilityScope = animatedVisibilityScope,
-    ) { avScope ->
-        productTitleModifier(product.id, avScope)
-    }
-
-    val priceModifier = productSharedModifier(
-        scope = sharedTransitionScope,
-        animatedVisibilityScope = animatedVisibilityScope,
-    ) { avScope ->
-        productPriceModifier(product.id, avScope)
-    }
-
-    val ratingModifier = productSharedModifier(
-        scope = sharedTransitionScope,
-        animatedVisibilityScope = animatedVisibilityScope,
-    ) { avScope ->
-        productRatingModifier(product.id, avScope)
-    }
-
-    val discountModifier = productSharedModifier(
-        scope = sharedTransitionScope,
-        animatedVisibilityScope = animatedVisibilityScope,
-    ) { avScope ->
-        productDiscountModifier(product.id, avScope)
-    }
-
-    val isTransitionActive = sharedTransitionScope?.isTransitionActive == true
-    val travelScale = if (isTransitionActive) 0.98f else 1f
-
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .then(containerModifier)
-            .graphicsLayer {
-                scaleX = travelScale
-                scaleY = travelScale
-            }
+            .shadow(elevation = 4.dp, shape = cardShape, clip = false)
+            .clip(cardShape)
+            .background(ShopSurface)
             .clickable(onClick = onClick)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -119,8 +57,7 @@ fun ProductCard(
                 contentDescription = product.name,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(140.dp)
-                    .then(imageModifier),
+                    .height(140.dp),
             )
             if (product.discountPercent >= 20) {
                 Text(
@@ -131,8 +68,7 @@ fun ProductCard(
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(8.dp)
-                        .then(discountModifier)
-                        .clip(ProductSharedTransition.discountShape)
+                        .clip(discountShape)
                         .background(ShopDiscountBadge)
                         .padding(horizontal = 8.dp, vertical = 4.dp),
                 )
@@ -145,7 +81,7 @@ fun ProductCard(
             fontWeight = FontWeight.SemiBold,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = titleModifier.height(40.dp),
+            modifier = Modifier.height(40.dp),
         )
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -158,7 +94,6 @@ fun ProductCard(
                     style = MaterialTheme.typography.titleMedium,
                     color = ShopGreen,
                     fontWeight = FontWeight.Bold,
-                    modifier = priceModifier,
                 )
                 Text(
                     text = product.originalPrice.formatPrice(),
@@ -171,7 +106,6 @@ fun ProductCard(
                 text = "★ ${product.rating.formatRating()}",
                 style = MaterialTheme.typography.labelMedium,
                 color = ShopTextSecondary,
-                modifier = ratingModifier,
             )
         }
         Text(

@@ -1,8 +1,5 @@
 package com.kmp.cineverse.presentation.products
 
-import androidx.compose.animation.AnimatedVisibilityScope
-import androidx.compose.animation.ExperimentalSharedTransitionApi
-import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -51,15 +48,12 @@ import com.kmp.cineverse.presentation.components.GridSkeleton
 import com.kmp.cineverse.presentation.state.ContentListUiState
 import com.kmp.cineverse.presentation.state.ProductUiModel
 
-@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun ProductListScreen(
     uiState: ProductsUiState,
     onProductClick: (ProductUiModel) -> Unit,
     onCategorySelected: (String?) -> Unit,
     onRetry: () -> Unit,
-    sharedTransitionScope: SharedTransitionScope? = null,
-    animatedVisibilityScope: AnimatedVisibilityScope? = null,
     modifier: Modifier = Modifier,
 ) {
     val columns = if (isWideLayoutPlatform) 4 else 2
@@ -138,8 +132,6 @@ fun ProductListScreen(
                                 ProductCard(
                                     product = product,
                                     onClick = { onProductClick(product) },
-                                    sharedTransitionScope = sharedTransitionScope,
-                                    animatedVisibilityScope = animatedVisibilityScope,
                                 )
                             }
                         }
@@ -304,15 +296,11 @@ fun ProductsScreen(
     onProductClick: (ProductUiModel) -> Unit,
     onCategorySelected: (String?) -> Unit,
     onRetry: () -> Unit,
-    sharedTransitionScope: SharedTransitionScope? = null,
-    animatedVisibilityScope: AnimatedVisibilityScope? = null,
     modifier: Modifier = Modifier,
 ) = ProductListScreen(
     uiState = uiState,
     onProductClick = onProductClick,
     onCategorySelected = onCategorySelected,
     onRetry = onRetry,
-    sharedTransitionScope = sharedTransitionScope,
-    animatedVisibilityScope = animatedVisibilityScope,
     modifier = modifier,
 )

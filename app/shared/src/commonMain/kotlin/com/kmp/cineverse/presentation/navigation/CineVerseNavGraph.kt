@@ -5,7 +5,6 @@ import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -97,6 +96,10 @@ fun CineVerseNavGraph(
         return
     }
 
+    val openDetailOverlay: (DetailOverlay) -> Unit = { detailOverlay = it }
+
+    val closeDetailOverlay: () -> Unit = { detailOverlay = null }
+
     val handleBack: () -> Unit = {
         val action = resolveNavigationBackAction(
             detailOverlay = detailOverlay,
@@ -106,7 +109,7 @@ fun CineVerseNavGraph(
         )
         applyNavigationBackAction(
             action = action,
-            onDetailClose = { detailOverlay = null },
+            onDetailClose = closeDetailOverlay,
             onShowMovieSearchChange = { showMovieSearch = it },
             onShowSavedChange = { showSaved = it },
             onSectionSelected = { selectedSection = it },
@@ -135,7 +138,7 @@ fun CineVerseNavGraph(
                     onShowMovieSearchChange = { showMovieSearch = it },
                     showSaved = showSaved,
                     onShowSavedChange = { showSaved = it },
-                    onDetailOpen = { detailOverlay = it },
+                    onDetailOpen = openDetailOverlay,
                     sharedTransitionScope = this@SharedTransitionLayout,
                     animatedVisibilityScope = detailAnimatedScope,
                 )
@@ -180,8 +183,8 @@ fun CineVerseNavGraph(
                                 overlay = overlay,
                                 container = container,
                                 savedMoviesStore = savedMoviesStore,
-                                onBack = { detailOverlay = null },
-                                onDetailOpen = { detailOverlay = it },
+                                onBack = closeDetailOverlay,
+                                onDetailOpen = openDetailOverlay,
                                 sharedTransitionScope = this@SharedTransitionLayout,
                                 animatedVisibilityScope = this@AnimatedVisibility,
                             )
@@ -238,8 +241,6 @@ private fun MainShellContent(
                     onProductClick = { onDetailOpen(DetailOverlay.Product(id = it.id, preview = it)) },
                     onCategorySelected = productsViewModel::selectCategory,
                     onRetry = productsViewModel::retry,
-                    sharedTransitionScope = sharedTransitionScope,
-                    animatedVisibilityScope = animatedVisibilityScope,
                 )
             }
 
@@ -442,8 +443,6 @@ private fun DetailOverlayContent(
                 previewProduct = overlay.preview,
                 onBack = onBack,
                 onRetry = viewModel::retry,
-                sharedTransitionScope = sharedTransitionScope,
-                animatedVisibilityScope = animatedVisibilityScope,
                 modifier = Modifier.fillMaxSize(),
             )
         }

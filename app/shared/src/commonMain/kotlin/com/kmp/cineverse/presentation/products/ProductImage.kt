@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -14,6 +15,8 @@ import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.kmp.cineverse.core.designsystem.ShopCream
+
+private val cardImageShape = RoundedCornerShape(16.dp)
 
 @Composable
 internal fun ProductCardImage(
@@ -31,7 +34,7 @@ internal fun ProductCardImage(
         contentDescription = contentDescription,
         contentScale = ContentScale.Crop,
         modifier = modifier
-            .clip(ProductSharedTransition.cardImageShape)
+            .clip(cardImageShape)
             .background(ShopCream),
     )
 }
@@ -51,9 +54,7 @@ internal fun ProductHeroImage(
             .build(),
         contentDescription = contentDescription,
         contentScale = ContentScale.Crop,
-        modifier = modifier
-            .clip(ProductSharedTransition.heroImageShape)
-            .background(ShopCream),
+        modifier = modifier.background(ShopCream),
     )
 }
 
@@ -63,7 +64,7 @@ internal fun ProductImagePlaceholder(modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .height(140.dp)
-            .clip(ProductSharedTransition.cardImageShape)
+            .clip(cardImageShape)
             .background(ShopCream),
     )
 }
