@@ -75,7 +75,7 @@ private val NavContentSizeSpring = spring<IntSize>(
 
 private val BottomBarHeight = 72.dp
 private val BottomBarVerticalPadding = 24.dp
-private val BottomBarFadeHeight = 52.dp
+private val BottomBarFadeHeight = 92.dp
 
 @Composable
 fun FloatingPillBottomBar(
