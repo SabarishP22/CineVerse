@@ -50,6 +50,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.kmp.cineverse.core.designsystem.BackgroundDark
+import com.kmp.cineverse.core.designsystem.BackgroundElevated
+import com.kmp.cineverse.core.designsystem.CardDark
+import com.kmp.cineverse.core.designsystem.GlassBorder
 import com.kmp.cineverse.core.designsystem.JobAccentBlue
 import com.kmp.cineverse.core.designsystem.JobBackground
 import com.kmp.cineverse.core.designsystem.JobBorder
@@ -62,6 +66,10 @@ import com.kmp.cineverse.core.designsystem.JobTagBackground
 import com.kmp.cineverse.core.designsystem.JobTextMuted
 import com.kmp.cineverse.core.designsystem.JobTextPrimary
 import com.kmp.cineverse.core.designsystem.JobTextSecondary
+import com.kmp.cineverse.core.designsystem.SurfacePurple
+import com.kmp.cineverse.core.designsystem.TextMuted
+import com.kmp.cineverse.core.designsystem.TextPrimary
+import com.kmp.cineverse.core.designsystem.TextSecondary
 import com.kmp.cineverse.presentation.components.BackHeader
 import com.kmp.cineverse.presentation.components.BellIcon
 import com.kmp.cineverse.presentation.components.ContentCard
@@ -75,8 +83,6 @@ import com.kmp.cineverse.presentation.state.ContentDetailUiState
 import com.kmp.cineverse.presentation.state.ContentListUiState
 import com.kmp.cineverse.presentation.state.JobUiModel
 import com.kmp.cineverse.core.designsystem.AccentPurple
-import com.kmp.cineverse.core.designsystem.BackgroundDark
-import com.kmp.cineverse.core.designsystem.TextSecondary
 
 private enum class JobsLayoutMode { Compact, Medium, Expanded }
 
@@ -106,10 +112,10 @@ fun JobsScreen(
     BoxWithConstraints(
         modifier = modifier
             .fillMaxSize()
-            .background(JobBackground)
             .statusBarsPadding(),
     ) {
         val layoutMode = maxWidth.toJobsLayoutMode()
+        val isCompact = layoutMode == JobsLayoutMode.Compact
         val gridColumns = when (layoutMode) {
             JobsLayoutMode.Compact -> 1
             JobsLayoutMode.Medium -> 2
@@ -117,7 +123,11 @@ fun JobsScreen(
         }
         val showSidebar = layoutMode != JobsLayoutMode.Compact
 
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(if (isCompact) BackgroundDark else JobBackground),
+        ) {
             JobSearchHeader(
                 uiState = uiState,
                 layoutMode = layoutMode,
@@ -166,6 +176,10 @@ fun JobsScreen(
         if (uiState.showMobileFilters) {
             JobMobileFiltersOverlay(
                 uiState = uiState,
+                onQueryChange = onQueryChange,
+                onLocationChange = onLocationChange,
+                onExperienceChange = onExperienceChange,
+                onSalaryRangeChange = onSalaryRangeChange,
                 onScheduleToggle = onScheduleToggle,
                 onEmploymentTypeToggle = onEmploymentTypeToggle,
                 onDismiss = { onMobileFiltersToggle(false) },
@@ -192,7 +206,10 @@ private fun JobSearchHeader(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 16.dp),
+                .padding(
+                    horizontal = if (layoutMode == JobsLayoutMode.Compact) 16.dp else 24.dp,
+                    vertical = if (layoutMode == JobsLayoutMode.Compact) 12.dp else 16.dp,
+                ),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -268,54 +285,33 @@ private fun JobSearchHeader(
             }
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(JobHeaderSurface)
-                .padding(horizontal = 24.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            if (layoutMode == JobsLayoutMode.Compact) {
-                JobSearchField(
-                    value = uiState.query,
-                    onValueChange = onQueryChange,
-                    label = "Job Title",
-                    icon = "🔍",
-                    placeholder = "Designer",
+        if (layoutMode == JobsLayoutMode.Compact) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                JobMobileSearchBar(
+                    query = uiState.query,
+                    onQueryChange = onQueryChange,
+                    modifier = Modifier.weight(1f),
                 )
-                JobSearchField(
-                    value = uiState.locationQuery,
-                    onValueChange = onLocationChange,
-                    label = "Work Location",
-                    icon = "📍",
-                    placeholder = "City or remote",
+                JobMobileFilterIconButton(
+                    activeFilterCount = uiState.compactActiveFilterCount(),
+                    onClick = { onMobileFiltersToggle(true) },
                 )
-                JobSearchField(
-                    value = uiState.experienceQuery,
-                    onValueChange = onExperienceChange,
-                    label = "Experience",
-                    icon = "💼",
-                    placeholder = "Senior, Mid, Junior",
-                )
-                JobSearchField(
-                    value = "Per month",
-                    onValueChange = {},
-                    label = "Pay Frequency",
-                    icon = "🪙",
-                    placeholder = "Per month",
-                    readOnly = true,
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    JobFiltersButton(
-                        activeFilterCount = uiState.selectedSchedules.size + uiState.selectedEmploymentTypes.size,
-                        onClick = { onMobileFiltersToggle(true) },
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-            } else {
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(JobHeaderSurface)
+                    .padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -364,18 +360,134 @@ private fun JobSearchHeader(
                     )
                 }
             }
+        }
+    }
+}
 
-            if (layoutMode == JobsLayoutMode.Compact) {
-                JobSalaryRangeSlider(
-                    minBound = uiState.salaryRangeMin,
-                    maxBound = uiState.salaryRangeMax,
-                    selectedMin = uiState.salaryMin,
-                    selectedMax = uiState.salaryMax,
-                    onRangeChange = onSalaryRangeChange,
-                    modifier = Modifier.fillMaxWidth(),
+@Composable
+private fun JobMobileSearchBar(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    TextField(
+        value = query,
+        onValueChange = onQueryChange,
+        singleLine = true,
+        placeholder = {
+            Text(
+                "Search jobs, companies...",
+                color = TextMuted,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        },
+        leadingIcon = {
+            Text("🔍", style = MaterialTheme.typography.bodyMedium)
+        },
+        modifier = modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .clip(RoundedCornerShape(12.dp)),
+        shape = RoundedCornerShape(12.dp),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = CardDark,
+            unfocusedContainerColor = CardDark,
+            focusedTextColor = TextPrimary,
+            unfocusedTextColor = TextPrimary,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            cursorColor = JobAccentBlue,
+        ),
+    )
+}
+
+@Composable
+private fun JobMobileFilterIconButton(
+    activeFilterCount: Int,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(CardDark)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("☰", color = TextPrimary, style = MaterialTheme.typography.bodyLarge)
+        if (activeFilterCount > 0) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(6.dp)
+                    .size(18.dp)
+                    .clip(CircleShape)
+                    .background(JobAccentBlue),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = activeFilterCount.coerceAtMost(9).let {
+                        if (activeFilterCount > 9) "9+" else it.toString()
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
                 )
             }
         }
+    }
+}
+
+private fun JobsUiState.compactActiveFilterCount(): Int {
+    var count = selectedSchedules.size + selectedEmploymentTypes.size
+    if (locationQuery.isNotBlank()) count++
+    if (experienceQuery.isNotBlank()) count++
+    if (salaryMin > salaryRangeMin || salaryMax < salaryRangeMax) count++
+    return count
+}
+
+@Composable
+private fun JobDarkSearchField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    icon: String,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+    readOnly: Boolean = false,
+) {
+    Column(modifier = modifier) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = TextMuted,
+            modifier = Modifier.padding(bottom = 6.dp),
+        )
+        TextField(
+            value = value,
+            onValueChange = onValueChange,
+            readOnly = readOnly,
+            singleLine = true,
+            placeholder = {
+                Text(placeholder, color = TextMuted, style = MaterialTheme.typography.bodyMedium)
+            },
+            leadingIcon = {
+                Text(icon, style = MaterialTheme.typography.bodyMedium)
+            },
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp)),
+            shape = RoundedCornerShape(12.dp),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = CardDark,
+                unfocusedContainerColor = CardDark,
+                focusedTextColor = TextPrimary,
+                unfocusedTextColor = TextPrimary,
+                focusedIndicatorColor = Color.Transparent,
+                unfocusedIndicatorColor = Color.Transparent,
+                cursorColor = JobAccentBlue,
+            ),
+        )
     }
 }
 
@@ -432,6 +544,7 @@ private fun JobSalaryRangeSlider(
     selectedMax: Int,
     onRangeChange: (Int, Int) -> Unit,
     modifier: Modifier = Modifier,
+    darkTheme: Boolean = false,
 ) {
     val rangeSpan = (maxBound - minBound).coerceAtLeast(1).toFloat()
     var sliderMin by remember(selectedMin, minBound, maxBound) {
@@ -440,18 +553,21 @@ private fun JobSalaryRangeSlider(
     var sliderMax by remember(selectedMax, minBound, maxBound) {
         mutableFloatStateOf((selectedMax - minBound) / rangeSpan)
     }
+    val labelColor = if (darkTheme) TextMuted else JobTextMuted
+    val valueColor = if (darkTheme) TextPrimary else Color.White
+    val inactiveTrack = if (darkTheme) CardDark else JobHeaderDark
 
     Column(modifier = modifier) {
         Text(
             text = "Salary Range",
             style = MaterialTheme.typography.labelSmall,
-            color = JobTextMuted,
+            color = labelColor,
             modifier = Modifier.padding(bottom = 4.dp),
         )
         Text(
             text = "$${selectedMin.formatSalary()} – $${selectedMax.formatSalary()}",
             style = MaterialTheme.typography.labelMedium,
-            color = Color.White,
+            color = valueColor,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(bottom = 4.dp),
         )
@@ -468,33 +584,8 @@ private fun JobSalaryRangeSlider(
             colors = SliderDefaults.colors(
                 thumbColor = JobAccentBlue,
                 activeTrackColor = JobAccentBlue,
-                inactiveTrackColor = JobHeaderDark,
+                inactiveTrackColor = inactiveTrack,
             ),
-        )
-    }
-}
-
-@Composable
-private fun JobFiltersButton(
-    activeFilterCount: Int,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(
-        modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
-            .background(JobHeaderDark)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text("☰", color = Color.White)
-        Text(
-            text = if (activeFilterCount > 0) "Filters ($activeFilterCount)" else "Filters",
-            style = MaterialTheme.typography.bodyMedium,
-            color = Color.White,
-            modifier = Modifier.padding(start = 8.dp),
         )
     }
 }
@@ -565,19 +656,26 @@ private fun JobFilterSection(
     options: List<String>,
     selected: Set<String>,
     onToggle: (String) -> Unit,
+    darkTheme: Boolean = false,
 ) {
+    val surfaceColor = if (darkTheme) CardDark else JobSurface
+    val borderColor = if (darkTheme) GlassBorder else JobBorder
+    val titleColor = if (darkTheme) TextPrimary else JobTextPrimary
+    val optionColor = if (darkTheme) TextSecondary else JobTextSecondary
+    val mutedColor = if (darkTheme) TextMuted else JobTextMuted
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(JobSurface)
-            .border(1.dp, JobBorder, RoundedCornerShape(16.dp))
+            .background(surfaceColor)
+            .border(1.dp, borderColor, RoundedCornerShape(16.dp))
             .padding(16.dp),
     ) {
         Text(
             text = title,
             style = MaterialTheme.typography.titleSmall,
-            color = JobTextPrimary,
+            color = titleColor,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(bottom = 12.dp),
         )
@@ -594,14 +692,14 @@ private fun JobFilterSection(
                     onCheckedChange = { onToggle(option) },
                     colors = CheckboxDefaults.colors(
                         checkedColor = JobAccentBlue,
-                        uncheckedColor = JobTextMuted,
+                        uncheckedColor = mutedColor,
                         checkmarkColor = Color.White,
                     ),
                 )
                 Text(
                     text = option,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = JobTextSecondary,
+                    color = optionColor,
                 )
             }
         }
@@ -619,13 +717,14 @@ private fun JobResultsContent(
     modifier: Modifier = Modifier,
 ) {
     val horizontalPadding = if (layoutMode == JobsLayoutMode.Compact) 16.dp else 24.dp
+    val isCompact = layoutMode == JobsLayoutMode.Compact
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(gridColumns),
         contentPadding = PaddingValues(
             start = horizontalPadding,
             end = horizontalPadding,
-            top = 24.dp,
+            top = if (isCompact) 12.dp else 24.dp,
             bottom = 88.dp,
         ),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -637,6 +736,7 @@ private fun JobResultsContent(
                 count = uiState.filtered.size,
                 sort = uiState.sort,
                 onSortChange = onSortChange,
+                darkTheme = isCompact,
             )
         }
 
@@ -651,6 +751,7 @@ private fun JobResultsContent(
                     isSaved = job.id in uiState.savedJobIds,
                     onBookmarkToggle = { onBookmarkToggle(job.id) },
                     onClick = { onJobClick(job.id) },
+                    darkTheme = isCompact,
                 )
             }
         }
@@ -662,7 +763,15 @@ private fun JobResultsHeader(
     count: Int,
     sort: JobSort,
     onSortChange: (JobSort) -> Unit,
+    darkTheme: Boolean = false,
 ) {
+    val titleColor = if (darkTheme) TextPrimary else JobTextPrimary
+    val badgeBg = if (darkTheme) SurfacePurple else JobTagBackground
+    val badgeBorder = if (darkTheme) GlassBorder else JobBorder
+    val badgeText = if (darkTheme) TextSecondary else JobTextSecondary
+    val sortText = if (darkTheme) TextSecondary else JobTextSecondary
+    val sortIcon = if (darkTheme) TextMuted else JobTextMuted
+
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -672,21 +781,21 @@ private fun JobResultsHeader(
             Text(
                 text = "Recommended jobs",
                 style = MaterialTheme.typography.titleLarge,
-                color = JobTextPrimary,
+                color = titleColor,
                 fontWeight = FontWeight.Bold,
             )
             Box(
                 modifier = Modifier
                     .padding(start = 10.dp)
                     .clip(RoundedCornerShape(20.dp))
-                    .background(JobTagBackground)
-                    .border(1.dp, JobBorder, RoundedCornerShape(20.dp))
+                    .background(badgeBg)
+                    .border(1.dp, badgeBorder, RoundedCornerShape(20.dp))
                     .padding(horizontal = 10.dp, vertical = 4.dp),
             ) {
                 Text(
                     text = count.toString(),
                     style = MaterialTheme.typography.labelMedium,
-                    color = JobTextSecondary,
+                    color = badgeText,
                     fontWeight = FontWeight.SemiBold,
                 )
             }
@@ -708,11 +817,11 @@ private fun JobResultsHeader(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Text("☰", color = JobTextMuted, style = MaterialTheme.typography.bodySmall)
+            Text("☰", color = sortIcon, style = MaterialTheme.typography.bodySmall)
             Text(
                 text = "Sort by: ${sort.displayLabel()}",
                 style = MaterialTheme.typography.labelMedium,
-                color = JobTextSecondary,
+                color = sortText,
             )
         }
     }
@@ -725,8 +834,24 @@ private fun LuckyJobCard(
     isSaved: Boolean,
     onBookmarkToggle: () -> Unit,
     onClick: () -> Unit,
+    darkTheme: Boolean = false,
 ) {
-    val cardColor = JobCardPastels[job.cardTintIndex % JobCardPastels.size]
+    val cardColor = if (darkTheme) {
+        CardDark
+    } else {
+        JobCardPastels[job.cardTintIndex % JobCardPastels.size]
+    }
+    val dateColor = if (darkTheme) TextMuted else JobTextMuted
+    val companyColor = if (darkTheme) TextSecondary else JobTextSecondary
+    val titleColor = if (darkTheme) TextPrimary else JobTextPrimary
+    val avatarBg = if (darkTheme) SurfacePurple else JobSurface
+    val avatarText = if (darkTheme) TextPrimary else JobTextPrimary
+    val tagBg = if (darkTheme) SurfacePurple.copy(alpha = 0.6f) else JobSurface.copy(alpha = 0.85f)
+    val tagText = if (darkTheme) TextSecondary else JobTextSecondary
+    val salaryColor = if (darkTheme) TextPrimary else JobTextPrimary
+    val locationColor = if (darkTheme) TextMuted else JobTextMuted
+    val bookmarkTint = if (isSaved) JobAccentBlue else if (darkTheme) TextMuted else JobTextMuted
+    val cardBorder = if (darkTheme) GlassBorder else Color.Transparent
     val tags = job.buildTags()
 
     Column(
@@ -734,6 +859,10 @@ private fun LuckyJobCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(20.dp))
             .background(cardColor)
+            .then(
+                if (darkTheme) Modifier.border(1.dp, cardBorder, RoundedCornerShape(20.dp))
+                else Modifier,
+            )
             .clickable(onClick = onClick)
             .padding(16.dp),
     ) {
@@ -745,10 +874,10 @@ private fun LuckyJobCard(
             Text(
                 text = job.postedDate,
                 style = MaterialTheme.typography.labelSmall,
-                color = JobTextMuted,
+                color = dateColor,
             )
             SavedIcon(
-                tint = if (isSaved) JobAccentBlue else JobTextMuted,
+                tint = bookmarkTint,
                 size = 20.dp,
                 filled = isSaved,
                 modifier = Modifier.clickable(onClick = onBookmarkToggle),
@@ -766,14 +895,14 @@ private fun LuckyJobCard(
                 Text(
                     text = job.company,
                     style = MaterialTheme.typography.labelMedium,
-                    color = JobTextSecondary,
+                    color = companyColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     text = job.title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = JobTextPrimary,
+                    color = titleColor,
                     fontWeight = FontWeight.Bold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -784,13 +913,13 @@ private fun LuckyJobCard(
                 modifier = Modifier
                     .size(44.dp)
                     .clip(CircleShape)
-                    .background(JobSurface),
+                    .background(avatarBg),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = job.company.firstOrNull()?.uppercaseChar()?.toString() ?: "?",
                     style = MaterialTheme.typography.titleMedium,
-                    color = JobTextPrimary,
+                    color = avatarText,
                     fontWeight = FontWeight.Bold,
                 )
             }
@@ -805,13 +934,13 @@ private fun LuckyJobCard(
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(20.dp))
-                        .background(JobSurface.copy(alpha = 0.85f))
+                        .background(tagBg)
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 ) {
                     Text(
                         text = tag,
                         style = MaterialTheme.typography.labelSmall,
-                        color = JobTextSecondary,
+                        color = tagText,
                     )
                 }
             }
@@ -828,13 +957,13 @@ private fun LuckyJobCard(
                 Text(
                     text = job.salaryRange,
                     style = MaterialTheme.typography.titleSmall,
-                    color = JobTextPrimary,
+                    color = salaryColor,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
                     text = job.location,
                     style = MaterialTheme.typography.labelSmall,
-                    color = JobTextMuted,
+                    color = locationColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 2.dp),
@@ -843,7 +972,7 @@ private fun LuckyJobCard(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
-                    .background(JobPromoDark)
+                    .background(if (darkTheme) JobAccentBlue else JobPromoDark)
                     .clickable(onClick = onClick)
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             ) {
@@ -861,6 +990,10 @@ private fun LuckyJobCard(
 @Composable
 private fun JobMobileFiltersOverlay(
     uiState: JobsUiState,
+    onQueryChange: (String) -> Unit,
+    onLocationChange: (String) -> Unit,
+    onExperienceChange: (String) -> Unit,
+    onSalaryRangeChange: (Int, Int) -> Unit,
     onScheduleToggle: (String) -> Unit,
     onEmploymentTypeToggle: (String) -> Unit,
     onDismiss: () -> Unit,
@@ -868,16 +1001,16 @@ private fun JobMobileFiltersOverlay(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.45f))
+            .background(Color.Black.copy(alpha = 0.55f))
             .clickable(onClick = onDismiss),
     ) {
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .fillMaxHeight(0.85f)
+                .fillMaxHeight(0.9f)
                 .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
-                .background(JobSurface)
+                .background(BackgroundElevated)
                 .clickable(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() },
@@ -893,11 +1026,11 @@ private fun JobMobileFiltersOverlay(
                 Text(
                     text = "Filters",
                     style = MaterialTheme.typography.titleLarge,
-                    color = JobTextPrimary,
+                    color = TextPrimary,
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = "Done",
+                    text = "Apply",
                     style = MaterialTheme.typography.labelLarge,
                     color = JobAccentBlue,
                     fontWeight = FontWeight.SemiBold,
@@ -911,19 +1044,59 @@ private fun JobMobileFiltersOverlay(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                JobPromoCard()
+                JobDarkSearchField(
+                    value = uiState.query,
+                    onValueChange = onQueryChange,
+                    label = "Job Title",
+                    icon = "🔍",
+                    placeholder = "Designer",
+                )
+                JobDarkSearchField(
+                    value = uiState.locationQuery,
+                    onValueChange = onLocationChange,
+                    label = "Work Location",
+                    icon = "📍",
+                    placeholder = "City or remote",
+                )
+                JobDarkSearchField(
+                    value = uiState.experienceQuery,
+                    onValueChange = onExperienceChange,
+                    label = "Experience",
+                    icon = "💼",
+                    placeholder = "Senior, Mid, Junior",
+                )
+                JobDarkSearchField(
+                    value = "Per month",
+                    onValueChange = {},
+                    label = "Pay Frequency",
+                    icon = "🪙",
+                    placeholder = "Per month",
+                    readOnly = true,
+                )
+                JobSalaryRangeSlider(
+                    minBound = uiState.salaryRangeMin,
+                    maxBound = uiState.salaryRangeMax,
+                    selectedMin = uiState.salaryMin,
+                    selectedMax = uiState.salaryMax,
+                    onRangeChange = onSalaryRangeChange,
+                    modifier = Modifier.fillMaxWidth(),
+                    darkTheme = true,
+                )
                 JobFilterSection(
                     title = "Working Schedule",
                     options = WorkingScheduleFilters,
                     selected = uiState.selectedSchedules,
                     onToggle = onScheduleToggle,
+                    darkTheme = true,
                 )
                 JobFilterSection(
                     title = "Employment Type",
                     options = EmploymentTypeFilters,
                     selected = uiState.selectedEmploymentTypes,
                     onToggle = onEmploymentTypeToggle,
+                    darkTheme = true,
                 )
+                Spacer(modifier = Modifier.height(8.dp))
             }
         }
     }
