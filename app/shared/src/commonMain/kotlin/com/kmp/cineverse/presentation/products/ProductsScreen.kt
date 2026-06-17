@@ -13,21 +13,24 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +42,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
+import coil3.request.crossfade
 import com.kmp.cineverse.core.designsystem.ShopBackground
 import com.kmp.cineverse.core.designsystem.ShopCream
 import com.kmp.cineverse.core.designsystem.ShopDiscountBadge
@@ -60,7 +66,6 @@ import com.kmp.cineverse.presentation.state.ContentListUiState
 import com.kmp.cineverse.presentation.state.ProductUiModel
 import com.kmp.cineverse.presentation.state.formatPrice
 import com.kmp.cineverse.presentation.state.formatRating
-import kotlin.math.absoluteValue
 
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -74,6 +79,11 @@ fun ProductsScreen(
 ) {
     val columns = if (isWideLayoutPlatform) 4 else 2
     val listState = uiState.listState
+    val gridState = rememberLazyGridState()
+
+    LaunchedEffect(uiState.selectedCategory) {
+        gridState.animateScrollToItem(0)
+    }
 
     Column(
         modifier = modifier
@@ -87,27 +97,39 @@ fun ProductsScreen(
             is ContentListUiState.Error -> ErrorState(listState.message, onRetry)
             is ContentListUiState.Success -> {
                 when {
-                    listState.items.isEmpty() -> EmptyState("No products", "Check back later.")
+                    uiState.allItems.isEmpty() -> EmptyState("No products", "Check back later.")
+                    uiState.filteredItems.isEmpty() -> EmptyState(
+                        "No products in this category",
+                        "Try another category.",
+                    )
                     else -> {
-                        LazyColumn(
-                            contentPadding = PaddingValues(bottom = 88.dp),
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(columns),
+                            state = gridState,
+                            contentPadding = PaddingValues(
+                                start = if (isWideLayoutPlatform) 20.dp else 16.dp,
+                                end = if (isWideLayoutPlatform) 20.dp else 16.dp,
+                                bottom = 88.dp,
+                            ),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
                             modifier = Modifier.fillMaxSize(),
                         ) {
-                            item {
-                                ShopHeroBanner(productCount = listState.items.size)
+                            item(key = "hero", span = { GridItemSpan(maxLineSpan) }) {
+                                ShopHeroBanner(productCount = uiState.allItems.size)
                             }
-                            item {
+                            item(key = "categories", span = { GridItemSpan(maxLineSpan) }) {
                                 ShopCategoryTabs(
                                     categories = uiState.categories,
                                     selected = uiState.selectedCategory,
                                     onCategorySelected = onCategorySelected,
                                 )
                             }
-                            item {
+                            item(key = "header", span = { GridItemSpan(maxLineSpan) }) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 20.dp, vertical = 12.dp),
+                                        .padding(horizontal = 4.dp, vertical = 12.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
@@ -124,33 +146,14 @@ fun ProductsScreen(
                                     )
                                 }
                             }
-                            item {
-                                Column(
-                                    modifier = Modifier.padding(horizontal = if (isWideLayoutPlatform) 20.dp else 16.dp),
-                                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                                ) {
-                                    uiState.filteredItems.chunked(columns).forEach { rowItems ->
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(IntrinsicSize.Max),
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                        ) {
-                                            rowItems.forEach { product ->
-                                                ShopProductCard(
-                                                    product = product,
-                                                    onClick = { onProductClick(product.id) },
-                                                    modifier = Modifier
-                                                        .weight(1f)
-                                                        .fillMaxHeight(),
-                                                )
-                                            }
-                                            repeat(columns - rowItems.size) {
-                                                Spacer(modifier = Modifier.weight(1f))
-                                            }
-                                        }
-                                    }
-                                }
+                            items(
+                                items = uiState.filteredItems,
+                                key = { it.id },
+                            ) { product ->
+                                ShopProductCard(
+                                    product = product,
+                                    onClick = { onProductClick(product.id) },
+                                )
                             }
                         }
                     }
@@ -203,7 +206,7 @@ private fun ShopHeroBanner(productCount: Int) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(vertical = 12.dp)
             .height(if (isWideLayoutPlatform) 200.dp else 180.dp)
             .clip(RoundedCornerShape(20.dp))
             .background(
@@ -269,7 +272,7 @@ private fun ShopCategoryTabs(
         modifier = Modifier
             .fillMaxWidth()
             .horizontalScroll(scrollState)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         ShopCategoryChip(label = "All", selected = selected == null, onClick = { onCategorySelected(null) })
@@ -313,11 +316,9 @@ private fun ShopProductCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val discount = ((product.id.hashCode().absoluteValue % 35) + 15)
-    val originalPrice = product.price * (1 + discount / 100.0)
-
     Column(
         modifier = modifier
+            .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(ShopSurface)
             .clickable(onClick = onClick)
@@ -325,18 +326,16 @@ private fun ShopProductCard(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box {
-            AsyncImage(
-                model = product.imageUrl,
+            ShopProductImage(
+                url = product.imageUrl,
                 contentDescription = product.name,
-                contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(140.dp)
-                    .clip(RoundedCornerShape(12.dp)),
+                    .height(140.dp),
             )
-            if (discount >= 20) {
+            if (product.discountPercent >= 20) {
                 Text(
-                    text = "$discount% OFF",
+                    text = "${product.discountPercent}% OFF",
                     style = MaterialTheme.typography.labelSmall,
                     color = ShopTextPrimary,
                     fontWeight = FontWeight.Bold,
@@ -371,7 +370,7 @@ private fun ShopProductCard(
                     fontWeight = FontWeight.Bold,
                 )
                 Text(
-                    text = originalPrice.formatPrice(),
+                    text = product.originalPrice.formatPrice(),
                     style = MaterialTheme.typography.labelSmall,
                     color = ShopTextMuted,
                     textDecoration = TextDecoration.LineThrough,
@@ -384,7 +383,7 @@ private fun ShopProductCard(
             )
         }
         Text(
-            text = "${(product.id.hashCode().absoluteValue % 400) + 50} Reviews",
+            text = "${product.reviewCount} Reviews",
             style = MaterialTheme.typography.labelSmall,
             color = ShopTextMuted,
         )
@@ -404,6 +403,26 @@ private fun ShopProductCard(
             )
         }
     }
+}
+
+@Composable
+private fun ShopProductImage(
+    url: String?,
+    contentDescription: String?,
+    modifier: Modifier = Modifier,
+) {
+    AsyncImage(
+        model = ImageRequest.Builder(LocalPlatformContext.current)
+            .data(url)
+            .crossfade(true)
+            .memoryCacheKey(url)
+            .build(),
+        contentDescription = contentDescription,
+        contentScale = ContentScale.Crop,
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(ShopCream),
+    )
 }
 
 @Composable
@@ -432,8 +451,6 @@ fun ProductDetailsScreen(
             is ContentDetailUiState.Error -> ErrorState(uiState.message, onRetry, modifier = Modifier.fillMaxSize())
             is ContentDetailUiState.Success -> {
                 val p = uiState.item
-                val discount = ((p.id.hashCode().absoluteValue % 35) + 15)
-                val originalPrice = p.price * (1 + discount / 100.0)
 
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -451,14 +468,12 @@ fun ProductDetailsScreen(
                             modifier = contentWidth,
                             verticalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
-                            AsyncImage(
-                                model = p.imageUrl,
+                            ShopProductImage(
+                                url = p.imageUrl,
                                 contentDescription = p.name,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .aspectRatio(1.2f)
-                                    .clip(RoundedCornerShape(20.dp)),
-                                contentScale = ContentScale.Crop,
+                                    .aspectRatio(1.2f),
                             )
                             Text(
                                 text = p.name,
@@ -473,7 +488,7 @@ fun ProductDetailsScreen(
                                     fontWeight = FontWeight.Bold,
                                 )
                                 Text(
-                                    text = originalPrice.formatPrice(),
+                                    text = p.originalPrice.formatPrice(),
                                     style = MaterialTheme.typography.titleMedium,
                                     color = ShopTextMuted,
                                     textDecoration = TextDecoration.LineThrough,

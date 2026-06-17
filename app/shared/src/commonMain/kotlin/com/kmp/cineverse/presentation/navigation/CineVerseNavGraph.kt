@@ -179,6 +179,8 @@ private fun MainShellContent(
     sharedTransitionScope: androidx.compose.animation.SharedTransitionScope,
     animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope?,
 ) {
+    val productsViewModel = viewModel { ProductsViewModel(container.getProductsUseCase) }
+
     Box(modifier = Modifier.fillMaxSize()) {
         when (selectedSection) {
             AppSection.Movies -> {
@@ -201,13 +203,12 @@ private fun MainShellContent(
             }
 
             AppSection.Products -> {
-                val viewModel = viewModel { ProductsViewModel(container.getProductsUseCase) }
-                val uiState by viewModel.uiState.collectAsState()
+                val uiState by productsViewModel.uiState.collectAsState()
                 ProductsScreen(
                     uiState = uiState,
                     onProductClick = { onDetailOpen(DetailOverlay.Product(it)) },
-                    onCategorySelected = viewModel::selectCategory,
-                    onRetry = viewModel::retry,
+                    onCategorySelected = productsViewModel::selectCategory,
+                    onRetry = productsViewModel::retry,
                     sharedTransitionScope = sharedTransitionScope,
                 )
             }

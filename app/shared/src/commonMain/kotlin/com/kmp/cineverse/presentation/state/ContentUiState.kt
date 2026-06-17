@@ -36,6 +36,9 @@ data class ProductUiModel(
     val stock: Int,
     val description: String,
     val manufacturer: String,
+    val discountPercent: Int,
+    val originalPrice: Double,
+    val reviewCount: Int,
 )
 
 data class CartUiModel(
@@ -80,9 +83,25 @@ fun User.toUiModel() = UserUiModel(
 
 fun Todo.toUiModel() = TodoUiModel(id, title, description, completed, priorityLevel)
 
-fun Product.toUiModel() = ProductUiModel(
-    id, name, price, image, category, rating, stock, description, manufacturer,
-)
+fun Product.toUiModel(): ProductUiModel {
+    val hash = kotlin.math.abs(id.hashCode())
+    val discountPercent = (hash % 35) + 15
+    val reviewCount = (hash % 400) + 50
+    return ProductUiModel(
+        id = id,
+        name = name,
+        price = price,
+        imageUrl = image,
+        category = category,
+        rating = rating,
+        stock = stock,
+        description = description,
+        manufacturer = manufacturer,
+        discountPercent = discountPercent,
+        originalPrice = price * (1 + discountPercent / 100.0),
+        reviewCount = reviewCount,
+    )
+}
 
 fun Cart.toUiModel() = CartUiModel(
     id, orderId, items.size, totalQuantity, totalAmount,

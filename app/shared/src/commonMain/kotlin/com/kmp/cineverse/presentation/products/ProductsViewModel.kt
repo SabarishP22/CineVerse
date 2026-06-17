@@ -29,26 +29,25 @@ class ProductsViewModel(private val getProductsUseCase: GetProductsUseCase) : Vi
     init { load() }
 
     fun load() = viewModelScope.launch {
-        _uiState.value = ProductsUiState(listState = ContentListUiState.Loading)
+        val hasCachedItems = _uiState.value.allItems.isNotEmpty()
+        if (!hasCachedItems) {
+            _uiState.value = _uiState.value.copy(listState = ContentListUiState.Loading)
+        }
         when (val result = getProductsUseCase()) {
-            is AppResult.Success -> {
-                val items = result.data.map { it.toUiModel() }
-                val categories = items.map { it.category }.distinct().sorted()
-                _uiState.value = ProductsUiState(
-                    listState = ContentListUiState.Success(items),
-                    allItems = items,
-                    filteredItems = items,
-                    categories = categories,
-                )
+            is AppResult.Success -> applyProducts(result.data.map { it.toUiModel() })
+            is AppResult.Error -> {
+                if (!hasCachedItems) {
+                    _uiState.value = ProductsUiState(listState = ContentListUiState.Error(result.message))
+                }
             }
-            is AppResult.Error -> _uiState.value = ProductsUiState(listState = ContentListUiState.Error(result.message))
-            AppResult.Empty -> _uiState.value = ProductsUiState(listState = ContentListUiState.Success(emptyList()))
+            AppResult.Empty -> applyProducts(emptyList())
             AppResult.Loading -> Unit
         }
     }
 
     fun selectCategory(category: String?) {
         val current = _uiState.value
+        if (current.selectedCategory == category) return
         val filtered = if (category == null) {
             current.allItems
         } else {
@@ -57,11 +56,28 @@ class ProductsViewModel(private val getProductsUseCase: GetProductsUseCase) : Vi
         _uiState.value = current.copy(
             selectedCategory = category,
             filteredItems = filtered,
-            listState = ContentListUiState.Success(filtered),
         )
     }
 
     fun retry() = load()
+
+    private fun applyProducts(items: List<ProductUiModel>) {
+        val current = _uiState.value
+        val category = current.selectedCategory
+        val filtered = if (category == null) {
+            items
+        } else {
+            items.filter { it.category.equals(category, ignoreCase = true) }
+        }
+        val categories = items.map { it.category }.distinct().sorted()
+        _uiState.value = ProductsUiState(
+            listState = ContentListUiState.Success(items),
+            allItems = items,
+            filteredItems = filtered,
+            categories = categories,
+            selectedCategory = category,
+        )
+    }
 }
 
 class ProductDetailsViewModel(
