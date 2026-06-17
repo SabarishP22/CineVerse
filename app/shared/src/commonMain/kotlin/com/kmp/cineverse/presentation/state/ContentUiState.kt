@@ -2,6 +2,7 @@ package com.kmp.cineverse.presentation.state
 
 import com.kmp.cineverse.domain.blogs.Blog
 import com.kmp.cineverse.domain.carts.Cart
+import com.kmp.cineverse.domain.carts.CartItem
 import com.kmp.cineverse.domain.jobs.Job
 import com.kmp.cineverse.domain.photos.Photo
 import com.kmp.cineverse.domain.products.Product
@@ -41,6 +42,15 @@ data class ProductUiModel(
     val reviewCount: Int,
 )
 
+data class CartItemUiModel(
+    val id: String,
+    val productId: String,
+    val productName: String,
+    val productImageUrl: String?,
+    val quantity: Int,
+    val totalAmount: Double,
+)
+
 data class CartUiModel(
     val id: String,
     val orderId: Int,
@@ -48,6 +58,8 @@ data class CartUiModel(
     val totalQuantity: Int,
     val totalAmount: Double,
     val productNames: String,
+    val items: List<CartItemUiModel>,
+    val primaryImageUrl: String?,
 )
 
 data class PhotoUiModel(val id: String, val caption: String, val url: String)
@@ -103,9 +115,24 @@ fun Product.toUiModel(): ProductUiModel {
     )
 }
 
+fun CartItem.toUiModel() = CartItemUiModel(
+    id = id,
+    productId = productId,
+    productName = productName,
+    productImageUrl = productImage,
+    quantity = quantity,
+    totalAmount = totalAmount,
+)
+
 fun Cart.toUiModel() = CartUiModel(
-    id, orderId, items.size, totalQuantity, totalAmount,
-    items.take(3).joinToString { it.productName },
+    id = id,
+    orderId = orderId,
+    itemCount = items.size,
+    totalQuantity = totalQuantity,
+    totalAmount = totalAmount,
+    productNames = items.take(3).joinToString { it.productName },
+    items = items.map { it.toUiModel() },
+    primaryImageUrl = items.firstOrNull()?.productImage,
 )
 
 fun Photo.toUiModel() = PhotoUiModel(id, caption, photoUrl)
