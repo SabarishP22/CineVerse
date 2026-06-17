@@ -3,9 +3,13 @@ package com.kmp.cineverse.presentation.navigation
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -43,7 +47,7 @@ import com.kmp.cineverse.presentation.photos.PhotoViewerScreen
 import com.kmp.cineverse.presentation.photos.PhotoViewerViewModel
 import com.kmp.cineverse.presentation.photos.PhotosScreen
 import com.kmp.cineverse.presentation.photos.PhotosViewModel
-import com.kmp.cineverse.presentation.products.ProductDetailsScreen
+import com.kmp.cineverse.presentation.products.ProductDetailScreen
 import com.kmp.cineverse.presentation.products.ProductDetailsViewModel
 import com.kmp.cineverse.presentation.products.ProductsScreen
 import com.kmp.cineverse.presentation.products.ProductsViewModel
@@ -141,14 +145,35 @@ fun CineVerseNavGraph(
                     modifier = Modifier
                         .fillMaxSize()
                         .zIndex(1f),
-                    enter = fadeIn(animationSpec = tween(420)),
-                    exit = fadeOut(animationSpec = tween(360)),
+                    enter = fadeIn(
+                        animationSpec = spring(
+                            dampingRatio = 0.85f,
+                            stiffness = Spring.StiffnessLow,
+                        ),
+                        initialAlpha = 0.92f,
+                    ) + slideInVertically(
+                        animationSpec = spring(
+                            dampingRatio = 0.85f,
+                            stiffness = Spring.StiffnessLow,
+                        ),
+                        initialOffsetY = { it / 12 },
+                    ),
+                    exit = fadeOut(
+                        animationSpec = spring(
+                            dampingRatio = 0.85f,
+                            stiffness = Spring.StiffnessLow,
+                        ),
+                    ) + slideOutVertically(
+                        animationSpec = spring(
+                            dampingRatio = 0.85f,
+                            stiffness = Spring.StiffnessLow,
+                        ),
+                        targetOffsetY = { it / 12 },
+                    ),
                 ) {
                     SideEffect { detailAnimatedScope = this@AnimatedVisibility }
                     Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(BackgroundDark),
+                        modifier = Modifier.fillMaxSize(),
                     ) {
                         detailOverlay?.let { overlay ->
                             DetailOverlayContent(
@@ -411,7 +436,7 @@ private fun DetailOverlayContent(
                 ProductDetailsViewModel(overlay.id, container.getProductDetailsUseCase)
             }
             val uiState by viewModel.uiState.collectAsState()
-            ProductDetailsScreen(
+            ProductDetailScreen(
                 uiState = uiState,
                 productId = overlay.id,
                 previewProduct = overlay.preview,

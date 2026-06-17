@@ -10,9 +10,17 @@ object ComposeListKeys {
 
     fun lazyItemKey(scope: String, id: String, index: Int): String = "${scope}_${id}_$index"
 
-    fun sharedProductImageKey(productId: String): String = "product-image-$productId"
+    fun sharedProductImageKey(productId: String): String = "image-$productId"
 
-    fun sharedProductTitleKey(productId: String): String = "product-title-$productId"
+    fun sharedProductTitleKey(productId: String): String = "title-$productId"
+
+    fun sharedProductPriceKey(productId: String): String = "price-$productId"
+
+    fun sharedProductRatingKey(productId: String): String = "rating-$productId"
+
+    fun sharedProductDiscountKey(productId: String): String = "discount-$productId"
+
+    fun sharedProductContainerKey(productId: String): String = "container-$productId"
 
     fun sharedPosterKey(movieId: String): String = "poster-$movieId"
 
