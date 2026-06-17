@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -32,6 +34,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.kmp.cineverse.core.designsystem.AccentPurple
 import com.kmp.cineverse.core.designsystem.AccentPurpleLight
 import com.kmp.cineverse.core.designsystem.BackgroundDark
@@ -145,19 +148,43 @@ fun ProductListScreen(
 
 @Composable
 private fun ProductListTopBar() {
+    val isCompact = !isWideLayoutPlatform
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .background(CardDark)
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(
+                horizontal = if (isCompact) 16.dp else 20.dp,
+                vertical = if (isCompact) 12.dp else 14.dp,
+            ),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("🐾", style = MaterialTheme.typography.titleMedium)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(if (isCompact) 10.dp else 6.dp),
+        ) {
+            if (isCompact) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(AccentPurple),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text("🐾", style = MaterialTheme.typography.titleMedium)
+                }
+            } else {
+                Text("🐾", style = MaterialTheme.typography.titleMedium)
+            }
             Text(
-                text = "CineShop",
-                style = MaterialTheme.typography.titleLarge,
+                text = "Shopping",
+                style = if (isCompact) {
+                    MaterialTheme.typography.headlineSmall
+                } else {
+                    MaterialTheme.typography.titleLarge
+                },
                 color = TextPrimary,
                 fontWeight = FontWeight.Bold,
             )
@@ -174,10 +201,26 @@ private fun ProductListTopBar() {
                 }
             }
         }
-        Text(
-            text = "🛒",
-            style = MaterialTheme.typography.titleMedium,
-        )
+        Box(
+            modifier = if (isCompact) {
+                Modifier
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(SurfacePurple)
+            } else {
+                Modifier
+            },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "🛒",
+                style = if (isCompact) {
+                    MaterialTheme.typography.titleMedium
+                } else {
+                    MaterialTheme.typography.titleMedium
+                },
+            )
+        }
     }
 }
 
@@ -219,14 +262,18 @@ private fun ProductListHeroBanner(productCount: Int) {
             )
             Box(
                 modifier = Modifier
+                    .defaultMinSize(minHeight = 44.dp)
                     .clip(RoundedCornerShape(24.dp))
                     .background(ShopOrange)
-                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
+                contentAlignment = Alignment.Center,
             ) {
                 Text(
                     text = "Shop Premium Collection",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = Color.White,
+                    style = MaterialTheme.typography.bodyLarge.copy(
+                        color = Color.White,
+                        lineHeight = 22.sp,
+                    ),
                     fontWeight = FontWeight.SemiBold,
                 )
             }
