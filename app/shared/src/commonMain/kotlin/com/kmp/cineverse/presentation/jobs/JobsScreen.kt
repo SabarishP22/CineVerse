@@ -58,7 +58,6 @@ import com.kmp.cineverse.core.designsystem.BackgroundDark
 import com.kmp.cineverse.core.designsystem.CardDark
 import com.kmp.cineverse.core.designsystem.GlassBorder
 import com.kmp.cineverse.core.designsystem.JobAccentBlue
-import com.kmp.cineverse.core.designsystem.JobBackground
 import com.kmp.cineverse.core.designsystem.JobBorder
 import com.kmp.cineverse.core.designsystem.JobCardPastels
 import com.kmp.cineverse.core.designsystem.JobHeaderDark
@@ -139,7 +138,7 @@ fun JobsScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(if (isCompact) BackgroundDark else JobBackground),
+                .background(BackgroundDark),
         ) {
             JobSearchHeader(
                 uiState = uiState,
@@ -626,12 +625,14 @@ private fun JobFiltersSidebar(
             options = WorkingScheduleFilters,
             selected = uiState.selectedSchedules,
             onToggle = onScheduleToggle,
+            darkTheme = true,
         )
         JobFilterSection(
             title = "Employment Type",
             options = EmploymentTypeFilters,
             selected = uiState.selectedEmploymentTypes,
             onToggle = onEmploymentTypeToggle,
+            darkTheme = true,
         )
     }
 }
@@ -755,7 +756,7 @@ private fun JobResultsContent(
                 count = uiState.filtered.size,
                 sort = uiState.sort,
                 onSortChange = onSortChange,
-                darkTheme = isCompact,
+                darkTheme = true,
             )
         }
 
@@ -770,7 +771,7 @@ private fun JobResultsContent(
                     isSaved = job.id in uiState.savedJobIds,
                     onBookmarkToggle = { onBookmarkToggle(job.id) },
                     onClick = { onJobClick(job.id) },
-                    darkTheme = isCompact,
+                    darkTheme = true,
                 )
             }
         }
