@@ -169,6 +169,7 @@ fun BackHeader(title: String, onBack: () -> Unit, modifier: Modifier = Modifier)
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .padding(top = 8.dp, start = 10.dp, end = 10.dp)
             .screenHeaderInsets()
             .background(BackgroundDark),
         verticalAlignment = Alignment.CenterVertically,
