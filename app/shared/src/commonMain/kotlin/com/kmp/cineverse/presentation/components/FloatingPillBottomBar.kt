@@ -1,8 +1,17 @@
 package com.kmp.cineverse.presentation.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColor
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDp
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -10,6 +19,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -20,12 +30,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.kmp.cineverse.core.designsystem.NavActiveGreen
 import com.kmp.cineverse.core.designsystem.NavActiveLabel
@@ -33,6 +47,26 @@ import com.kmp.cineverse.core.designsystem.NavBarBackground
 import com.kmp.cineverse.core.designsystem.NavBarBorder
 import com.kmp.cineverse.core.designsystem.NavInactiveCircle
 import com.kmp.cineverse.presentation.navigation.MobileNavTab
+
+private val NavFloatSpring = spring<Float>(
+    dampingRatio = Spring.DampingRatioLowBouncy,
+    stiffness = Spring.StiffnessMediumLow,
+)
+
+private val NavColorSpring = spring<Color>(
+    dampingRatio = Spring.DampingRatioLowBouncy,
+    stiffness = Spring.StiffnessMediumLow,
+)
+
+private val NavLayoutSpring = spring<Dp>(
+    dampingRatio = Spring.DampingRatioNoBouncy,
+    stiffness = Spring.StiffnessMediumLow,
+)
+
+private val NavContentSizeSpring = spring<IntSize>(
+    dampingRatio = Spring.DampingRatioLowBouncy,
+    stiffness = Spring.StiffnessMediumLow,
+)
 
 @Composable
 fun FloatingPillBottomBar(
@@ -58,84 +92,131 @@ fun FloatingPillBottomBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             MobileNavTab.entries.forEach { tab ->
-                val label = tab.label()
-                val selected = selectedTab == tab
-                if (selected) {
-                    ActivePillNavItem(
-                        label = label,
-                        onClick = { onTabSelected(tab) },
-                    ) {
-                        TabIcon(tab = tab, tint = Color.White, filled = true)
-                    }
-                } else {
-                    InactiveCircleNavItem(onClick = { onTabSelected(tab) }) {
-                        TabIcon(tab = tab, tint = Color.White, filled = false)
-                    }
-                }
+                MorphingNavItem(
+                    label = tab.label(),
+                    selected = selectedTab == tab,
+                    onClick = { onTabSelected(tab) },
+                    tab = tab,
+                )
             }
         }
     }
 }
 
 @Composable
-private fun ActivePillNavItem(
+private fun MorphingNavItem(
     label: String,
+    selected: Boolean,
     onClick: () -> Unit,
-    icon: @Composable () -> Unit,
+    tab: MobileNavTab,
 ) {
+    val transition = updateTransition(targetState = selected, label = "navItem")
     val interactionSource = remember { MutableInteractionSource() }
+
+    val containerColor by transition.animateColor(
+        transitionSpec = { NavColorSpring },
+        label = "containerColor",
+    ) { active ->
+        if (active) Color.White else NavInactiveCircle
+    }
+
+    val iconContainerSize by transition.animateDp(
+        transitionSpec = { NavLayoutSpring },
+        label = "iconSize",
+    ) { active ->
+        if (active) 36.dp else 48.dp
+    }
+
+    val iconBgColor by transition.animateColor(
+        transitionSpec = { NavColorSpring },
+        label = "iconBgColor",
+    ) { active ->
+        if (active) NavActiveGreen else NavInactiveCircle
+    }
+
+    val startPadding by transition.animateDp(
+        transitionSpec = { NavLayoutSpring },
+        label = "startPadding",
+    ) { active ->
+        if (active) 6.dp else 0.dp
+    }
+
+    val endPadding by transition.animateDp(
+        transitionSpec = { NavLayoutSpring },
+        label = "endPadding",
+    ) { active ->
+        if (active) 18.dp else 0.dp
+    }
+
+    val iconScale by transition.animateFloat(
+        transitionSpec = {
+            spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessHigh,
+            )
+        },
+        label = "iconScale",
+    ) { active ->
+        if (active) 1f else 0.92f
+    }
+
+    val labelSpacing by transition.animateDp(
+        transitionSpec = { NavLayoutSpring },
+        label = "labelSpacing",
+    ) { active ->
+        if (active) 12.dp else 0.dp
+    }
+
     Row(
         modifier = Modifier
-            .animateContentSize(
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = Spring.StiffnessMedium,
-                ),
-            )
+            .animateContentSize(animationSpec = NavContentSizeSpring)
+            .defaultMinSize(minWidth = 48.dp)
             .height(48.dp)
             .clip(RoundedCornerShape(50))
-            .background(Color.White)
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
-            .padding(start = 6.dp, end = 18.dp),
+            .background(containerColor)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = null,
+                onClick = onClick,
+            )
+            .padding(
+                start = startPadding.coerceAtLeast(0.dp),
+                end = endPadding.coerceAtLeast(0.dp),
+            ),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(labelSpacing.coerceAtLeast(0.dp)),
     ) {
         Box(
             modifier = Modifier
-                .size(36.dp)
+                .size(iconContainerSize.coerceAtLeast(0.dp))
                 .clip(CircleShape)
-                .background(NavActiveGreen),
+                .background(iconBgColor),
             contentAlignment = Alignment.Center,
         ) {
-            Box(modifier = Modifier.size(20.dp), contentAlignment = Alignment.Center) {
-                icon()
+            Box(
+                modifier = Modifier
+                    .size(20.dp)
+                    .graphicsLayer {
+                        scaleX = iconScale
+                        scaleY = iconScale
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                TabIcon(tab = tab, tint = Color.White, filled = selected)
             }
         }
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.SemiBold,
-            color = NavActiveLabel,
-        )
-    }
-}
 
-@Composable
-private fun InactiveCircleNavItem(
-    onClick: () -> Unit,
-    icon: @Composable () -> Unit,
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    Box(
-        modifier = Modifier
-            .size(48.dp)
-            .clip(CircleShape)
-            .background(NavInactiveCircle)
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(modifier = Modifier.size(22.dp), contentAlignment = Alignment.Center) {
-            icon()
+        AnimatedVisibility(
+            visible = selected,
+            enter = fadeIn(NavFloatSpring) + expandHorizontally(NavContentSizeSpring),
+            exit = fadeOut(NavFloatSpring) + shrinkHorizontally(NavContentSizeSpring),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                color = NavActiveLabel,
+            )
         }
     }
 }
