@@ -83,11 +83,11 @@ fun FloatingPillBottomBar(
     ) {
         Row(
             modifier = Modifier
-                .height(64.dp)
+                .height(72.dp)
                 .clip(RoundedCornerShape(50))
                 .background(NavBarBackground)
                 .border(1.dp, NavBarBorder, RoundedCornerShape(50))
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .padding(horizontal = 12.dp, vertical = 9.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -124,7 +124,7 @@ private fun MorphingNavItem(
         transitionSpec = { NavLayoutSpring },
         label = "iconSize",
     ) { active ->
-        if (active) 36.dp else 48.dp
+        if (active) 40.dp else 54.dp
     }
 
     val iconBgColor by transition.animateColor(
@@ -170,8 +170,8 @@ private fun MorphingNavItem(
     Row(
         modifier = Modifier
             .animateContentSize(animationSpec = NavContentSizeSpring)
-            .defaultMinSize(minWidth = 48.dp)
-            .height(48.dp)
+            .defaultMinSize(minWidth = 54.dp)
+            .height(54.dp)
             .clip(RoundedCornerShape(50))
             .background(containerColor)
             .clickable(
@@ -195,7 +195,7 @@ private fun MorphingNavItem(
         ) {
             Box(
                 modifier = Modifier
-                    .size(20.dp)
+                    .size(22.dp)
                     .graphicsLayer {
                         scaleX = iconScale
                         scaleY = iconScale
@@ -228,11 +228,11 @@ private fun TabIcon(
     filled: Boolean,
 ) {
     when (tab) {
-        MobileNavTab.Movies -> HomeIcon(tint = tint, filled = filled, size = 20.dp)
-        MobileNavTab.Products -> ProductsIcon(tint = tint, filled = filled, size = 20.dp)
-        MobileNavTab.Explore -> BellIcon(tint = tint, filled = filled, size = 20.dp)
-        MobileNavTab.Jobs -> JobsListIcon(tint = tint, filled = filled, size = 20.dp)
-        MobileNavTab.Profile -> ProfileIcon(tint = tint, filled = filled, size = 20.dp)
+        MobileNavTab.Movies -> HomeIcon(tint = tint, filled = filled, size = 22.dp)
+        MobileNavTab.Products -> ProductsIcon(tint = tint, filled = filled, size = 22.dp)
+        MobileNavTab.Explore -> BellIcon(tint = tint, filled = filled, size = 22.dp)
+        MobileNavTab.Jobs -> JobsListIcon(tint = tint, filled = filled, size = 22.dp)
+        MobileNavTab.Profile -> SearchIcon(tint = tint, size = 22.dp)
     }
 }
 
@@ -241,5 +241,5 @@ private fun MobileNavTab.label(): String = when (this) {
     MobileNavTab.Products -> "Shop"
     MobileNavTab.Explore -> "Explore"
     MobileNavTab.Jobs -> "Jobs"
-    MobileNavTab.Profile -> "Profile"
+    MobileNavTab.Profile -> "Search"
 }
