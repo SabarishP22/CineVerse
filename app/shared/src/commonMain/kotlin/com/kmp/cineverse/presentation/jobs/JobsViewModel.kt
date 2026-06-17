@@ -59,7 +59,10 @@ class JobsViewModel(private val getJobsUseCase: GetJobsUseCase) : ViewModel() {
     init { load() }
 
     fun load() = viewModelScope.launch {
-        _uiState.update { it.copy(listState = ContentListUiState.Loading) }
+        val hasCached = allJobs.isNotEmpty()
+        if (!hasCached) {
+            _uiState.update { it.copy(listState = ContentListUiState.Loading) }
+        }
         when (val result = getJobsUseCase()) {
             is AppResult.Success -> {
                 allJobs.clear()
@@ -76,7 +79,11 @@ class JobsViewModel(private val getJobsUseCase: GetJobsUseCase) : ViewModel() {
                 }
                 publish()
             }
-            is AppResult.Error -> _uiState.update { it.copy(listState = ContentListUiState.Error(result.message)) }
+            is AppResult.Error -> {
+                if (!hasCached) {
+                    _uiState.update { it.copy(listState = ContentListUiState.Error(result.message)) }
+                }
+            }
             AppResult.Empty -> {
                 allJobs.clear()
                 publish()

@@ -12,6 +12,9 @@ class TodosRepositoryImpl(
     private var cache: List<Todo> = emptyList()
 
     override suspend fun getTodos(): AppResult<List<Todo>> = try {
+        if (cache.isNotEmpty()) {
+            return AppResult.Success(cache)
+        }
         val todos = apiService.getTodos().map { it.toDomain() }
         cache = todos
         if (todos.isEmpty()) AppResult.Empty else AppResult.Success(todos)

@@ -12,6 +12,9 @@ class UsersRepositoryImpl(
     private val cache = linkedMapOf<String, User>()
 
     override suspend fun getUsers(): AppResult<List<User>> = try {
+        if (cache.isNotEmpty()) {
+            return AppResult.Success(cache.values.toList())
+        }
         val users = apiService.getUsers().map { it.toDomain() }
         users.forEach { cache[it.id] = it }
         if (users.isEmpty()) AppResult.Empty else AppResult.Success(users)

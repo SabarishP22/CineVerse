@@ -12,6 +12,9 @@ class PhotosRepositoryImpl(
     private val cache = linkedMapOf<String, Photo>()
 
     override suspend fun getPhotos(): AppResult<List<Photo>> = try {
+        if (cache.isNotEmpty()) {
+            return AppResult.Success(cache.values.toList())
+        }
         val photos = apiService.getPhotos().map { it.toDomain() }
         photos.forEach { cache[it.id] = it }
         if (photos.isEmpty()) AppResult.Empty else AppResult.Success(photos)

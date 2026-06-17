@@ -16,7 +16,8 @@ import com.kmp.cineverse.domain.carts.Cart
 import com.kmp.cineverse.domain.carts.CartsRepository
 import com.kmp.cineverse.domain.photos.Photo
 import com.kmp.cineverse.domain.photos.PhotosRepository
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 
 class GetUsersUseCase(private val repository: UsersRepository) {
     suspend operator fun invoke(): AppResult<List<User>> = repository.getUsers()
@@ -73,16 +74,17 @@ class WarmGlobalSearchCacheUseCase(
     private val photosRepository: PhotosRepository,
     private val blogsRepository: BlogsRepository,
 ) {
-    suspend operator fun invoke() {
-        movieRepository.warmSearchCache(maxPages = 1)
-        delay(500)
-        productsRepository.getProducts()
-        delay(500)
-        jobsRepository.getJobs()
-        delay(500)
-        photosRepository.getPhotos()
-        delay(500)
-        blogsRepository.getBlogs()
+    suspend operator fun invoke() = coroutineScope {
+        val movies = async { movieRepository.warmSearchCache(maxPages = 1) }
+        val products = async { productsRepository.getProducts() }
+        val jobs = async { jobsRepository.getJobs() }
+        val photos = async { photosRepository.getPhotos() }
+        val blogs = async { blogsRepository.getBlogs() }
+        movies.await()
+        products.await()
+        jobs.await()
+        photos.await()
+        blogs.await()
     }
 }
 

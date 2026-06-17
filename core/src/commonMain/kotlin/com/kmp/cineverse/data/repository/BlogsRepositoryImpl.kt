@@ -12,6 +12,9 @@ class BlogsRepositoryImpl(
     private val cache = linkedMapOf<String, Blog>()
 
     override suspend fun getBlogs(): AppResult<List<Blog>> = try {
+        if (cache.isNotEmpty()) {
+            return AppResult.Success(cache.values.toList())
+        }
         val blogs = apiService.getBlogs().map { it.toDomain() }
         blogs.forEach { cache[it.id] = it }
         if (blogs.isEmpty()) AppResult.Empty else AppResult.Success(blogs)

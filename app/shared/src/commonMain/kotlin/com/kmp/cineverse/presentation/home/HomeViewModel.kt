@@ -38,10 +38,13 @@ class HomeViewModel(
 
     fun loadMovies() {
         viewModelScope.launch {
-            _uiState.value = HomeUiState.Loading
-            currentPage = 1
-            allMovies.clear()
-            fetchPage(page = 1, replace = true)
+            val hasCachedMovies = allMovies.isNotEmpty()
+            if (!hasCachedMovies) {
+                _uiState.value = HomeUiState.Loading
+                currentPage = 1
+                allMovies.clear()
+            }
+            fetchPage(page = 1, replace = !hasCachedMovies)
         }
     }
 
@@ -66,7 +69,12 @@ class HomeViewModel(
         publishSuccess()
     }
 
-    fun retry() = loadMovies()
+    fun retry() {
+        allMovies.clear()
+        currentPage = 1
+        lastPage = 1
+        loadMovies()
+    }
 
     private suspend fun fetchPage(page: Int, replace: Boolean) {
         when (val result = getMoviesUseCase(page)) {

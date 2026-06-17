@@ -12,6 +12,9 @@ class ProductsRepositoryImpl(
     private val cache = linkedMapOf<String, Product>()
 
     override suspend fun getProducts(): AppResult<List<Product>> = try {
+        if (cache.isNotEmpty()) {
+            return AppResult.Success(cache.values.toList())
+        }
         val products = apiService.getProducts().map { it.toDomain() }
         products.forEach { cache[it.id] = it }
         if (products.isEmpty()) AppResult.Empty else AppResult.Success(products)

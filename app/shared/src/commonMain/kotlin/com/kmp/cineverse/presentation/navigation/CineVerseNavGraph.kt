@@ -156,24 +156,40 @@ private fun MainShellContent(
     onJobsFiltersVisibilityChange: (Boolean) -> Unit,
     onDetailOpen: (DetailOverlay) -> Unit,
 ) {
+    val homeViewModel = viewModel {
+        HomeViewModel(
+            getMoviesUseCase = container.getMoviesUseCase,
+            genreFilterUseCase = container.genreFilterUseCase,
+        )
+    }
     val productsViewModel = viewModel { ProductsViewModel(container.getProductsUseCase) }
+    val jobsViewModel = viewModel { JobsViewModel(container.getJobsUseCase) }
+    val usersViewModel = viewModel { UsersViewModel(container.getUsersUseCase) }
+    val todosViewModel = viewModel { TodosViewModel(container.getTodosUseCase) }
+    val cartsViewModel = viewModel { CartsViewModel(container.getCartsUseCase) }
+    val photosViewModel = viewModel { PhotosViewModel(container.getPhotosUseCase) }
+    val blogsViewModel = viewModel { BlogsViewModel(container.getBlogsUseCase) }
+    val globalSearchViewModel = viewModel {
+        GlobalSearchViewModel(
+            globalSearchUseCase = container.globalSearchUseCase,
+            warmGlobalSearchCacheUseCase = container.warmGlobalSearchCacheUseCase,
+        )
+    }
+
+    LaunchedEffect(Unit) {
+        container.prefetchAppDataUseCase()
+    }
 
     Box(modifier = Modifier.fillMaxSize()) {
         when (selectedSection) {
             AppSection.Movies -> {
-                val viewModel = viewModel {
-                    HomeViewModel(
-                        getMoviesUseCase = container.getMoviesUseCase,
-                        genreFilterUseCase = container.genreFilterUseCase,
-                    )
-                }
-                val uiState by viewModel.uiState.collectAsState()
+                val uiState by homeViewModel.uiState.collectAsState()
                 HomeScreen(
                     uiState = uiState,
                     onMovieClick = { onDetailOpen(DetailOverlay.Movie(it)) },
-                    onCategorySelected = viewModel::selectCategory,
-                    onLoadMore = viewModel::loadNextPage,
-                    onRetry = viewModel::retry,
+                    onCategorySelected = homeViewModel::selectCategory,
+                    onLoadMore = homeViewModel::loadNextPage,
+                    onRetry = homeViewModel::retry,
                 )
             }
 
@@ -188,70 +204,64 @@ private fun MainShellContent(
             }
 
             AppSection.Jobs -> {
-                val viewModel = viewModel { JobsViewModel(container.getJobsUseCase) }
-                val uiState by viewModel.uiState.collectAsState()
+                val uiState by jobsViewModel.uiState.collectAsState()
                 JobsScreen(
                     uiState = uiState,
-                    onQueryChange = viewModel::onQueryChange,
-                    onLocationChange = viewModel::onLocationChange,
-                    onExperienceChange = viewModel::onExperienceChange,
-                    onRemoteToggle = viewModel::onRemoteToggle,
-                    onSortChange = viewModel::onSortChange,
-                    onSalaryRangeChange = viewModel::onSalaryRangeChange,
-                    onScheduleToggle = viewModel::onScheduleToggle,
-                    onEmploymentTypeToggle = viewModel::onEmploymentTypeToggle,
-                    onBookmarkToggle = viewModel::onBookmarkToggle,
-                    onMobileFiltersToggle = viewModel::onMobileFiltersToggle,
+                    onQueryChange = jobsViewModel::onQueryChange,
+                    onLocationChange = jobsViewModel::onLocationChange,
+                    onExperienceChange = jobsViewModel::onExperienceChange,
+                    onRemoteToggle = jobsViewModel::onRemoteToggle,
+                    onSortChange = jobsViewModel::onSortChange,
+                    onSalaryRangeChange = jobsViewModel::onSalaryRangeChange,
+                    onScheduleToggle = jobsViewModel::onScheduleToggle,
+                    onEmploymentTypeToggle = jobsViewModel::onEmploymentTypeToggle,
+                    onBookmarkToggle = jobsViewModel::onBookmarkToggle,
+                    onMobileFiltersToggle = jobsViewModel::onMobileFiltersToggle,
                     onMobileFiltersVisibilityChange = onJobsFiltersVisibilityChange,
                     onJobClick = { onDetailOpen(DetailOverlay.Job(it)) },
-                    onRetry = viewModel::retry,
+                    onRetry = jobsViewModel::retry,
                 )
             }
 
             AppSection.Users -> {
-                val viewModel = viewModel { UsersViewModel(container.getUsersUseCase) }
-                val uiState by viewModel.uiState.collectAsState()
+                val uiState by usersViewModel.uiState.collectAsState()
                 UsersScreen(
                     uiState = uiState,
                     onUserClick = { onDetailOpen(DetailOverlay.User(it)) },
-                    onRetry = viewModel::retry,
+                    onRetry = usersViewModel::retry,
                 )
             }
 
             AppSection.Todos -> {
-                val viewModel = viewModel { TodosViewModel(container.getTodosUseCase) }
-                val uiState by viewModel.uiState.collectAsState()
+                val uiState by todosViewModel.uiState.collectAsState()
                 TodosScreen(
                     uiState = uiState,
-                    onQueryChange = viewModel::onQueryChange,
-                    onFilterChange = viewModel::onFilterChange,
-                    onRetry = viewModel::retry,
+                    onQueryChange = todosViewModel::onQueryChange,
+                    onFilterChange = todosViewModel::onFilterChange,
+                    onRetry = todosViewModel::retry,
                 )
             }
 
             AppSection.Carts -> {
-                val viewModel = viewModel { CartsViewModel(container.getCartsUseCase) }
-                val uiState by viewModel.uiState.collectAsState()
-                CartsScreen(uiState = uiState, onRetry = viewModel::retry)
+                val uiState by cartsViewModel.uiState.collectAsState()
+                CartsScreen(uiState = uiState, onRetry = cartsViewModel::retry)
             }
 
             AppSection.Photos -> {
-                val viewModel = viewModel { PhotosViewModel(container.getPhotosUseCase) }
-                val uiState by viewModel.uiState.collectAsState()
+                val uiState by photosViewModel.uiState.collectAsState()
                 PhotosScreen(
                     uiState = uiState,
                     onPhotoClick = { onDetailOpen(DetailOverlay.Photo(it)) },
-                    onRetry = viewModel::retry,
+                    onRetry = photosViewModel::retry,
                 )
             }
 
             AppSection.Blogs -> {
-                val viewModel = viewModel { BlogsViewModel(container.getBlogsUseCase) }
-                val uiState by viewModel.uiState.collectAsState()
+                val uiState by blogsViewModel.uiState.collectAsState()
                 BlogsScreen(
                     uiState = uiState,
                     onBlogClick = { onDetailOpen(DetailOverlay.Blog(it)) },
-                    onRetry = viewModel::retry,
+                    onRetry = blogsViewModel::retry,
                 )
             }
 
@@ -263,17 +273,11 @@ private fun MainShellContent(
             }
 
             AppSection.GlobalSearch -> {
-                val viewModel = viewModel {
-                    GlobalSearchViewModel(
-                        globalSearchUseCase = container.globalSearchUseCase,
-                        warmGlobalSearchCacheUseCase = container.warmGlobalSearchCacheUseCase,
-                    )
-                }
-                val uiState by viewModel.uiState.collectAsState()
+                val uiState by globalSearchViewModel.uiState.collectAsState()
                 GlobalSearchScreen(
                     uiState = uiState,
-                    onQueryChange = viewModel::onQueryChange,
-                    onCategorySelected = viewModel::onCategorySelected,
+                    onQueryChange = globalSearchViewModel::onQueryChange,
+                    onCategorySelected = globalSearchViewModel::onCategorySelected,
                     onMovieClick = { onDetailOpen(DetailOverlay.Movie(it)) },
                     onProductClick = { onDetailOpen(DetailOverlay.Product(it)) },
                     onJobClick = { onDetailOpen(DetailOverlay.Job(it)) },

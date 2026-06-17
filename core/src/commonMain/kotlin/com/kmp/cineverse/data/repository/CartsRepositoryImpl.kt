@@ -12,6 +12,9 @@ class CartsRepositoryImpl(
     private var cache: List<Cart> = emptyList()
 
     override suspend fun getCarts(): AppResult<List<Cart>> = try {
+        if (cache.isNotEmpty()) {
+            return AppResult.Success(cache)
+        }
         val carts = apiService.getCarts().toCarts()
         cache = carts
         if (carts.isEmpty()) AppResult.Empty else AppResult.Success(carts)

@@ -27,7 +27,10 @@ class BlogsViewModel(private val getBlogsUseCase: GetBlogsUseCase) : ViewModel()
     init { load() }
 
     fun load() = viewModelScope.launch {
-        _uiState.value = BlogsUiState(listState = ContentListUiState.Loading)
+        val hasCached = _uiState.value.articles.isNotEmpty() || _uiState.value.featured != null
+        if (!hasCached) {
+            _uiState.value = BlogsUiState(listState = ContentListUiState.Loading)
+        }
         when (val result = getBlogsUseCase()) {
             is AppResult.Success -> {
                 val items = result.data.map { it.toUiModel() }
@@ -37,7 +40,11 @@ class BlogsViewModel(private val getBlogsUseCase: GetBlogsUseCase) : ViewModel()
                     articles = items.drop(1),
                 )
             }
-            is AppResult.Error -> _uiState.value = BlogsUiState(listState = ContentListUiState.Error(result.message))
+            is AppResult.Error -> {
+                if (!hasCached) {
+                    _uiState.value = BlogsUiState(listState = ContentListUiState.Error(result.message))
+                }
+            }
             AppResult.Empty -> _uiState.value = BlogsUiState(listState = ContentListUiState.Success(emptyList()))
             AppResult.Loading -> Unit
         }

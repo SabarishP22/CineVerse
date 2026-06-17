@@ -12,6 +12,9 @@ class JobsRepositoryImpl(
     private val cache = linkedMapOf<String, Job>()
 
     override suspend fun getJobs(): AppResult<List<Job>> = try {
+        if (cache.isNotEmpty()) {
+            return AppResult.Success(cache.values.toList())
+        }
         val jobs = apiService.getJobs().map { it.toDomain() }
         jobs.forEach { cache[it.id] = it }
         if (jobs.isEmpty()) AppResult.Empty else AppResult.Success(jobs)

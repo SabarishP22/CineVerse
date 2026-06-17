@@ -26,17 +26,13 @@ class SearchViewModel(
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
 
     private val queryFlow = MutableStateFlow("")
+    private var cacheWarmed = false
 
     init {
-        viewModelScope.launch {
-            warmSearchCacheUseCase()
-            refreshResultsForCurrentQuery()
-        }
-
         queryFlow
             .debounce(300)
             .distinctUntilChanged()
-            .onEach { query -> publishResults(query) }
+            .onEach { query -> handleQuery(query) }
             .launchIn(viewModelScope)
     }
 
@@ -44,16 +40,21 @@ class SearchViewModel(
         queryFlow.value = query
     }
 
-    private fun refreshResultsForCurrentQuery() {
-        publishResults(queryFlow.value)
-    }
-
-    private fun publishResults(query: String) {
+    private suspend fun handleQuery(query: String) {
         if (query.isBlank()) {
             _uiState.value = SearchUiState.Idle
             return
         }
 
+        if (!cacheWarmed) {
+            cacheWarmed = true
+            warmSearchCacheUseCase(maxPages = 5)
+        }
+
+        publishResults(query)
+    }
+
+    private fun publishResults(query: String) {
         val results = searchMoviesUseCase(query)
         _uiState.value = if (results.isEmpty()) {
             SearchUiState.Empty

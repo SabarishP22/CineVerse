@@ -30,7 +30,7 @@ class SearchMoviesUseCase(
 class WarmSearchCacheUseCase(
     private val repository: MovieRepository,
 ) {
-    suspend operator fun invoke(maxPages: Int = 100) = repository.warmSearchCache(Int.MAX_VALUE)
+    suspend operator fun invoke(maxPages: Int = 5) = repository.warmSearchCache(maxPages)
 }
 
 class GetSimilarMoviesUseCase(

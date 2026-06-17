@@ -33,14 +33,21 @@ class TodosViewModel(private val getTodosUseCase: GetTodosUseCase) : ViewModel()
     init { load() }
 
     fun load() = viewModelScope.launch {
-        _uiState.update { it.copy(listState = ContentListUiState.Loading) }
+        val hasCached = allTodos.isNotEmpty()
+        if (!hasCached) {
+            _uiState.update { it.copy(listState = ContentListUiState.Loading) }
+        }
         when (val result = getTodosUseCase()) {
             is AppResult.Success -> {
                 allTodos.clear()
                 allTodos.addAll(result.data.map { it.toUiModel() })
                 publish()
             }
-            is AppResult.Error -> _uiState.update { it.copy(listState = ContentListUiState.Error(result.message)) }
+            is AppResult.Error -> {
+                if (!hasCached) {
+                    _uiState.update { it.copy(listState = ContentListUiState.Error(result.message)) }
+                }
+            }
             AppResult.Empty -> { allTodos.clear(); publish() }
             AppResult.Loading -> Unit
         }

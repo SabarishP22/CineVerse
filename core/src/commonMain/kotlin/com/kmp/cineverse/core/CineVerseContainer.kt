@@ -35,6 +35,7 @@ import com.kmp.cineverse.domain.usecase.GetTodosUseCase
 import com.kmp.cineverse.domain.usecase.GetUserDetailsUseCase
 import com.kmp.cineverse.domain.usecase.GetUsersUseCase
 import com.kmp.cineverse.domain.usecase.GlobalSearchUseCase
+import com.kmp.cineverse.domain.usecase.PrefetchAppDataUseCase
 import com.kmp.cineverse.domain.usecase.SearchMoviesUseCase
 import com.kmp.cineverse.domain.usecase.WarmGlobalSearchCacheUseCase
 import com.kmp.cineverse.domain.usecase.WarmSearchCacheUseCase
@@ -79,5 +80,16 @@ class CineVerseContainer {
     )
     val globalSearchUseCase = GlobalSearchUseCase(
         movieRepository, productsRepository, jobsRepository, photosRepository, blogsRepository,
+    )
+
+    val prefetchAppDataUseCase = PrefetchAppDataUseCase(
+        getMoviesUseCase = getMoviesUseCase,
+        getProductsUseCase = getProductsUseCase,
+        getJobsUseCase = getJobsUseCase,
+        getUsersUseCase = getUsersUseCase,
+        getTodosUseCase = getTodosUseCase,
+        getCartsUseCase = getCartsUseCase,
+        getPhotosUseCase = getPhotosUseCase,
+        getBlogsUseCase = getBlogsUseCase,
     )
 }

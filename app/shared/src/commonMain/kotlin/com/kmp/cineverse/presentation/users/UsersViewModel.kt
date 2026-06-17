@@ -21,10 +21,20 @@ class UsersViewModel(private val getUsersUseCase: GetUsersUseCase) : ViewModel()
     init { load() }
 
     fun load() = viewModelScope.launch {
-        _uiState.value = ContentListUiState.Loading
+        val hasCached = when (val state = _uiState.value) {
+            is ContentListUiState.Success -> state.items.isNotEmpty()
+            else -> false
+        }
+        if (!hasCached) {
+            _uiState.value = ContentListUiState.Loading
+        }
         when (val result = getUsersUseCase()) {
             is AppResult.Success -> _uiState.value = ContentListUiState.Success(result.data.map { it.toUiModel() })
-            is AppResult.Error -> _uiState.value = ContentListUiState.Error(result.message)
+            is AppResult.Error -> {
+                if (!hasCached) {
+                    _uiState.value = ContentListUiState.Error(result.message)
+                }
+            }
             AppResult.Empty -> _uiState.value = ContentListUiState.Success(emptyList())
             AppResult.Loading -> Unit
         }
