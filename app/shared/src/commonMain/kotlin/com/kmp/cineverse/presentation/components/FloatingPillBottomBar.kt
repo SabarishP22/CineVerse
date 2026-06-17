@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -35,16 +36,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.kmp.cineverse.core.designsystem.AccentPurple
+import com.kmp.cineverse.core.designsystem.BackgroundDark
+import com.kmp.cineverse.core.designsystem.BackgroundElevated
 import com.kmp.cineverse.core.designsystem.NavActiveGreen
 import com.kmp.cineverse.core.designsystem.NavActiveLabel
-import com.kmp.cineverse.core.designsystem.NavBarBackground
-import com.kmp.cineverse.core.designsystem.NavBarBorder
 import com.kmp.cineverse.core.designsystem.NavInactiveCircle
 import com.kmp.cineverse.presentation.navigation.MobileNavTab
 
@@ -68,6 +73,10 @@ private val NavContentSizeSpring = spring<IntSize>(
     stiffness = Spring.StiffnessMediumLow,
 )
 
+private val BottomBarHeight = 72.dp
+private val BottomBarVerticalPadding = 24.dp
+private val BottomBarFadeHeight = 52.dp
+
 @Composable
 fun FloatingPillBottomBar(
     selectedTab: MobileNavTab,
@@ -75,31 +84,131 @@ fun FloatingPillBottomBar(
     modifier: Modifier = Modifier,
 ) {
     Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .navigationBarsPadding()
-            .padding(horizontal = 20.dp, vertical = 14.dp),
-        contentAlignment = Alignment.Center,
+        modifier = modifier.fillMaxWidth(),
+        contentAlignment = Alignment.BottomCenter,
     ) {
-        Row(
+        BottomBarFrostedBackdrop(
             modifier = Modifier
-                .height(72.dp)
-                .clip(RoundedCornerShape(50))
-                .background(NavBarBackground)
-                .border(1.dp, NavBarBorder, RoundedCornerShape(50))
-                .padding(horizontal = 12.dp, vertical = 9.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            MobileNavTab.entries.forEach { tab ->
-                MorphingNavItem(
-                    label = tab.label(),
-                    selected = selectedTab == tab,
-                    onClick = { onTabSelected(tab) },
-                    tab = tab,
+                .fillMaxWidth()
+                .height(
+                    BottomBarFadeHeight +
+                        BottomBarVerticalPadding * 2 +
+                        BottomBarHeight,
                 )
+                .align(Alignment.BottomCenter),
+        )
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = BottomBarVerticalPadding),
+            contentAlignment = Alignment.Center,
+        ) {
+            Row(
+                modifier = Modifier
+                    .height(BottomBarHeight)
+                    .clip(RoundedCornerShape(50))
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color(0xF21E1A30),
+                                Color(0xF514101E),
+                            ),
+                        ),
+                    )
+                    .border(
+                        width = 1.dp,
+                        brush = Brush.linearGradient(
+                            colors = listOf(
+                                Color(0x55FFFFFF),
+                                Color(0x22FFFFFF),
+                                Color(0x446347EB),
+                            ),
+                        ),
+                        shape = RoundedCornerShape(50),
+                    )
+                    .drawBehind {
+                        drawCircle(
+                            brush = Brush.radialGradient(
+                                colors = listOf(
+                                    AccentPurple.copy(alpha = 0.14f),
+                                    Color.Transparent,
+                                ),
+                                center = Offset(size.width * 0.5f, size.height * 1.1f),
+                                radius = size.width * 0.55f,
+                            ),
+                            radius = size.width * 0.55f,
+                            center = Offset(size.width * 0.5f, size.height * 1.1f),
+                        )
+                    }
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                MobileNavTab.entries.forEach { tab ->
+                    MorphingNavItem(
+                        label = tab.label(),
+                        selected = selectedTab == tab,
+                        onClick = { onTabSelected(tab) },
+                        tab = tab,
+                    )
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun BottomBarFrostedBackdrop(modifier: Modifier = Modifier) {
+    Box(modifier = modifier.bottomBarBackdropBlur()) {
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(
+                    Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0.0f to Color.Transparent,
+                            0.18f to BackgroundDark.copy(alpha = 0.06f),
+                            0.38f to BackgroundDark.copy(alpha = 0.22f),
+                            0.58f to BackgroundDark.copy(alpha = 0.48f),
+                            0.76f to BackgroundDark.copy(alpha = 0.72f),
+                            0.9f to BackgroundDark.copy(alpha = 0.88f),
+                            1.0f to BackgroundDark.copy(alpha = 0.96f),
+                        ),
+                    ),
+                ),
+        )
+
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(
+                    Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0.0f to Color.Transparent,
+                            0.55f to Color.Transparent,
+                            0.78f to AccentPurple.copy(alpha = 0.06f),
+                            1.0f to AccentPurple.copy(alpha = 0.14f),
+                        ),
+                    ),
+                ),
+        )
+
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .background(
+                    Brush.verticalGradient(
+                        colorStops = arrayOf(
+                            0.0f to Color.Transparent,
+                            0.7f to Color.Transparent,
+                            0.88f to BackgroundElevated.copy(alpha = 0.35f),
+                            1.0f to BackgroundDark.copy(alpha = 0.82f),
+                        ),
+                    ),
+                ),
+        )
     }
 }
 
@@ -117,7 +226,7 @@ private fun MorphingNavItem(
         transitionSpec = { NavColorSpring },
         label = "containerColor",
     ) { active ->
-        if (active) Color.White else NavInactiveCircle
+        if (active) Color.White else NavInactiveCircle.copy(alpha = 0.85f)
     }
 
     val iconContainerSize by transition.animateDp(
@@ -131,7 +240,7 @@ private fun MorphingNavItem(
         transitionSpec = { NavColorSpring },
         label = "iconBgColor",
     ) { active ->
-        if (active) NavActiveGreen else NavInactiveCircle
+        if (active) NavActiveGreen else Color(0xFF2E2A3D)
     }
 
     val startPadding by transition.animateDp(
