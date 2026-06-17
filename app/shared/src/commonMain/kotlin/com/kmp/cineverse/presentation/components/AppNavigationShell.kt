@@ -13,6 +13,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,6 +43,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -67,14 +69,14 @@ import com.kmp.cineverse.presentation.navigation.toAppSection
 private val SidebarExpandedWidth = 252.dp
 private val SidebarCollapsedWidth = 72.dp
 
-private val SidebarWidthSpring = spring<Dp>(
+private fun sidebarWidthSpec(expanding: Boolean) = spring<Dp>(
     dampingRatio = Spring.DampingRatioNoBouncy,
-    stiffness = Spring.StiffnessLow,
+    stiffness = if (expanding) Spring.StiffnessLow else Spring.StiffnessMedium,
 )
 
-private val SidebarMotionSpring = spring<Float>(
+private fun sidebarMotionSpec(expanding: Boolean) = spring<Float>(
     dampingRatio = Spring.DampingRatioNoBouncy,
-    stiffness = Spring.StiffnessMediumLow,
+    stiffness = if (expanding) Spring.StiffnessMediumLow else Spring.StiffnessMedium,
 )
 
 private val SidebarColorSpring = spring<Color>(
@@ -95,7 +97,7 @@ fun AppNavigationShell(
         val sidebarTransition = updateTransition(sidebarExpanded, label = "sidebar")
 
         val sidebarWidth by sidebarTransition.animateDp(
-            transitionSpec = { SidebarWidthSpring },
+            transitionSpec = { sidebarWidthSpec(expanding = targetState) },
             label = "sidebarWidth",
         ) { expanded ->
             if (expanded) SidebarExpandedWidth else SidebarCollapsedWidth
@@ -105,7 +107,6 @@ fun AppNavigationShell(
             NavigationSidebar(
                 selectedSection = selectedSection,
                 onSectionSelected = onSectionSelected,
-                expanded = sidebarExpanded,
                 sidebarTransition = sidebarTransition,
                 onToggleExpanded = { sidebarExpanded = !sidebarExpanded },
                 modifier = Modifier
@@ -162,7 +163,6 @@ private fun AppSection.toMobileTab(): MobileNavTab = when (this) {
 private fun NavigationSidebar(
     selectedSection: AppSection,
     onSectionSelected: (AppSection) -> Unit,
-    expanded: Boolean,
     sidebarTransition: androidx.compose.animation.core.Transition<Boolean>,
     onToggleExpanded: () -> Unit,
     modifier: Modifier = Modifier,
@@ -180,10 +180,17 @@ private fun NavigationSidebar(
     )
 
     val horizontalPadding by sidebarTransition.animateDp(
-        transitionSpec = { SidebarWidthSpring },
+        transitionSpec = { sidebarWidthSpec(expanding = targetState) },
         label = "sidebarPadding",
     ) { isExpanded ->
         if (isExpanded) 14.dp else 10.dp
+    }
+
+    val expandedFraction by sidebarTransition.animateFloat(
+        transitionSpec = { sidebarMotionSpec(expanding = targetState) },
+        label = "expandedFraction",
+    ) { isExpanded ->
+        if (isExpanded) 1f else 0f
     }
 
     Box(
@@ -231,7 +238,6 @@ private fun NavigationSidebar(
                 .verticalScroll(rememberScrollState()),
         ) {
             SidebarHeader(
-                expanded = expanded,
                 sidebarTransition = sidebarTransition,
                 onToggleExpanded = onToggleExpanded,
             )
@@ -247,6 +253,7 @@ private fun NavigationSidebar(
                     section = section,
                     label = label,
                     selected = selectedSection == section,
+                    expandedFraction = expandedFraction,
                     sidebarTransition = sidebarTransition,
                     onClick = { onSectionSelected(section) },
                 )
@@ -261,12 +268,12 @@ private fun SidebarSectionLabel(
     sidebarTransition: androidx.compose.animation.core.Transition<Boolean>,
 ) {
     val labelAlpha by sidebarTransition.animateFloat(
-        transitionSpec = { SidebarMotionSpring },
+        transitionSpec = { sidebarMotionSpec(expanding = targetState) },
         label = "sectionLabelAlpha",
     ) { expanded -> if (expanded) 1f else 0f }
 
     val labelHeight by sidebarTransition.animateDp(
-        transitionSpec = { SidebarWidthSpring },
+        transitionSpec = { sidebarWidthSpec(expanding = targetState) },
         label = "sectionLabelHeight",
     ) { expanded -> if (expanded) 18.dp else 0.dp }
 
@@ -290,36 +297,45 @@ private fun SidebarSectionLabel(
 
 @Composable
 private fun SidebarHeader(
-    expanded: Boolean,
     sidebarTransition: androidx.compose.animation.core.Transition<Boolean>,
     onToggleExpanded: () -> Unit,
 ) {
     val brandAlpha by sidebarTransition.animateFloat(
-        transitionSpec = { SidebarMotionSpring },
+        transitionSpec = { sidebarMotionSpec(expanding = targetState) },
         label = "brandAlpha",
     ) { isExpanded -> if (isExpanded) 1f else 0f }
 
     val brandOffset by sidebarTransition.animateFloat(
-        transitionSpec = { SidebarMotionSpring },
+        transitionSpec = { sidebarMotionSpec(expanding = targetState) },
         label = "brandOffset",
-    ) { isExpanded -> if (isExpanded) 0f else -10f }
+    ) { isExpanded -> if (isExpanded) 0f else -12f }
 
     val menuRotation by sidebarTransition.animateFloat(
-        transitionSpec = { SidebarMotionSpring },
+        transitionSpec = { sidebarMotionSpec(expanding = targetState) },
         label = "menuRotation",
     ) { isExpanded -> if (isExpanded) 0f else 90f }
 
+    val expandedFraction by sidebarTransition.animateFloat(
+        transitionSpec = { sidebarMotionSpec(expanding = targetState) },
+        label = "headerExpandedFraction",
+    ) { isExpanded -> if (isExpanded) 1f else 0f }
+
     val menuInteraction = remember { MutableInteractionSource() }
     val menuPressed by menuInteraction.collectIsPressedAsState()
+    val density = LocalDensity.current
 
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = if (expanded) Arrangement.SpaceBetween else Arrangement.Center,
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(52.dp),
     ) {
+        val menuShiftPx = with(density) {
+            ((maxWidth - 42.dp) / 2 * expandedFraction).toPx()
+        }
+
         Column(
             modifier = Modifier
-                .weight(1f, fill = false)
+                .align(Alignment.CenterStart)
                 .graphicsLayer {
                     alpha = brandAlpha
                     translationX = brandOffset
@@ -344,46 +360,61 @@ private fun SidebarHeader(
             )
         }
 
-        if (expanded) {
-            Spacer(modifier = Modifier.width(8.dp))
-        }
-
-        Box(
+        SidebarMenuButton(
+            menuRotation = menuRotation,
+            menuPressed = menuPressed,
+            menuInteraction = menuInteraction,
+            onToggleExpanded = onToggleExpanded,
             modifier = Modifier
-                .size(42.dp)
-                .graphicsLayer { rotationZ = menuRotation }
-                .clip(RoundedCornerShape(14.dp))
-                .then(
-                    if (menuPressed) {
-                        Modifier.background(GlassPurple, RoundedCornerShape(14.dp))
-                    } else {
-                        Modifier.background(
-                            Brush.linearGradient(
-                                colors = listOf(SurfacePurple, BackgroundElevated),
-                            ),
-                            RoundedCornerShape(14.dp),
-                        )
-                    },
-                )
-                .border(
-                    width = 1.dp,
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            AccentPurple.copy(alpha = 0.55f),
-                            GlassBorder,
+                .align(Alignment.Center)
+                .graphicsLayer { translationX = menuShiftPx },
+        )
+    }
+}
+
+@Composable
+private fun SidebarMenuButton(
+    menuRotation: Float,
+    menuPressed: Boolean,
+    menuInteraction: MutableInteractionSource,
+    onToggleExpanded: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Box(
+        modifier = modifier
+            .size(42.dp)
+            .graphicsLayer { rotationZ = menuRotation }
+            .clip(RoundedCornerShape(14.dp))
+            .then(
+                if (menuPressed) {
+                    Modifier.background(GlassPurple, RoundedCornerShape(14.dp))
+                } else {
+                    Modifier.background(
+                        Brush.linearGradient(
+                            colors = listOf(SurfacePurple, BackgroundElevated),
                         ),
+                        RoundedCornerShape(14.dp),
+                    )
+                },
+            )
+            .border(
+                width = 1.dp,
+                brush = Brush.linearGradient(
+                    colors = listOf(
+                        AccentPurple.copy(alpha = 0.55f),
+                        GlassBorder,
                     ),
-                    shape = RoundedCornerShape(14.dp),
-                )
-                .clickable(
-                    interactionSource = menuInteraction,
-                    indication = null,
-                    onClick = onToggleExpanded,
                 ),
-            contentAlignment = Alignment.Center,
-        ) {
-            MenuIcon(tint = TextPrimary, size = 20.dp)
-        }
+                shape = RoundedCornerShape(14.dp),
+            )
+            .clickable(
+                interactionSource = menuInteraction,
+                indication = null,
+                onClick = onToggleExpanded,
+            ),
+        contentAlignment = Alignment.Center,
+    ) {
+        MenuIcon(tint = TextPrimary, size = 20.dp)
     }
 }
 
@@ -392,6 +423,7 @@ private fun SidebarItem(
     section: AppSection,
     label: String,
     selected: Boolean,
+    expandedFraction: Float,
     sidebarTransition: androidx.compose.animation.core.Transition<Boolean>,
     onClick: () -> Unit,
 ) {
@@ -400,34 +432,27 @@ private fun SidebarItem(
     val pressed by interactionSource.collectIsPressedAsState()
 
     val labelAlpha by sidebarTransition.animateFloat(
-        transitionSpec = { SidebarMotionSpring },
+        transitionSpec = { sidebarMotionSpec(expanding = targetState) },
         label = "itemLabelAlpha",
     ) { isExpanded -> if (isExpanded) 1f else 0f }
 
     val labelOffset by sidebarTransition.animateFloat(
-        transitionSpec = { SidebarMotionSpring },
+        transitionSpec = { sidebarMotionSpec(expanding = targetState) },
         label = "itemLabelOffset",
-    ) { isExpanded -> if (isExpanded) 0f else -8f }
-
-    val labelSpacing by sidebarTransition.animateDp(
-        transitionSpec = { SidebarWidthSpring },
-        label = "itemLabelSpacing",
-    ) { isExpanded -> if (isExpanded) 12.dp else 0.dp }
-
-    val itemHorizontalPadding by sidebarTransition.animateDp(
-        transitionSpec = { SidebarWidthSpring },
-        label = "itemHorizontalPadding",
-    ) { isExpanded -> if (isExpanded) 12.dp else 0.dp }
+    ) { isExpanded -> if (isExpanded) 0f else -6f }
 
     val itemVerticalPadding by sidebarTransition.animateDp(
-        transitionSpec = { SidebarWidthSpring },
+        transitionSpec = { sidebarWidthSpec(expanding = targetState) },
         label = "itemVerticalPadding",
-    ) { isExpanded -> if (isExpanded) 11.dp else 10.dp }
+    ) { isExpanded -> if (isExpanded) 8.dp else 6.dp }
 
     val selectionAlpha by itemTransition.animateFloat(
-        transitionSpec = { SidebarMotionSpring },
+        transitionSpec = { sidebarMotionSpec(expanding = true) },
         label = "selectionAlpha",
     ) { isSelected -> if (isSelected) 1f else 0f }
+
+    val rowHighlightAlpha = selectionAlpha * expandedFraction
+    val iconHighlightAlpha = selectionAlpha
 
     val iconTint by itemTransition.animateColor(
         transitionSpec = { SidebarColorSpring },
@@ -444,70 +469,77 @@ private fun SidebarItem(
             )
         },
         label = "iconScale",
-    ) { isSelected -> if (isSelected) 1.08f else 1f }
+    ) { isSelected -> if (isSelected) 1.06f else 1f }
 
-    val pressedOverlay = when {
-        selected -> Color.Transparent
-        pressed -> GlassWhite.copy(alpha = 0.45f)
-        else -> Color.Transparent
-    }
+    val isCollapsed = expandedFraction < 0.12f
 
     Box(
         modifier = Modifier
             .fillMaxWidth()
+            .height(48.dp)
             .clip(RoundedCornerShape(14.dp))
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onClick,
             ),
+        contentAlignment = if (isCollapsed) Alignment.Center else Alignment.CenterStart,
     ) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .graphicsLayer { alpha = selectionAlpha }
-                .background(
-                    Brush.horizontalGradient(
-                        colors = listOf(
-                            AccentPurple.copy(alpha = 0.38f),
-                            AccentPurple.copy(alpha = 0.16f),
-                            Color.Transparent,
+        if (rowHighlightAlpha > 0.01f) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .graphicsLayer { alpha = rowHighlightAlpha }
+                    .background(
+                        Brush.horizontalGradient(
+                            colors = listOf(
+                                AccentPurple.copy(alpha = 0.36f),
+                                AccentPurple.copy(alpha = 0.14f),
+                                Color.Transparent,
+                            ),
                         ),
+                        RoundedCornerShape(14.dp),
                     ),
-                    RoundedCornerShape(14.dp),
-                ),
-        )
+            )
 
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(pressedOverlay, RoundedCornerShape(14.dp)),
-        )
+            Box(
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = 2.dp)
+                    .width(3.dp)
+                    .height(26.dp)
+                    .graphicsLayer { alpha = rowHighlightAlpha }
+                    .clip(RoundedCornerShape(2.dp))
+                    .background(AccentGradient),
+            )
+        }
 
-        Box(
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .padding(start = 2.dp)
-                .width(3.dp)
-                .height(28.dp)
-                .graphicsLayer { alpha = selectionAlpha }
-                .clip(RoundedCornerShape(2.dp))
-                .background(AccentGradient),
-        )
+        if (!selected && pressed) {
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(GlassWhite.copy(alpha = 0.35f), RoundedCornerShape(14.dp)),
+            )
+        }
 
         Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = itemHorizontalPadding,
-                    vertical = itemVerticalPadding,
-                ),
+                .then(
+                    if (isCollapsed) {
+                        Modifier
+                    } else {
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp)
+                    },
+                )
+                .padding(vertical = itemVerticalPadding),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = if (labelAlpha > 0.5f) Arrangement.Start else Arrangement.Center,
+            horizontalArrangement = if (isCollapsed) Arrangement.Center else Arrangement.Start,
         ) {
             Box(
                 modifier = Modifier
-                    .size(38.dp)
+                    .size(40.dp)
                     .graphicsLayer {
                         scaleX = iconScale
                         scaleY = iconScale
@@ -518,13 +550,13 @@ private fun SidebarItem(
                             Modifier.background(
                                 Brush.linearGradient(
                                     colors = listOf(
-                                        AccentPurple.copy(alpha = 0.85f),
-                                        AccentPurpleLight.copy(alpha = 0.65f),
+                                        AccentPurple.copy(alpha = 0.9f * iconHighlightAlpha),
+                                        AccentPurpleLight.copy(alpha = 0.7f * iconHighlightAlpha),
                                     ),
                                 ),
                             )
                         } else {
-                            Modifier.background(Color.Transparent)
+                            Modifier
                         },
                     ),
                 contentAlignment = Alignment.Center,
@@ -536,24 +568,23 @@ private fun SidebarItem(
                 )
             }
 
-            if (labelSpacing > 0.dp) {
-                Spacer(modifier = Modifier.width(labelSpacing))
+            if (labelAlpha > 0.01f) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (selected) TextPrimary else TextSecondary,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Clip,
+                    modifier = Modifier
+                        .padding(start = 12.dp)
+                        .weight(1f, fill = false)
+                        .graphicsLayer {
+                            alpha = labelAlpha
+                            translationX = labelOffset
+                        },
+                )
             }
-
-            Text(
-                text = label,
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (selected) TextPrimary else TextSecondary,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Clip,
-                modifier = Modifier
-                    .weight(1f, fill = false)
-                    .graphicsLayer {
-                        alpha = labelAlpha
-                        translationX = labelOffset
-                    },
-            )
         }
     }
 }
