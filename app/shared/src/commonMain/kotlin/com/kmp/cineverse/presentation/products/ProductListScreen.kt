@@ -32,15 +32,16 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.kmp.cineverse.core.designsystem.ShopBackground
-import com.kmp.cineverse.core.designsystem.ShopCream
-import com.kmp.cineverse.core.designsystem.ShopGreen
-import com.kmp.cineverse.core.designsystem.ShopGreenLight
+import com.kmp.cineverse.core.designsystem.AccentPurple
+import com.kmp.cineverse.core.designsystem.AccentPurpleLight
+import com.kmp.cineverse.core.designsystem.BackgroundDark
+import com.kmp.cineverse.core.designsystem.CardDark
+import com.kmp.cineverse.core.designsystem.GlassBorder
 import com.kmp.cineverse.core.designsystem.ShopOrange
-import com.kmp.cineverse.core.designsystem.ShopSurface
-import com.kmp.cineverse.core.designsystem.ShopTextMuted
-import com.kmp.cineverse.core.designsystem.ShopTextPrimary
-import com.kmp.cineverse.core.designsystem.ShopTextSecondary
+import com.kmp.cineverse.core.designsystem.SurfacePurple
+import com.kmp.cineverse.core.designsystem.TextMuted
+import com.kmp.cineverse.core.designsystem.TextPrimary
+import com.kmp.cineverse.core.designsystem.TextSecondary
 import com.kmp.cineverse.isWideLayoutPlatform
 import com.kmp.cineverse.presentation.components.EmptyState
 import com.kmp.cineverse.presentation.components.ErrorState
@@ -67,7 +68,7 @@ fun ProductListScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(ShopBackground)
+            .background(BackgroundDark)
             .statusBarsPadding(),
     ) {
         ProductListTopBar()
@@ -115,13 +116,13 @@ fun ProductListScreen(
                                     Text(
                                         text = "Our Bestsellers",
                                         style = MaterialTheme.typography.titleLarge,
-                                        color = ShopTextPrimary,
+                                        color = TextPrimary,
                                         fontWeight = FontWeight.Bold,
                                     )
                                     Text(
                                         text = "Sort: Best Matches",
                                         style = MaterialTheme.typography.labelMedium,
-                                        color = ShopTextMuted,
+                                        color = TextMuted,
                                     )
                                 }
                             }
@@ -147,7 +148,7 @@ private fun ProductListTopBar() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(ShopSurface)
+            .background(CardDark)
             .padding(horizontal = 20.dp, vertical = 14.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
@@ -157,7 +158,7 @@ private fun ProductListTopBar() {
             Text(
                 text = "CineShop",
                 style = MaterialTheme.typography.titleLarge,
-                color = ShopGreen,
+                color = TextPrimary,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -167,7 +168,7 @@ private fun ProductListTopBar() {
                     Text(
                         text = label,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = if (label == "Shop") ShopGreen else ShopTextSecondary,
+                        color = if (label == "Shop") AccentPurpleLight else TextSecondary,
                         fontWeight = if (label == "Shop") FontWeight.SemiBold else FontWeight.Normal,
                     )
                 }
@@ -190,7 +191,7 @@ private fun ProductListHeroBanner(productCount: Int) {
             .clip(RoundedCornerShape(20.dp))
             .background(
                 Brush.horizontalGradient(
-                    colors = listOf(ShopGreen, ShopGreenLight),
+                    colors = listOf(SurfacePurple, AccentPurple.copy(alpha = 0.85f)),
                 ),
             ),
     ) {
@@ -274,14 +275,14 @@ private fun ProductCategoryChip(
     Text(
         text = label,
         style = MaterialTheme.typography.labelLarge,
-        color = if (selected) Color.White else ShopTextSecondary,
+        color = if (selected) Color.White else TextSecondary,
         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
         modifier = Modifier
             .clip(RoundedCornerShape(24.dp))
-            .background(if (selected) ShopGreen else ShopCream)
+            .background(if (selected) AccentPurple else CardDark)
             .border(
                 width = if (selected) 0.dp else 1.dp,
-                color = ShopTextMuted.copy(alpha = 0.3f),
+                color = if (selected) Color.Transparent else GlassBorder,
                 shape = RoundedCornerShape(24.dp),
             )
             .clickable(onClick = onClick)

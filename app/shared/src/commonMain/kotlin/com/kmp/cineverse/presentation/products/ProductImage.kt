@@ -14,7 +14,8 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
-import com.kmp.cineverse.core.designsystem.ShopCream
+import com.kmp.cineverse.core.designsystem.CardDark
+import com.kmp.cineverse.core.designsystem.SurfacePurple
 
 private val cardImageShape = RoundedCornerShape(16.dp)
 
@@ -35,7 +36,7 @@ internal fun ProductCardImage(
         contentScale = ContentScale.Crop,
         modifier = modifier
             .clip(cardImageShape)
-            .background(ShopCream),
+            .background(CardDark),
     )
 }
 
@@ -54,7 +55,7 @@ internal fun ProductHeroImage(
             .build(),
         contentDescription = contentDescription,
         contentScale = ContentScale.Crop,
-        modifier = modifier.background(ShopCream),
+        modifier = modifier.background(SurfacePurple),
     )
 }
 
@@ -65,6 +66,6 @@ internal fun ProductImagePlaceholder(modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .height(140.dp)
             .clip(cardImageShape)
-            .background(ShopCream),
+            .background(CardDark),
     )
 }

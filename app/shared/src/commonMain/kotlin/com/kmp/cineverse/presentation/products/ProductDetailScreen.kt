@@ -25,16 +25,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import com.kmp.cineverse.core.designsystem.ShopBackground
-import com.kmp.cineverse.core.designsystem.ShopCream
+import com.kmp.cineverse.core.designsystem.AccentPurpleLight
+import com.kmp.cineverse.core.designsystem.BackgroundDark
+import com.kmp.cineverse.core.designsystem.CardDark
 import com.kmp.cineverse.core.designsystem.ShopDiscountBadge
-import com.kmp.cineverse.core.designsystem.ShopGreen
-import com.kmp.cineverse.core.designsystem.ShopGreenLight
 import com.kmp.cineverse.core.designsystem.ShopOrange
-import com.kmp.cineverse.core.designsystem.ShopSurface
-import com.kmp.cineverse.core.designsystem.ShopTextMuted
-import com.kmp.cineverse.core.designsystem.ShopTextPrimary
-import com.kmp.cineverse.core.designsystem.ShopTextSecondary
+import com.kmp.cineverse.core.designsystem.SurfacePurple
+import com.kmp.cineverse.core.designsystem.TextMuted
+import com.kmp.cineverse.core.designsystem.TextPrimary
+import com.kmp.cineverse.core.designsystem.TextSecondary
 import com.kmp.cineverse.isWideLayoutPlatform
 import com.kmp.cineverse.presentation.components.BackHeader
 import com.kmp.cineverse.presentation.components.ErrorState
@@ -67,7 +66,7 @@ fun ProductDetailScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(ShopBackground)
+            .background(BackgroundDark)
             .statusBarsPadding(),
     ) {
         BackHeader("Product", onBack)
@@ -143,7 +142,7 @@ private fun ProductDetailBody(
             Column(
                 modifier = contentWidth
                     .clip(detailCardShape)
-                    .background(ShopSurface),
+                    .background(CardDark),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 Box {
@@ -158,7 +157,7 @@ private fun ProductDetailBody(
                         Text(
                             text = "${product.discountPercent}% OFF",
                             style = MaterialTheme.typography.labelMedium,
-                            color = ShopTextPrimary,
+                            color = Color(0xFF1B4332),
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier
                                 .align(Alignment.TopStart)
@@ -177,7 +176,7 @@ private fun ProductDetailBody(
                     Text(
                         text = product.name,
                         style = MaterialTheme.typography.headlineMedium,
-                        color = ShopTextPrimary,
+                        color = TextPrimary,
                         fontWeight = FontWeight.Bold,
                     )
 
@@ -188,19 +187,19 @@ private fun ProductDetailBody(
                         Text(
                             text = product.price.formatPrice(),
                             style = MaterialTheme.typography.headlineSmall,
-                            color = ShopGreen,
+                            color = AccentPurpleLight,
                             fontWeight = FontWeight.Bold,
                         )
                         Text(
                             text = product.originalPrice.formatPrice(),
                             style = MaterialTheme.typography.titleMedium,
-                            color = ShopTextMuted,
+                            color = TextMuted,
                             textDecoration = TextDecoration.LineThrough,
                         )
                         Text(
                             text = "★ ${product.rating.formatRating()}",
                             style = MaterialTheme.typography.titleMedium,
-                            color = ShopTextSecondary,
+                            color = TextSecondary,
                         )
                     }
 
@@ -208,29 +207,29 @@ private fun ProductDetailBody(
                         Text(
                             text = product.description,
                             style = MaterialTheme.typography.bodyLarge,
-                            color = ShopTextSecondary,
+                            color = TextSecondary,
                         )
 
                         Text(
                             text = "In stock: ${product.stock} units",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = ShopTextSecondary,
+                            color = TextSecondary,
                         )
 
                         Text(
                             text = product.category,
                             style = MaterialTheme.typography.labelLarge,
-                            color = ShopGreenLight,
+                            color = AccentPurpleLight,
                             modifier = Modifier
                                 .clip(RoundedCornerShape(12.dp))
-                                .background(ShopCream)
+                                .background(SurfacePurple)
                                 .padding(horizontal = 12.dp, vertical = 6.dp),
                         )
 
                         Text(
                             text = "By ${product.manufacturer}",
                             style = MaterialTheme.typography.labelMedium,
-                            color = ShopTextMuted,
+                            color = TextMuted,
                         )
 
                         Box(
