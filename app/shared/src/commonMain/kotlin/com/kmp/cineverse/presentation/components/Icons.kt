@@ -393,6 +393,35 @@ fun BellIcon(
 }
 
 @Composable
+fun CoinIcon(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 18.dp,
+) {
+    Canvas(modifier = modifier.size(size)) {
+        val stroke = Stroke(width = size.toPx() * 0.09f, cap = StrokeCap.Round)
+        val cx = this.size.width / 2f
+        val cy = this.size.height / 2f
+        val radius = this.size.minDimension * 0.38f
+        drawCircle(color = tint, radius = radius, center = Offset(cx, cy), style = stroke)
+        drawLine(
+            color = tint,
+            start = Offset(cx - radius * 0.35f, cy),
+            end = Offset(cx + radius * 0.35f, cy),
+            strokeWidth = stroke.width,
+            cap = StrokeCap.Round,
+        )
+        drawLine(
+            color = tint,
+            start = Offset(cx, cy - radius * 0.35f),
+            end = Offset(cx, cy + radius * 0.35f),
+            strokeWidth = stroke.width,
+            cap = StrokeCap.Round,
+        )
+    }
+}
+
+@Composable
 fun JobsListIcon(
     tint: Color,
     modifier: Modifier = Modifier,
