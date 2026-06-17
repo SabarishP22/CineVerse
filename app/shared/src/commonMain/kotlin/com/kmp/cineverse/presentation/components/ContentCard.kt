@@ -3,15 +3,18 @@ package com.kmp.cineverse.presentation.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,6 +52,22 @@ object UniformCardSizes {
     val jobListCardHeight = 128.dp
     val cartCardHeight = 88.dp
 }
+
+private val ScreenHeaderHorizontalPadding = 10.dp
+private val ScreenHeaderTopPadding = 10.dp
+private val ScreenHeaderBottomPadding = 10.dp
+
+fun Modifier.screenTopHorizontalInsets(): Modifier = this
+    .statusBarsPadding()
+    .padding(
+        start = ScreenHeaderHorizontalPadding,
+        end = ScreenHeaderHorizontalPadding,
+        top = ScreenHeaderTopPadding,
+    )
+
+fun Modifier.screenHeaderInsets(): Modifier = this
+    .screenTopHorizontalInsets()
+    .padding(bottom = ScreenHeaderBottomPadding)
 
 @Composable
 fun EllipsisText(
@@ -116,23 +135,50 @@ fun StatCard(label: String, value: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
+fun GlassCircleIconButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .size(44.dp)
+            .clip(CircleShape)
+            .background(GlassWhite)
+            .border(1.dp, GlassBorder, CircleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        content()
+    }
+}
+
+@Composable
+fun GlassCircleBackButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    iconTint: Color = Color.White,
+) {
+    GlassCircleIconButton(onClick = onClick, modifier = modifier) {
+        BackIcon(tint = iconTint)
+    }
+}
+
+@Composable
 fun BackHeader(title: String, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    androidx.compose.foundation.layout.Row(
+    Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(BackgroundDark)
-            .statusBarsPadding()
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            .screenHeaderInsets()
+            .background(BackgroundDark),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack) {
-            BackIcon(tint = TextPrimary)
-        }
+        GlassCircleBackButton(onClick = onBack)
         EllipsisText(
             text = title,
             style = MaterialTheme.typography.titleLarge,
             color = TextPrimary,
-            modifier = Modifier.padding(start = 4.dp).weight(1f),
+            modifier = Modifier.padding(start = 8.dp).weight(1f),
             maxLines = 1,
         )
     }

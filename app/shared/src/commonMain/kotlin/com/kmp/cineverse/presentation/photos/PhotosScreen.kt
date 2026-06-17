@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.items
@@ -44,7 +43,7 @@ fun PhotosScreen(
     modifier: Modifier = Modifier,
 ) {
     val columns = if (isWideLayoutPlatform) 4 else 2
-    Column(modifier = modifier.fillMaxSize().background(BackgroundDark).statusBarsPadding()) {
+    Column(modifier = modifier.fillMaxSize().background(BackgroundDark)) {
         SectionHeader(title = "Photos", subtitle = "Gallery")
         when (uiState) {
             ContentListUiState.Loading -> GridSkeleton(columns = columns, itemHeight = 140)
@@ -84,7 +83,7 @@ fun PhotoViewerScreen(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier.fillMaxSize().background(BackgroundDark).statusBarsPadding()) {
+    Box(modifier = modifier.fillMaxSize().background(BackgroundDark)) {
         when (uiState) {
             ContentDetailUiState.Loading -> LoadingState()
             is ContentDetailUiState.Error -> ErrorState(uiState.message, onRetry)

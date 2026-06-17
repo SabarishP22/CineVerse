@@ -64,8 +64,6 @@ import com.kmp.cineverse.presentation.users.UserDetailsScreen
 import com.kmp.cineverse.presentation.users.UserDetailsViewModel
 import com.kmp.cineverse.presentation.users.UsersScreen
 import com.kmp.cineverse.presentation.users.UsersViewModel
-import com.kmp.cineverse.presentation.welcome.WelcomeScreen
-import com.kmp.cineverse.presentation.welcome.WelcomeViewModel
 import com.kmp.cineverse.presentation.platform.PlatformBackHandler
 
 @OptIn(ExperimentalSharedTransitionApi::class)
@@ -76,7 +74,6 @@ fun CineVerseNavGraph(
     onExitApp: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    var hasCompletedWelcome by rememberSaveable { mutableStateOf(false) }
     var selectedSection by rememberSaveable { mutableStateOf(AppSection.Movies) }
     var detailOverlay by remember { mutableStateOf<DetailOverlay?>(null) }
     var showSaved by rememberSaveable { mutableStateOf(false) }
@@ -84,19 +81,6 @@ fun CineVerseNavGraph(
     var showJobsFilters by remember { mutableStateOf(false) }
 
     val savedMovies by savedMoviesStore.savedMovies.collectAsState()
-
-    if (!hasCompletedWelcome) {
-        val welcomeViewModel = viewModel {
-            WelcomeViewModel(getMoviesUseCase = container.getMoviesUseCase)
-        }
-        val posterUrls by welcomeViewModel.posterUrls.collectAsState()
-        WelcomeScreen(
-            posterUrls = posterUrls,
-            onGetStarted = { hasCompletedWelcome = true },
-            modifier = modifier,
-        )
-        return
-    }
 
     LaunchedEffect(selectedSection) {
         if (selectedSection != AppSection.Jobs) {
@@ -396,6 +380,7 @@ private fun MainShellContent(
                     savedMovies = savedMovies,
                     onMovieClick = { onDetailOpen(DetailOverlay.Movie(it)) },
                     modifier = Modifier.fillMaxSize(),
+                    showTitle = false,
                 )
             }
         }

@@ -46,14 +46,6 @@ val HeroBannerBottomGradient = Brush.verticalGradient(
     ),
 )
 
-val WelcomeGradient = Brush.verticalGradient(
-    colors = listOf(
-        Color(0x400F0C1D),
-        Color(0xCC0F0C1D),
-        Color(0xFF0F0C1D),
-    ),
-)
-
 val CardGradient = Brush.verticalGradient(
     colors = listOf(
         Color.Transparent,

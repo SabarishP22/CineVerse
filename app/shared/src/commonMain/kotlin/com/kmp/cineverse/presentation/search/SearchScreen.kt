@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import com.kmp.cineverse.presentation.components.screenTopHorizontalInsets
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
@@ -47,14 +47,18 @@ fun SearchScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(BackgroundDark)
-            .statusBarsPadding(),
+            .background(BackgroundDark),
     ) {
-        Text(
-            text = "Discover",
-            style = MaterialTheme.typography.displayMedium,
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-        )
+        if (!isTabMode) {
+            Text(
+                text = "Discover",
+                style = MaterialTheme.typography.displayMedium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .screenTopHorizontalInsets()
+                    .padding(bottom = 8.dp),
+            )
+        }
 
         CineVerseSearchField(
             query = query,
@@ -62,7 +66,10 @@ fun SearchScreen(
                 query = newQuery
                 onQueryChange(newQuery)
             },
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+            modifier = Modifier.padding(
+                horizontal = 10.dp,
+                vertical = if (isTabMode) 8.dp else 8.dp,
+            ),
         )
 
         when (uiState) {

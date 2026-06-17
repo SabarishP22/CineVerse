@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,7 +55,9 @@ import com.kmp.cineverse.presentation.state.estimateSeasonCount
 import com.kmp.cineverse.presentation.state.generateSeasons
 import com.kmp.cineverse.isWideLayoutPlatform
 import com.kmp.cineverse.domain.model.Movie
-import com.kmp.cineverse.presentation.components.BackIcon
+import com.kmp.cineverse.presentation.components.GlassCircleBackButton
+import com.kmp.cineverse.presentation.components.GlassCircleIconButton
+import com.kmp.cineverse.presentation.components.screenHeaderInsets
 import com.kmp.cineverse.presentation.components.CastRow
 import com.kmp.cineverse.presentation.components.ErrorState
 import com.kmp.cineverse.presentation.components.HeartIcon
@@ -229,29 +230,12 @@ private fun StreamingDetailHero(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .screenHeaderInsets(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(GlassWhite)
-                    .border(1.dp, GlassBorder, CircleShape),
-            ) {
-                BackIcon(tint = Color.White)
-            }
-            IconButton(
-                onClick = { },
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(GlassWhite)
-                    .border(1.dp, GlassBorder, CircleShape),
-            ) {
+            GlassCircleBackButton(onClick = onBack)
+            GlassCircleIconButton(onClick = { }) {
                 MoreIcon(tint = Color.White)
             }
         }
@@ -385,29 +369,12 @@ private fun CinematicHeader(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .statusBarsPadding()
-                .padding(horizontal = 8.dp, vertical = 8.dp),
+                .screenHeaderInsets(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(GlassWhite)
-                    .border(1.dp, GlassBorder, CircleShape),
-            ) {
-                BackIcon(tint = Color.White)
-            }
-            IconButton(
-                onClick = { },
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(GlassWhite)
-                    .border(1.dp, GlassBorder, CircleShape),
-            ) {
+            GlassCircleBackButton(onClick = onBack)
+            GlassCircleIconButton(onClick = { }) {
                 MoreIcon(tint = Color.White)
             }
         }

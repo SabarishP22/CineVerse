@@ -7,9 +7,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
+import com.kmp.cineverse.presentation.components.screenTopHorizontalInsets
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
@@ -34,18 +35,23 @@ fun SavedScreen(
     savedMovies: List<MovieUiModel>,
     onMovieClick: (String) -> Unit,
     modifier: Modifier = Modifier,
+    showTitle: Boolean = true,
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(BackgroundDark)
-            .statusBarsPadding(),
+            .background(BackgroundDark),
     ) {
-        Text(
-            text = "Saved",
-            style = MaterialTheme.typography.displayMedium,
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-        )
+        if (showTitle) {
+            Text(
+                text = "Saved",
+                style = MaterialTheme.typography.displayMedium,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .screenTopHorizontalInsets()
+                    .padding(bottom = 8.dp),
+            )
+        }
 
         if (savedMovies.isEmpty()) {
             Box(

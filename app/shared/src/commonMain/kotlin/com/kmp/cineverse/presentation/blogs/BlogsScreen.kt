@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import com.kmp.cineverse.presentation.components.screenTopHorizontalInsets
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -67,8 +67,7 @@ fun BlogsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(BlogBackground)
-            .statusBarsPadding(),
+            .background(BlogBackground),
     ) {
         BlogTopBar()
         when (val listState = uiState.listState) {
@@ -154,7 +153,8 @@ private fun BlogTopBar() {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .screenTopHorizontalInsets()
+            .padding(bottom = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {

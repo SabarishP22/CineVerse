@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import com.kmp.cineverse.presentation.components.screenTopHorizontalInsets
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -71,8 +71,7 @@ fun ProductListScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(BackgroundDark)
-            .statusBarsPadding(),
+            .background(BackgroundDark),
     ) {
         ProductListTopBar()
         when (listState) {
@@ -154,10 +153,8 @@ private fun ProductListTopBar() {
         modifier = Modifier
             .fillMaxWidth()
             .background(CardDark)
-            .padding(
-                horizontal = if (isCompact) 16.dp else 20.dp,
-                vertical = if (isCompact) 12.dp else 14.dp,
-            ),
+            .screenTopHorizontalInsets()
+            .padding(bottom = if (isCompact) 8.dp else 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -169,8 +166,7 @@ private fun ProductListTopBar() {
                 Box(
                     modifier = Modifier
                         .size(40.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(AccentPurple),
+                        .clip(RoundedCornerShape(8.dp)),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text("🐾", style = MaterialTheme.typography.titleMedium)

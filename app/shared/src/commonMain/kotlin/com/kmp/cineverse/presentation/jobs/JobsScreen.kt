@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import com.kmp.cineverse.presentation.components.screenTopHorizontalInsets
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -115,9 +115,7 @@ fun JobsScreen(
     modifier: Modifier = Modifier,
 ) {
     BoxWithConstraints(
-        modifier = modifier
-            .fillMaxSize()
-            .statusBarsPadding(),
+        modifier = modifier.fillMaxSize(),
     ) {
         val layoutMode = maxWidth.toJobsLayoutMode()
         val isCompact = layoutMode == JobsLayoutMode.Compact
@@ -215,15 +213,11 @@ private fun JobSearchHeader(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(JobHeaderDark),
+            .background(JobHeaderDark)
+            .screenTopHorizontalInsets(),
     ) {
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(
-                    horizontal = if (layoutMode == JobsLayoutMode.Compact) 16.dp else 24.dp,
-                    vertical = if (layoutMode == JobsLayoutMode.Compact) 12.dp else 16.dp,
-                ),
+            modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -313,7 +307,6 @@ private fun JobSearchHeader(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp)
                     .padding(bottom = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1107,7 +1100,7 @@ fun JobDetailsScreen(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.fillMaxSize().background(BackgroundDark).statusBarsPadding()) {
+    Column(modifier = modifier.fillMaxSize().background(BackgroundDark)) {
         BackHeader("Job Details", onBack)
         when (uiState) {
             ContentDetailUiState.Loading -> LoadingState()

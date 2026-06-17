@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import com.kmp.cineverse.presentation.components.screenTopHorizontalInsets
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -43,16 +43,18 @@ fun ProfileScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(BackgroundDark)
-            .statusBarsPadding()
-            .padding(horizontal = 20.dp),
+            .background(BackgroundDark),
     ) {
         Text(
             text = "Profile",
             style = MaterialTheme.typography.displayMedium,
-            modifier = Modifier.padding(vertical = 16.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .screenTopHorizontalInsets()
+                .padding(bottom = 8.dp),
         )
 
+        Column(modifier = Modifier.padding(horizontal = 10.dp)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -102,6 +104,7 @@ fun ProfileScreen(
         ProfileStatCard(label = "Watchlist", value = "Coming soon")
         Spacer(modifier = Modifier.height(12.dp))
         ProfileStatCard(label = "App Version", value = "1.0.0")
+        }
     }
 }
 

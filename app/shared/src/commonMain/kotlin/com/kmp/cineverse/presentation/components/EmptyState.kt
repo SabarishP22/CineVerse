@@ -47,7 +47,7 @@ fun SectionHeader(
     subtitle: String? = null,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.padding(horizontal = 20.dp, vertical = 16.dp)) {
+    Column(modifier = modifier.screenTopHorizontalInsets().padding(bottom = 8.dp)) {
         Text(text = title, style = MaterialTheme.typography.displaySmall)
         if (subtitle != null) {
             Text(
