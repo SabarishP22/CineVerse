@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import com.kmp.cineverse.presentation.components.screenTopHorizontalInsets
+import com.kmp.cineverse.presentation.components.ProductsIcon
+import com.kmp.cineverse.presentation.components.ScreenHeader
+import com.kmp.cineverse.presentation.components.ScreenHeaderBadge
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -147,77 +149,20 @@ fun ProductListScreen(
 
 @Composable
 private fun ProductListTopBar() {
-    val isCompact = !isWideLayoutPlatform
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .background(CardDark)
-            .screenTopHorizontalInsets()
-            .padding(bottom = if (isCompact) 8.dp else 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(if (isCompact) 10.dp else 6.dp),
-        ) {
-            if (isCompact) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(8.dp)),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text("🐾", style = MaterialTheme.typography.titleMedium)
-                }
-            } else {
-                Text("🐾", style = MaterialTheme.typography.titleMedium)
+    ScreenHeader(
+        title = "Shopping",
+        subtitle = "Browse products",
+        leading = {
+            ScreenHeaderBadge(backgroundColor = AccentPurple) {
+                ProductsIcon(tint = Color.White, size = 20.dp)
             }
-            Text(
-                text = "Shopping",
-                style = if (isCompact) {
-                    MaterialTheme.typography.headlineSmall
-                } else {
-                    MaterialTheme.typography.titleLarge
-                },
-                color = TextPrimary,
-                fontWeight = FontWeight.Bold,
-            )
-        }
-        if (isWideLayoutPlatform) {
-            Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                listOf("Home", "Shop", "Brand", "About").forEach { label ->
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = if (label == "Shop") AccentPurpleLight else TextSecondary,
-                        fontWeight = if (label == "Shop") FontWeight.SemiBold else FontWeight.Normal,
-                    )
-                }
+        },
+        trailing = {
+            ScreenHeaderBadge(backgroundColor = SurfacePurple) {
+                ProductsIcon(tint = TextPrimary, size = 20.dp)
             }
-        }
-        Box(
-            modifier = if (isCompact) {
-                Modifier
-                    .size(40.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(SurfacePurple)
-            } else {
-                Modifier
-            },
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = "🛒",
-                style = if (isCompact) {
-                    MaterialTheme.typography.titleMedium
-                } else {
-                    MaterialTheme.typography.titleMedium
-                },
-            )
-        }
-    }
+        },
+    )
 }
 
 @Composable

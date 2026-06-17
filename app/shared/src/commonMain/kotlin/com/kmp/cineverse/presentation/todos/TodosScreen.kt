@@ -48,7 +48,7 @@ import com.kmp.cineverse.presentation.components.EllipsisText
 import com.kmp.cineverse.presentation.components.EmptyState
 import com.kmp.cineverse.presentation.components.ErrorState
 import com.kmp.cineverse.presentation.components.ListSkeleton
-import com.kmp.cineverse.presentation.components.screenTopHorizontalInsets
+import com.kmp.cineverse.presentation.components.ScreenHeader
 import com.kmp.cineverse.presentation.state.ContentListUiState
 import com.kmp.cineverse.presentation.state.TodoUiModel
 
@@ -96,13 +96,21 @@ fun TodosScreen(
         when (val listState = uiState.listState) {
             ContentListUiState.Loading -> {
                 Column(modifier = Modifier.fillMaxSize()) {
-                    TodosHeader()
+                    ScreenHeader(
+                        title = "Todos",
+                        subtitle = "Tasks & productivity",
+                        horizontalInsets = false,
+                    )
                     ListSkeleton()
                 }
             }
             is ContentListUiState.Error -> {
                 Column(modifier = Modifier.fillMaxSize()) {
-                    TodosHeader()
+                    ScreenHeader(
+                        title = "Todos",
+                        subtitle = "Tasks & productivity",
+                        horizontalInsets = false,
+                    )
                     ErrorState(listState.message, onRetry)
                 }
             }
@@ -116,7 +124,12 @@ fun TodosScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                     modifier = Modifier.fillMaxSize(),
                 ) {
-                    item { TodosHeader() }
+                    item {
+                        ScreenHeader(
+                            title = "Todos",
+                            subtitle = "Tasks & productivity",
+                        )
+                    }
 
                     item {
                         TodosProgressCard(
@@ -200,29 +213,6 @@ fun TodosScreen(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun TodosHeader() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .screenTopHorizontalInsets()
-            .padding(bottom = 4.dp),
-    ) {
-        Text(
-            text = "Todos",
-            style = MaterialTheme.typography.displaySmall,
-            color = TextPrimary,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            text = "Tasks & productivity",
-            style = MaterialTheme.typography.bodyMedium,
-            color = TextSecondary,
-            modifier = Modifier.padding(top = 4.dp),
-        )
     }
 }
 

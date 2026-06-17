@@ -147,7 +147,7 @@ private fun CastAvatar(
 }
 
 @Composable
-fun SectionHeader(
+fun InlineSectionHeader(
     title: String,
     modifier: Modifier = Modifier,
     showSeeAll: Boolean = false,
@@ -198,7 +198,7 @@ fun MovieHorizontalSection(
     }
 
     Column(modifier = modifier) {
-        SectionHeader(title = title, showSeeAll = showSeeAll, onSeeAllClick = onSeeAllClick)
+        InlineSectionHeader(title = title, showSeeAll = showSeeAll, onSeeAllClick = onSeeAllClick)
         LazyRow(
             contentPadding = PaddingValues(horizontal = 20.dp),
             horizontalArrangement = Arrangement.spacedBy(14.dp),

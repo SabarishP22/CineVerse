@@ -58,7 +58,7 @@ import com.kmp.cineverse.presentation.components.LoadingState
 import com.kmp.cineverse.presentation.components.MoreIcon
 import com.kmp.cineverse.presentation.components.MovieBackdrop
 import com.kmp.cineverse.presentation.components.MovieHorizontalSection
-import com.kmp.cineverse.presentation.components.SectionHeader
+import com.kmp.cineverse.presentation.components.InlineSectionHeader
 import com.kmp.cineverse.presentation.components.StarIcon
 import com.kmp.cineverse.presentation.components.ThumbsUpIcon
 import com.kmp.cineverse.presentation.state.DetailsUiState
@@ -136,7 +136,7 @@ fun DetailsScreen(
                     if (movie.casts.isNotEmpty()) {
                         item(key = "castHeader") {
                             Spacer(modifier = Modifier.height(24.dp))
-                            SectionHeader(title = "Cast", showSeeAll = true)
+                            InlineSectionHeader(title = "Cast", showSeeAll = true)
                         }
                         item(key = "cast") {
                             Spacer(modifier = Modifier.height(8.dp))
@@ -146,7 +146,7 @@ fun DetailsScreen(
 
                     item(key = "synopsis") {
                         Spacer(modifier = Modifier.height(24.dp))
-                        SectionHeader(title = "Synopsis")
+                        InlineSectionHeader(title = "Synopsis")
                         Text(
                             text = movie.overview,
                             style = MaterialTheme.typography.bodyLarge,

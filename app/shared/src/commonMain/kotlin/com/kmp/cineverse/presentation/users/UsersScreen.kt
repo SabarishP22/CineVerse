@@ -36,7 +36,7 @@ import com.kmp.cineverse.presentation.components.ErrorState
 import com.kmp.cineverse.presentation.components.GridSkeleton
 import com.kmp.cineverse.presentation.components.ListSkeleton
 import com.kmp.cineverse.presentation.components.LoadingState
-import com.kmp.cineverse.presentation.components.SectionHeader
+import com.kmp.cineverse.presentation.components.ScreenHeader
 import com.kmp.cineverse.presentation.state.ContentDetailUiState
 import com.kmp.cineverse.presentation.state.ContentListUiState
 import com.kmp.cineverse.presentation.components.UniformCardSizes
@@ -52,7 +52,7 @@ fun UsersScreen(
     Column(
         modifier = modifier.fillMaxSize().background(BackgroundDark),
     ) {
-        SectionHeader(title = "Users", subtitle = "Team members & contacts")
+        ScreenHeader(title = "Users", subtitle = "Team members & contacts")
         when (uiState) {
             ContentListUiState.Loading -> if (isWideLayoutPlatform) GridSkeleton() else ListSkeleton()
             is ContentListUiState.Error -> ErrorState(message = uiState.message, onRetry = onRetry)

@@ -48,7 +48,7 @@ import com.kmp.cineverse.presentation.components.EmptyState
 import com.kmp.cineverse.presentation.components.ErrorState
 import com.kmp.cineverse.presentation.components.GridSkeleton
 import com.kmp.cineverse.presentation.components.LoadingState
-import com.kmp.cineverse.presentation.components.SectionHeader
+import com.kmp.cineverse.presentation.components.ScreenHeader
 import com.kmp.cineverse.presentation.platform.PlatformBackHandler
 import com.kmp.cineverse.presentation.state.ContentListUiState
 import com.kmp.cineverse.presentation.state.PhotoUiModel
@@ -77,7 +77,7 @@ fun PhotosScreen(
     }
 
     Column(modifier = modifier.fillMaxSize().background(BackgroundDark)) {
-        SectionHeader(title = "Photos", subtitle = "Gallery")
+        ScreenHeader(title = "Photos", subtitle = "Gallery")
         when (uiState) {
             ContentListUiState.Loading -> GridSkeleton(columns = columns, itemHeight = 140)
             is ContentListUiState.Error -> ErrorState(uiState.message, onRetry)

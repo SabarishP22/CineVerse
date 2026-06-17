@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import com.kmp.cineverse.presentation.components.screenTopHorizontalInsets
+import com.kmp.cineverse.presentation.components.ScreenHeader
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -152,26 +152,10 @@ fun BlogsScreen(
 
 @Composable
 private fun BlogTopBar() {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .screenTopHorizontalInsets()
-            .padding(bottom = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = "PORTLINE",
-            style = MaterialTheme.typography.titleLarge,
-            color = TextPrimary,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            text = "☰",
-            style = MaterialTheme.typography.titleLarge,
-            color = TextSecondary,
-        )
-    }
+    ScreenHeader(
+        title = "Blogs",
+        subtitle = "Articles & reads",
+    )
 }
 
 @Composable

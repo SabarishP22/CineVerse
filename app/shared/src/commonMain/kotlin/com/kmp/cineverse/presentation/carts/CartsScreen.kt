@@ -40,7 +40,7 @@ import com.kmp.cineverse.presentation.components.EmptyState
 import com.kmp.cineverse.presentation.components.ErrorState
 import com.kmp.cineverse.presentation.components.ListSkeleton
 import com.kmp.cineverse.presentation.components.EllipsisText
-import com.kmp.cineverse.presentation.components.SectionHeader
+import com.kmp.cineverse.presentation.components.ScreenHeader
 import com.kmp.cineverse.presentation.components.UniformCardSizes
 import com.kmp.cineverse.presentation.state.CartUiModel
 import com.kmp.cineverse.presentation.state.ContentListUiState
@@ -53,7 +53,7 @@ fun CartsScreen(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize().background(BackgroundDark)) {
-        SectionHeader(title = "Carts", subtitle = "Order summaries")
+        ScreenHeader(title = "Carts", subtitle = "Order summaries")
         when (uiState) {
             ContentListUiState.Loading -> ListSkeleton()
             is ContentListUiState.Error -> ErrorState(uiState.message, onRetry)

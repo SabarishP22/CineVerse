@@ -53,7 +53,7 @@ object UniformCardSizes {
     val cartCardHeight = 88.dp
 }
 
-private val ScreenHeaderHorizontalPadding = 10.dp
+private val ScreenHeaderHorizontalPadding = 16.dp
 private val ScreenHeaderTopPadding = 10.dp
 private val ScreenHeaderBottomPadding = 10.dp
 

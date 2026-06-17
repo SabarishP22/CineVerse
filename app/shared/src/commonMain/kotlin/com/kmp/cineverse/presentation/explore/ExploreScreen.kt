@@ -47,7 +47,7 @@ import com.kmp.cineverse.presentation.components.PlayIcon
 import com.kmp.cineverse.presentation.components.ProductsIcon
 import com.kmp.cineverse.presentation.components.ProfileIcon
 import com.kmp.cineverse.presentation.components.SearchIcon
-import com.kmp.cineverse.presentation.components.screenTopHorizontalInsets
+import com.kmp.cineverse.presentation.components.ScreenHeader
 import com.kmp.cineverse.presentation.navigation.AppSection
 
 private val exploreCardShape = RoundedCornerShape(20.dp)
@@ -160,7 +160,11 @@ fun ExploreScreen(
             modifier = Modifier.fillMaxSize(),
         ) {
             item(span = { GridItemSpan(columns) }) {
-                ExploreHeader()
+                ScreenHeader(
+                    title = "Explore",
+                    subtitle = "Discover more content modules",
+                    horizontalInsets = false,
+                )
             }
 
             item(span = { GridItemSpan(columns) }) {
@@ -184,29 +188,6 @@ fun ExploreScreen(
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun ExploreHeader() {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .screenTopHorizontalInsets()
-            .padding(bottom = 4.dp),
-    ) {
-        Text(
-            text = "Explore",
-            style = MaterialTheme.typography.displaySmall,
-            color = TextPrimary,
-            fontWeight = FontWeight.Bold,
-        )
-        Text(
-            text = "Discover more content modules",
-            style = MaterialTheme.typography.bodyMedium,
-            color = TextSecondary,
-            modifier = Modifier.padding(top = 4.dp),
-        )
     }
 }
 

@@ -40,22 +40,3 @@ fun EmptyState(
         )
     }
 }
-
-@Composable
-fun SectionHeader(
-    title: String,
-    subtitle: String? = null,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier.screenTopHorizontalInsets().padding(bottom = 8.dp)) {
-        Text(text = title, style = MaterialTheme.typography.displaySmall)
-        if (subtitle != null) {
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextMuted,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-        }
-    }
-}

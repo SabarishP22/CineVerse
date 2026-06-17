@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import com.kmp.cineverse.presentation.components.screenTopHorizontalInsets
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -30,9 +29,9 @@ import com.kmp.cineverse.core.designsystem.AccentPurple
 import com.kmp.cineverse.core.designsystem.BackgroundDark
 import com.kmp.cineverse.core.designsystem.GlassBorder
 import com.kmp.cineverse.core.designsystem.GlassWhite
-import com.kmp.cineverse.core.designsystem.TextMuted
 import com.kmp.cineverse.core.designsystem.TextSecondary
 import com.kmp.cineverse.presentation.components.ProfileIcon
+import com.kmp.cineverse.presentation.components.ScreenHeader
 
 @Composable
 fun ProfileScreen(
@@ -45,16 +44,12 @@ fun ProfileScreen(
             .fillMaxSize()
             .background(BackgroundDark),
     ) {
-        Text(
-            text = "Profile",
-            style = MaterialTheme.typography.displayMedium,
-            modifier = Modifier
-                .fillMaxWidth()
-                .screenTopHorizontalInsets()
-                .padding(bottom = 8.dp),
+        ScreenHeader(
+            title = "Profile",
+            subtitle = "Your account",
         )
 
-        Column(modifier = Modifier.padding(horizontal = 10.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()

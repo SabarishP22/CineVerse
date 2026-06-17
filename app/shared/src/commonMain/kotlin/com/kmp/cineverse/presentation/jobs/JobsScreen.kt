@@ -83,6 +83,9 @@ import com.kmp.cineverse.presentation.components.LoadingState
 import com.kmp.cineverse.presentation.components.MenuIcon
 import com.kmp.cineverse.presentation.components.SavedIcon
 import com.kmp.cineverse.presentation.components.SearchIcon
+import com.kmp.cineverse.presentation.components.ScreenHeader
+import com.kmp.cineverse.presentation.components.ScreenHeaderBadge
+import com.kmp.cineverse.presentation.components.StarIcon
 import com.kmp.cineverse.presentation.state.ContentDetailUiState
 import com.kmp.cineverse.presentation.state.ContentListUiState
 import com.kmp.cineverse.presentation.state.JobUiModel
@@ -206,65 +209,47 @@ private fun JobSearchHeader(
     onSalaryRangeChange: (Int, Int) -> Unit,
     onMobileFiltersToggle: (Boolean) -> Unit,
 ) {
+    val isCompact = layoutMode == JobsLayoutMode.Compact
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .background(JobHeaderDark)
-            .screenTopHorizontalInsets(),
+            .background(JobHeaderDark),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(if (layoutMode == JobsLayoutMode.Compact) 40.dp else 32.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(JobAccentBlue),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    "✦",
-                    color = Color.White,
-                    style = if (layoutMode == JobsLayoutMode.Compact) {
-                        MaterialTheme.typography.titleMedium
-                    } else {
-                        MaterialTheme.typography.labelMedium
-                    },
-                )
-            }
-            Text(
-                text = if (layoutMode == JobsLayoutMode.Compact) "Jobs" else "CineJobs",
-                style = if (layoutMode == JobsLayoutMode.Compact) {
-                    MaterialTheme.typography.headlineSmall
-                } else {
-                    MaterialTheme.typography.titleLarge
-                },
-                color = Color.White,
-                fontWeight = FontWeight.Bold,
-            )
-        }
+        ScreenHeader(
+            title = "Jobs",
+            subtitle = "Find your next role",
+            titleColor = Color.White,
+            subtitleColor = JobTextMuted,
+            leading = {
+                ScreenHeaderBadge(backgroundColor = JobAccentBlue) {
+                    StarIcon(tint = Color.White, size = 18.dp)
+                }
+            },
+            bottomContent = if (isCompact) {
+                {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        JobMobileSearchBar(
+                            query = uiState.query,
+                            onQueryChange = onQueryChange,
+                            modifier = Modifier.weight(1f),
+                        )
+                        JobMobileFilterIconButton(
+                            activeFilterCount = uiState.compactActiveFilterCount(),
+                            onClick = { onMobileFiltersToggle(true) },
+                        )
+                    }
+                }
+            } else {
+                null
+            },
+        )
 
-        if (layoutMode == JobsLayoutMode.Compact) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                JobMobileSearchBar(
-                    query = uiState.query,
-                    onQueryChange = onQueryChange,
-                    modifier = Modifier.weight(1f),
-                )
-                JobMobileFilterIconButton(
-                    activeFilterCount = uiState.compactActiveFilterCount(),
-                    onClick = { onMobileFiltersToggle(true) },
-                )
-            }
-        } else {
+        if (!isCompact) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()

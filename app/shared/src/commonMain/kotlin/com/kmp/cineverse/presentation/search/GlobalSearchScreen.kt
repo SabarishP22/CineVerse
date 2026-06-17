@@ -43,7 +43,7 @@ import com.kmp.cineverse.presentation.components.EmptyState
 import com.kmp.cineverse.presentation.components.FixedContentCard
 import com.kmp.cineverse.presentation.components.HorizontalCarouselSection
 import com.kmp.cineverse.presentation.components.MovieGridCard
-import com.kmp.cineverse.presentation.components.SectionHeader
+import com.kmp.cineverse.presentation.components.ScreenHeader
 import com.kmp.cineverse.presentation.components.UniformCardSizes
 import com.kmp.cineverse.presentation.profile.ProfileScreen
 import com.kmp.cineverse.presentation.state.BlogUiModel
@@ -80,15 +80,17 @@ fun GlobalSearchScreen(
                 modifier = if (isWideLayoutPlatform) Modifier else Modifier.weight(0.35f),
             )
         }
-        SectionHeader(
+        ScreenHeader(
             title = if (showProfile) "Search" else "Global Search",
             subtitle = "Search across all content",
-        )
-        CineVerseSearchField(
-            query = uiState.query,
-            onQueryChange = onQueryChange,
-            placeholder = "Search movies, products, jobs, photos, blogs...",
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+            bottomContent = {
+                CineVerseSearchField(
+                    query = uiState.query,
+                    onQueryChange = onQueryChange,
+                    placeholder = "Search movies, products, jobs, photos, blogs...",
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
         )
 
         if (uiState.hasSearched && uiState.availableCategories.size > 1) {
