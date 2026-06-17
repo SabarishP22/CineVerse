@@ -1,15 +1,10 @@
 package com.kmp.cineverse.presentation.home
 
 import androidx.compose.animation.SharedTransitionScope
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -24,9 +19,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -36,32 +28,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.kmp.cineverse.core.designsystem.AccentPurple
 import com.kmp.cineverse.core.designsystem.BackgroundDark
-import com.kmp.cineverse.core.designsystem.TextMuted
-import com.kmp.cineverse.core.designsystem.TextPrimary
 import com.kmp.cineverse.presentation.components.ErrorState
-import com.kmp.cineverse.presentation.components.StreamingHeroBanner
 import com.kmp.cineverse.presentation.components.LoadingState
 import com.kmp.cineverse.presentation.components.MovieHorizontalSection
+import com.kmp.cineverse.presentation.components.StreamingHeroBanner
 import com.kmp.cineverse.presentation.compose.SharedTransitionClaimTracker
 import com.kmp.cineverse.presentation.compose.dedupeUiMoviesForCompose
 import com.kmp.cineverse.presentation.state.HomeUiState
 import kotlinx.coroutines.flow.distinctUntilChanged
-
-enum class HomeContentTab(val label: String) {
-    Trending("Trending"),
-    New("New"),
-    Movies("Movies"),
-    Series("Series"),
-    TvShow("TV Show"),
-    Cartoons("Cartoons"),
-}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -76,7 +53,6 @@ fun HomeScreen(
     animatedVisibilityScope: androidx.compose.animation.AnimatedVisibilityScope? = null,
 ) {
     var contentVisible by remember { mutableStateOf(false) }
-    var selectedTab by remember { mutableStateOf(HomeContentTab.Trending) }
 
     LaunchedEffect(uiState) {
         if (uiState is HomeUiState.Success) {
@@ -98,12 +74,8 @@ fun HomeScreen(
                 val categoryKey = successState.selectedCategory.orEmpty()
                 val filterKey = successState.filterVersion
 
-                val featuredMovies = remember(successState.featured, filterKey, selectedTab) {
-                    when (selectedTab) {
-                        HomeContentTab.New -> successState.recentlyReleased
-                        HomeContentTab.Trending -> successState.trending
-                        else -> successState.featured
-                    }.dedupeUiMoviesForCompose(screen = "HomeScreen", scope = "featured")
+                val featuredMovies = remember(successState.trending, filterKey) {
+                    successState.trending.dedupeUiMoviesForCompose(screen = "HomeScreen", scope = "featured")
                 }
 
                 val forYouMovies = remember(successState.popular, filterKey) {
@@ -114,7 +86,7 @@ fun HomeScreen(
                     initialPage = 0,
                     pageCount = { featuredMovies.size.coerceAtLeast(1) },
                 )
-                LaunchedEffect(featuredMovies.size, filterKey, selectedTab) {
+                LaunchedEffect(featuredMovies.size, filterKey) {
                     if (featuredMovies.isNotEmpty() && heroPagerState.currentPage >= featuredMovies.size) {
                         heroPagerState.scrollToPage(0)
                     }
@@ -150,20 +122,7 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 100.dp),
                 ) {
-                    item(key = "tabs") {
-                        ContentTabRow(
-                            selectedTab = selectedTab,
-                            onTabSelected = { tab ->
-                                selectedTab = tab
-                                when (tab) {
-                                    HomeContentTab.Trending -> onCategorySelected(null)
-                                    else -> Unit
-                                }
-                            },
-                        )
-                    }
-
-                    item(key = "hero_${categoryKey}_${filterKey}_$selectedTab") {
+                    item(key = "hero_${categoryKey}_$filterKey") {
                         val heroMovie = featuredMovies.getOrNull(
                             heroPagerState.currentPage.coerceIn(0, (featuredMovies.size - 1).coerceAtLeast(0)),
                         ) ?: featuredMovies.firstOrNull()
@@ -245,58 +204,6 @@ fun HomeScreen(
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ContentTabRow(
-    selectedTab: HomeContentTab,
-    onTabSelected: (HomeContentTab) -> Unit,
-) {
-    val scrollState = rememberScrollState()
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(scrollState)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        HomeContentTab.entries.forEach { tab ->
-            val isSelected = tab == selectedTab
-            val textColor by animateColorAsState(
-                targetValue = if (isSelected) TextPrimary else TextMuted,
-                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                label = "tabColor",
-            )
-
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable { onTabSelected(tab) }
-                    .padding(vertical = 4.dp),
-            ) {
-                Text(
-                    text = tab.label,
-                    style = if (isSelected) {
-                        MaterialTheme.typography.titleMedium
-                    } else {
-                        MaterialTheme.typography.bodyLarge
-                    },
-                    color = textColor,
-                )
-                Spacer(modifier = Modifier.height(6.dp))
-                Box(
-                    modifier = Modifier
-                        .height(3.dp)
-                        .fillMaxWidth(0.6f)
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(if (isSelected) AccentPurple else Color.Transparent),
-                )
             }
         }
     }
